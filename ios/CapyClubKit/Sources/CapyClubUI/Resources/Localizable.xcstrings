@@ -1,0 +1,36 @@
+{
+  "sourceLanguage" : "en",
+  "version" : "1.0",
+  "strings" : {
+    "app.name" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "CapyClub" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "CapyClub" } }
+      }
+    },
+    "scene.sample.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Welcome to the club" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Bem-vindo ao clube" } }
+      }
+    },
+    "scene.sample.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Every move counts." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cada movimento conta." } }
+      }
+    },
+    "scene.sample.cta" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Let's go" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Vamos lá" } }
+      }
+    },
+    "scene.sample.weeklyProgress" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d of %d workouts this week" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%d de %d treinos nesta semana" } }
+      }
+    }
+  }
+}
