@@ -1,87 +1,103 @@
 @testable import CapyClubUI
-import XCTest
+import Foundation
+import Testing
+import UIKit
 
-final class SampleSceneTests: XCTestCase {
-	func test_vipCycle_presentsLocalizedViewModel() {
+@MainActor
+@Suite("Sample VIP scene")
+struct SampleSceneTests {
+	@Test func vipCycle_presentsLocalizedViewModel() {
 		let controller = SampleViewController.make(locale: Locale(identifier: "pt-BR"), done: 2, goal: 4)
-		XCTAssertEqual(controller.lastModel?.title, "Bem-vindo ao clube")
-		XCTAssertEqual(controller.lastModel?.progress, "2 de 4 treinos nesta semana")
-		XCTAssertTrue(controller.router?.viewController === controller)
+		#expect(controller.lastModel?.title == "Bem-vindo ao clube")
+		#expect(controller.lastModel?.progress == "2 de 4 treinos nesta semana")
+		#expect(controller.router?.viewController === controller)
 	}
 
-	func test_golden_english() {
-		assertGolden(SampleViewController.make(locale: Locale(identifier: "en"), done: 3, goal: 4), named: "en")
+	// `testName:` is pinned to the legacy XCTest names so the recorded golden file names stay unchanged.
+	@Test func golden_english() {
+		assertGolden(
+			SampleViewController.make(locale: Locale(identifier: "en"), done: 3, goal: 4),
+			named: "en", testName: "test_golden_english"
+		)
 	}
 
-	func test_golden_portugueseBR() {
-		assertGolden(SampleViewController.make(locale: Locale(identifier: "pt-BR"), done: 3, goal: 4), named: "ptBR")
-	}
-}
-
-final class TokensTests: XCTestCase {
-	private typealias Hex = CapyColor.Hex
-
-	func test_textPairs_meetWCAGAA() {
-		struct Pair { let name: String; let foreground: UInt32; let background: UInt32 }
-		let pairs = [
-			Pair(name: "primary/light", foreground: Hex.textPrimary, background: Hex.background),
-			Pair(name: "secondary/light", foreground: Hex.textSecondary, background: Hex.background),
-			Pair(name: "accent/light", foreground: Hex.accentTextLight, background: Hex.background),
-			Pair(name: "onActiveFill", foreground: Hex.onActiveFill, background: Hex.activeFill),
-			Pair(name: "primary/dark", foreground: Hex.textPrimaryDark, background: Hex.backgroundDark),
-			Pair(name: "secondary/dark", foreground: Hex.textSecondaryDark, background: Hex.backgroundDark),
-			Pair(name: "accent/dark", foreground: Hex.activeFillOnDark, background: Hex.backgroundDark)
-		]
-		for pair in pairs {
-			XCTAssertGreaterThanOrEqual(Contrast.ratio(pair.foreground, pair.background), 4.5, pair.name)
-		}
-	}
-
-	func test_minimumDayRing_meetsNonTextContrast() {
-		XCTAssertGreaterThanOrEqual(Contrast.ratio(Hex.minimumDayRing, Hex.background), 3.0)
-		XCTAssertGreaterThanOrEqual(Contrast.ratio(Hex.minimumDayRing, Hex.backgroundDark), 3.0)
-	}
-
-	func test_tdd_hexValues() {
-		XCTAssertEqual(Hex.activeFill, 0xC4522E)
-		XCTAssertEqual(Hex.minimumDayRing, 0xE26D47)
+	@Test func golden_portugueseBR() {
+		assertGolden(
+			SampleViewController.make(locale: Locale(identifier: "pt-BR"), done: 3, goal: 4),
+			named: "ptBR", testName: "test_golden_portugueseBR"
+		)
 	}
 }
 
-final class L10nTests: XCTestCase {
-	private let keys = [
-		L10n.Key.appName, L10n.Key.sceneSampleTitle, L10n.Key.sceneSampleSubtitle,
-		L10n.Key.sceneSampleCta
+@Suite("Design tokens")
+struct TokensTests {
+	private typealias Hex = CCBColor.Hex
+
+	private struct Pair: CustomTestStringConvertible, Sendable {
+		let name: String
+		let foreground: UInt32
+		let background: UInt32
+		var testDescription: String { name }
+	}
+
+	private static let textPairs = [
+		Pair(name: "primary/light", foreground: Hex.textPrimary, background: Hex.background),
+		Pair(name: "secondary/light", foreground: Hex.textSecondary, background: Hex.background),
+		Pair(name: "accent/light", foreground: Hex.accentTextLight, background: Hex.background),
+		Pair(name: "onActiveFill", foreground: Hex.onActiveFill, background: Hex.activeFill),
+		Pair(name: "primary/dark", foreground: Hex.textPrimaryDark, background: Hex.backgroundDark),
+		Pair(name: "secondary/dark", foreground: Hex.textSecondaryDark, background: Hex.backgroundDark),
+		Pair(name: "accent/dark", foreground: Hex.activeFillOnDark, background: Hex.backgroundDark)
 	]
 
-	func test_everyKey_resolvesInBothLocales_andPtBRDiffers() {
-		for key in keys {
-			let english = L10n.tr(key, locale: Locale(identifier: "en"))
-			let portuguese = L10n.tr(key, locale: Locale(identifier: "pt-BR"))
-			XCTAssertNotEqual(english, key)
-			XCTAssertNotEqual(portuguese, key)
-			if key != L10n.Key.appName { XCTAssertNotEqual(english, portuguese, key) }
-		}
+	@Test(arguments: textPairs)
+	private func textPair_meetsWCAGAA(_ pair: Pair) {
+		#expect(CCBContrast.ratio(pair.foreground, pair.background) >= 4.5)
 	}
 
-	func test_formatted() {
-		let text = L10n.tr(L10n.Key.weeklyProgressFormat, 1, 3, locale: Locale(identifier: "en"))
-		XCTAssertEqual(text, "1 of 3 workouts this week")
+	@Test func minimumDayRing_meetsNonTextContrast() {
+		#expect(CCBContrast.ratio(Hex.minimumDayRing, Hex.background) >= 3.0)
+		#expect(CCBContrast.ratio(Hex.minimumDayRing, Hex.backgroundDark) >= 3.0)
+	}
+
+	@Test func tdd_hexValues() {
+		#expect(Hex.activeFill == 0xC4522E)
+		#expect(Hex.minimumDayRing == 0xE26D47)
 	}
 }
 
-final class MotionTests: XCTestCase {
-	override func tearDown() {
-		Motion.reduceMotionOverride = nil
-		super.tearDown()
+@Suite("Localization")
+struct L10nTests {
+	private static let keys = [
+		CCBL10n.Key.appName, CCBL10n.Key.sceneSampleTitle, CCBL10n.Key.sceneSampleSubtitle,
+		CCBL10n.Key.sceneSampleCta
+	]
+
+	@Test(arguments: keys)
+	func key_resolvesInBothLocales_andPtBRDiffers(_ key: String) {
+		let english = CCBL10n.tr(key, locale: Locale(identifier: "en"))
+		let portuguese = CCBL10n.tr(key, locale: Locale(identifier: "pt-BR"))
+		#expect(english != key)
+		#expect(portuguese != key)
+		if key != CCBL10n.Key.appName { #expect(english != portuguese) }
 	}
 
-	func test_reduceMotion_appliesChangesSynchronously() {
-		Motion.reduceMotionOverride = true
+	@Test func formatted() {
+		let text = CCBL10n.tr(CCBL10n.Key.weeklyProgressFormat, 1, 3, locale: Locale(identifier: "en"))
+		#expect(text == "1 of 3 workouts this week")
+	}
+}
+
+@MainActor
+@Suite("Reduce Motion", .serialized)
+struct MotionTests {
+	@Test func reduceMotion_appliesChangesSynchronously() {
+		CCBMotion.reduceMotionOverride = true
+		defer { CCBMotion.reduceMotionOverride = nil }
 		let view = UIView()
 		var completed = false
-		Motion.animate(animations: { view.alpha = 0 }, completion: { completed = $0 })
-		XCTAssertEqual(view.alpha, 0)
-		XCTAssertTrue(completed)
+		CCBMotion.animate(animations: { view.alpha = 0 }, completion: { completed = $0 })
+		#expect(view.alpha == 0)
+		#expect(completed)
 	}
 }

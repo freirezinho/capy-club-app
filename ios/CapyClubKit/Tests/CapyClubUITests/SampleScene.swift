@@ -3,32 +3,32 @@ import UIKit
 
 // Minimal VIP scene used to exercise the base classes and the golden harness.
 
-protocol SampleBusinessLogic: BusinessLogic {
+protocol SampleBusinessLogic: CCBBusinessLogic {
 	func load(done: Int, goal: Int)
 }
 
-protocol SamplePresentationLogic: PresentationLogic {
+protocol SamplePresentationLogic: CCBPresentationLogic {
 	func present(done: Int, goal: Int)
 }
 
-struct SampleViewModel: VIPModel, Equatable {
+struct SampleViewModel: CCBModel, Equatable {
 	let title: String
 	let subtitle: String
 	let progress: String
 	let cta: String
 }
 
-protocol SampleDisplayLogic: DisplayLogic {
+protocol SampleDisplayLogic: CCBDisplayLogic {
 	func display(_ model: SampleViewModel)
 }
 
-final class SampleInteractor: BaseInteractor<SamplePresentationLogic>, SampleBusinessLogic {
+final class SampleInteractor: CCBInteractor<SamplePresentationLogic>, SampleBusinessLogic {
 	func load(done: Int, goal: Int) {
 		presenter?.present(done: done, goal: goal)
 	}
 }
 
-final class SamplePresenter: BasePresenter<SampleDisplayLogic>, SamplePresentationLogic {
+final class SamplePresenter: CCBPresenter<SampleDisplayLogic>, SamplePresentationLogic {
 	let locale: Locale
 
 	init(locale: Locale) {
@@ -39,18 +39,18 @@ final class SamplePresenter: BasePresenter<SampleDisplayLogic>, SamplePresentati
 	func present(done: Int, goal: Int) {
 		viewController?.display(
 			SampleViewModel(
-				title: L10n.tr(L10n.Key.sceneSampleTitle, locale: locale),
-				subtitle: L10n.tr(L10n.Key.sceneSampleSubtitle, locale: locale),
-				progress: L10n.tr(L10n.Key.weeklyProgressFormat, done, goal, locale: locale),
-				cta: L10n.tr(L10n.Key.sceneSampleCta, locale: locale)
+				title: CCBL10n.tr(CCBL10n.Key.sceneSampleTitle, locale: locale),
+				subtitle: CCBL10n.tr(CCBL10n.Key.sceneSampleSubtitle, locale: locale),
+				progress: CCBL10n.tr(CCBL10n.Key.weeklyProgressFormat, done, goal, locale: locale),
+				cta: CCBL10n.tr(CCBL10n.Key.sceneSampleCta, locale: locale)
 			)
 		)
 	}
 }
 
-final class SampleRouter: BaseRouter<SampleViewController> {}
+final class SampleRouter: CCBRouter<SampleViewController> {}
 
-final class SampleViewController: BaseViewController<SampleBusinessLogic, SampleRouter>, SampleDisplayLogic {
+final class SampleViewController: CCBViewController<SampleBusinessLogic, SampleRouter>, SampleDisplayLogic {
 	private let titleLabel = UILabel()
 	private let subtitleLabel = UILabel()
 	private let progressLabel = UILabel()
@@ -73,31 +73,31 @@ final class SampleViewController: BaseViewController<SampleBusinessLogic, Sample
 
 	override func viewDidLoad() {
 		super.viewDidLoad()
-		titleLabel.font = CapyFont.scaled(.title1, weight: .bold)
-		titleLabel.textColor = UIColor.capy.textPrimary
-		subtitleLabel.font = CapyFont.scaled(.body)
-		subtitleLabel.textColor = UIColor.capy.textSecondary
-		progressLabel.font = CapyFont.scaled(.callout, weight: .semibold)
-		progressLabel.textColor = UIColor.capy.accentText
+		titleLabel.font = CCBFont.scaled(.title1, weight: .bold)
+		titleLabel.textColor = UIColor.ccb.textPrimary
+		subtitleLabel.font = CCBFont.scaled(.body)
+		subtitleLabel.textColor = UIColor.ccb.textSecondary
+		progressLabel.font = CCBFont.scaled(.callout, weight: .semibold)
+		progressLabel.textColor = UIColor.ccb.accentText
 		for label in [titleLabel, subtitleLabel, progressLabel] {
 			label.numberOfLines = 0
 			label.adjustsFontForContentSizeCategory = true
 		}
 		var config = UIButton.Configuration.filled()
-		config.baseBackgroundColor = UIColor.capy.activeFill
-		config.baseForegroundColor = UIColor.capy.onActiveFill
+		config.baseBackgroundColor = UIColor.ccb.activeFill
+		config.baseForegroundColor = UIColor.ccb.onActiveFill
 		button.configuration = config
 
 		let stack = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel, progressLabel, button])
 		stack.axis = .vertical
-		stack.spacing = CapySpacing.md
+		stack.spacing = CCBSpacing.md
 		stack.translatesAutoresizingMaskIntoConstraints = false
 		view.addSubview(stack)
 		NSLayoutConstraint.activate([
 			stack.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
 			stack.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor),
-			stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: CapySpacing.xl),
-			button.heightAnchor.constraint(greaterThanOrEqualToConstant: CapySpacing.minTouchTarget)
+			stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: CCBSpacing.xl),
+			button.heightAnchor.constraint(greaterThanOrEqualToConstant: CCBSpacing.minTouchTarget)
 		])
 	}
 
