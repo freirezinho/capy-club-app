@@ -1,0 +1,257 @@
+package com.capyclub.app
+
+import com.capyclub.app.analytics.AnalyticsEvent
+import com.capyclub.app.analytics.AnalyticsGuardrailMapper
+import com.capyclub.app.analytics.AnalyticsValue
+import com.capyclub.app.analytics.NoOpAnalyticsAdapter
+import com.capyclub.app.analytics.TelemetryDeckAdapter
+import com.capyclub.app.analytics.TelemetryDeckSignal
+import com.capyclub.app.analytics.WorkoutAnalyticsSource
+import com.capyclub.app.analytics.eventName
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class AnalyticsTest {
+	@Test
+	fun allEventNamesMatchCatalog() {
+		val eventsToNames = listOf(
+			AnalyticsEvent.AppOpened(3, "2", false) to "app_opened",
+			AnalyticsEvent.ReturnedAfterPause("cozy", 16) to "returned_after_pause",
+			AnalyticsEvent.WidgetStatusSynced(true, "medium", "accented") to "widget_status_synced",
+			AnalyticsEvent.WidgetDeeplinkOpened(2, "normal") to "widget_deeplink_opened",
+			AnalyticsEvent.OnboardingStepViewed(1) to "onboarding_step_viewed",
+			AnalyticsEvent.OnboardingCompleted(false, 3, "prompt_completed") to "onboarding_completed",
+			AnalyticsEvent.HealthFirstSyncObserved("ios") to "health_first_sync_observed",
+			AnalyticsEvent.WorkoutLogged("timer", "WEIGHTLIFTING", false, false) to "workout_logged",
+			AnalyticsEvent.WeeklyGoalMet(3, true) to "weekly_goal_met",
+			AnalyticsEvent.EvolutionMilestoneReached("3A", 14) to "evolution_milestone_reached",
+			AnalyticsEvent.Stage3InferenceOutcome("STRENGTH", "accepted") to "stage3_inference_outcome",
+			AnalyticsEvent.StylePathSwitched("courtesy_24h", "STRENGTH", "AGILITY") to "style_path_switched",
+			AnalyticsEvent.ShareCardExported("club_receipt", true, "instagram") to "share_card_exported",
+			AnalyticsEvent.StorefrontItemPreviewed("HEAD", "cap_01", true) to "storefront_item_previewed",
+			AnalyticsEvent.StampItemRedeemed("scene_01", "FREE", 50) to "stamp_item_redeemed",
+			AnalyticsEvent.PaywallViewed("storefront", "HEAD", "cap_01", true, false) to "paywall_viewed",
+			AnalyticsEvent.PaywallDismissed(false, 12) to "paywall_dismissed",
+			AnalyticsEvent.PurchaseOutcomeTracked("purchased", "annual", "tier_1", true) to "purchase_outcome",
+			AnalyticsEvent.RestorePurchasesAttempted("restored") to "restore_purchases_attempted",
+			AnalyticsEvent.ProExpiredBannerSeen to "pro_expired_banner_seen",
+		)
+		eventsToNames.forEach { (event, expectedName) ->
+			assertEquals(expectedName, event.eventName)
+		}
+	}
+
+	@Test
+	fun analyticsValueWireStrings() {
+		assertEquals("3A", AnalyticsValue.StringValue("3A").asWireString())
+		assertEquals("42", AnalyticsValue.IntValue(42).asWireString())
+		assertEquals("1.5", AnalyticsValue.DoubleValue(1.5).asWireString())
+		assertEquals("true", AnalyticsValue.BooleanValue(true).asWireString())
+	}
+
+	@Test
+	fun passiveClaimStripsHealthKitAttributes() {
+		val event = AnalyticsGuardrailMapper.buildWorkoutLogged(
+			source = WorkoutAnalyticsSource.PASSIVE_CLAIM,
+			modality = "RUNNING",
+			isMinimumDay = true,
+			muscleMemoryBonusApplied = true,
+		)
+		assertEquals("passive_claim", event.source)
+		assertNull(event.modality)
+		assertNull(event.isMinimumDay)
+		assertTrue(event.muscleMemoryBonusApplied)
+	}
+
+	@Test
+	fun healthKitBackedStepsStripAttributesRegardlessOfSource() {
+		val event = AnalyticsGuardrailMapper.buildWorkoutLogged(
+			source = WorkoutAnalyticsSource.TWO_TAP_RETRO,
+			modality = "WALKING",
+			isMinimumDay = true,
+			muscleMemoryBonusApplied = false,
+			isHealthKitBackedSteps = true,
+		)
+		assertEquals("2_tap_retro", event.source)
+		assertNull(event.modality)
+		assertNull(event.isMinimumDay)
+	}
+
+	@Test
+	fun timerAndTwoTapPreserveModalityWhenNotHealthKitDerived() {
+		val timer = AnalyticsGuardrailMapper.buildWorkoutLogged(
+			source = WorkoutAnalyticsSource.TIMER,
+			modality = "WEIGHTLIFTING",
+			isMinimumDay = false,
+			muscleMemoryBonusApplied = true,
+		)
+		assertEquals("timer", timer.source)
+		assertEquals("WEIGHTLIFTING", timer.modality)
+		assertEquals(false, timer.isMinimumDay)
+		assertTrue(timer.muscleMemoryBonusApplied)
+	}
+
+	@Test
+	fun invalidWorkoutSourceIsRejected() {
+		assertFailsWith<IllegalArgumentException> {
+			AnalyticsGuardrailMapper.sanitize(
+				AnalyticsEvent.WorkoutLogged(
+					source = "healthkit_direct",
+					modality = "RUNNING",
+					isMinimumDay = false,
+					muscleMemoryBonusApplied = false,
+				),
+			)
+		}
+	}
+
+	@Test
+	fun onboardingHealthStatusSanitizedOnIos() {
+		val denied = AnalyticsEvent.OnboardingCompleted(
+			usedDefaultName = true,
+			weeklyGoal = 4,
+			healthStatus = "denied",
+		)
+		val sanitizedIos = AnalyticsGuardrailMapper.sanitize(denied, isIos = true)
+			as AnalyticsEvent.OnboardingCompleted
+		assertEquals(AnalyticsGuardrailMapper.HEALTH_STATUS_PROMPT_COMPLETED, sanitizedIos.healthStatus)
+
+		val skipped = AnalyticsGuardrailMapper.buildOnboardingCompleted(
+			usedDefaultName = false,
+			weeklyGoal = 3,
+			healthPromptCompleted = false,
+		)
+		assertEquals(AnalyticsGuardrailMapper.HEALTH_STATUS_SKIPPED, skipped.healthStatus)
+
+		val sanitizedAndroid = AnalyticsGuardrailMapper.sanitize(denied, isIos = false)
+			as AnalyticsEvent.OnboardingCompleted
+		assertEquals("denied", sanitizedAndroid.healthStatus)
+	}
+
+	@Test
+	fun userPropertiesStripBlockedPiiAndHealthKeys() {
+		val sanitized = AnalyticsGuardrailMapper.sanitizeUserProperties(
+			mapOf(
+				"current_stage" to AnalyticsValue.StringValue("3A"),
+				"is_pro" to AnalyticsValue.BooleanValue(true),
+				"steps" to AnalyticsValue.IntValue(8000),
+				"health_status" to AnalyticsValue.StringValue("authorized"),
+				"healthkit_steps" to AnalyticsValue.IntValue(5000),
+				"hk_workout_count" to AnalyticsValue.IntValue(10),
+				"workout_notes" to AnalyticsValue.StringValue("felt tired"),
+				"private_photo" to AnalyticsValue.StringValue("path.jpg"),
+				"mascot_name" to AnalyticsValue.StringValue("Boba"),
+				"email" to AnalyticsValue.StringValue("a@b.com"),
+				"idfa" to AnalyticsValue.StringValue("123"),
+			),
+		)
+		assertEquals(setOf("current_stage", "is_pro"), sanitized.keys)
+	}
+
+	@Test
+	fun toPayloadOmitsNullFields() {
+		val payload = AnalyticsGuardrailMapper.toPayload(
+			AnalyticsEvent.WorkoutLogged(
+				source = "passive_claim",
+				modality = "YOGA",
+				isMinimumDay = true,
+				muscleMemoryBonusApplied = false,
+			),
+		)
+		assertEquals("workout_logged", payload.name)
+		assertEquals("passive_claim", payload.parameters["source"])
+		assertEquals("false", payload.parameters["muscle_memory_bonus_applied"])
+		assertFalse(payload.parameters.containsKey("modality"))
+		assertFalse(payload.parameters.containsKey("is_minimum_day"))
+	}
+
+	@Test
+	fun noOpAdapterAcceptsAllCalls() {
+		val adapter = NoOpAnalyticsAdapter()
+		adapter.setUserProperties(mapOf("tier" to AnalyticsValue.StringValue("FREE")))
+		adapter.track(AnalyticsEvent.ProExpiredBannerSeen)
+		adapter.resetAnonymousId()
+	}
+
+	@Test
+	fun telemetryDeckAdapterEmitsSanitizedSignalsAndResetsId() {
+		val sent = mutableListOf<TelemetryDeckSignal>()
+		val ids = ArrayDeque(listOf("anon-1", "anon-2"))
+		val adapter = TelemetryDeckAdapter(
+			transport = { signal -> sent.add(signal) },
+			isIos = true,
+			anonymousIdGenerator = { ids.removeFirst() },
+		)
+
+		adapter.setUserProperties(
+			mapOf(
+				"tier" to AnalyticsValue.StringValue("FREE"),
+				"healthkit_steps" to AnalyticsValue.IntValue(4200),
+			),
+		)
+		adapter.track(AnalyticsEvent.AppOpened(daysSinceInstall = 5, currentStage = "2", isPro = false))
+		adapter.track(AnalyticsEvent.ReturnedAfterPause(pauseTier = "chilling", daysAbsent = 6))
+		adapter.track(
+			AnalyticsEvent.WidgetStatusSynced(hasWidget = true, widgetSize = "small", renderingMode = "fullColor"),
+		)
+		adapter.track(AnalyticsEvent.WidgetDeeplinkOpened(daysSinceLastAppOpen = 4, capyState = "chilling"))
+		adapter.track(
+			AnalyticsEvent.WorkoutLogged(
+				source = "passive_claim",
+				modality = "RUNNING",
+				isMinimumDay = false,
+				muscleMemoryBonusApplied = true,
+			),
+		)
+		adapter.track(
+			event = AnalyticsEvent.WorkoutLogged(
+				source = "2_tap_retro",
+				modality = "WALKING",
+				isMinimumDay = true,
+				muscleMemoryBonusApplied = false,
+			),
+			isHealthKitBackedSteps = true,
+		)
+
+		assertEquals(6, sent.size)
+		assertEquals("app_opened", sent[0].type)
+		assertEquals("anon-1", sent[0].clientUser)
+		assertEquals("FREE", sent[0].payload["tier"])
+		assertFalse(sent[0].payload.containsKey("healthkit_steps"))
+
+		assertEquals("returned_after_pause", sent[1].type)
+		assertEquals("widget_status_synced", sent[2].type)
+		assertEquals("fullColor", sent[2].payload["rendering_mode"])
+		assertEquals("widget_deeplink_opened", sent[3].type)
+		assertEquals("chilling", sent[3].payload["capy_state"])
+
+		assertEquals("workout_logged", sent[4].type)
+		assertFalse(sent[4].payload.containsKey("modality"))
+		assertFalse(sent[4].payload.containsKey("is_minimum_day"))
+
+		assertEquals("workout_logged", sent[5].type)
+		assertFalse(sent[5].payload.containsKey("modality"))
+		assertFalse(sent[5].payload.containsKey("is_minimum_day"))
+
+		adapter.resetAnonymousId()
+		adapter.track(AnalyticsEvent.ProExpiredBannerSeen)
+		assertEquals("anon-2", adapter.currentAnonymousId)
+		assertEquals("anon-2", sent[6].clientUser)
+		assertFalse(sent[6].payload.containsKey("tier"))
+	}
+
+	@Test
+	fun generatedUuidV4HasValidFormatAndChanges() {
+		val first = TelemetryDeckAdapter.generateRandomUuidV4()
+		val second = TelemetryDeckAdapter.generateRandomUuidV4()
+		val uuidRegex = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+		assertTrue(uuidRegex.matches(first))
+		assertTrue(uuidRegex.matches(second))
+		assertNotEquals(first, second)
+	}
+}
