@@ -69,6 +69,9 @@ AuthKey_*.p8
 google-services.json
 GoogleService-Info.plist
 
+# Local docs
+docs/TDD.md
+
 # Logs / Temporary files
 *.log
 tmp/
