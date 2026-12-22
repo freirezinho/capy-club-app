@@ -67,6 +67,6 @@ open class BaseViewController<Interactor, Router>: UIViewController {
 
 	open override func viewDidLoad() {
 		super.viewDidLoad()
-		view.backgroundColor = CapyColor.background
+		view.backgroundColor = UIColor.capy.background
 	}
 }

@@ -65,7 +65,8 @@ final class L10nTests: XCTestCase {
 	}
 
 	func test_formatted() {
-		XCTAssertEqual(L10n.tr(L10n.Key.weeklyProgressFormat, 1, 3, locale: Locale(identifier: "en")), "1 of 3 workouts this week")
+		let text = L10n.tr(L10n.Key.weeklyProgressFormat, 1, 3, locale: Locale(identifier: "en"))
+		XCTAssertEqual(text, "1 of 3 workouts this week")
 	}
 }
 

@@ -74,18 +74,18 @@ final class SampleViewController: BaseViewController<SampleBusinessLogic, Sample
 	override func viewDidLoad() {
 		super.viewDidLoad()
 		titleLabel.font = CapyFont.scaled(.title1, weight: .bold)
-		titleLabel.textColor = CapyColor.textPrimary
+		titleLabel.textColor = UIColor.capy.textPrimary
 		subtitleLabel.font = CapyFont.scaled(.body)
-		subtitleLabel.textColor = CapyColor.textSecondary
+		subtitleLabel.textColor = UIColor.capy.textSecondary
 		progressLabel.font = CapyFont.scaled(.callout, weight: .semibold)
-		progressLabel.textColor = CapyColor.accentText
+		progressLabel.textColor = UIColor.capy.accentText
 		for label in [titleLabel, subtitleLabel, progressLabel] {
 			label.numberOfLines = 0
 			label.adjustsFontForContentSizeCategory = true
 		}
 		var config = UIButton.Configuration.filled()
-		config.baseBackgroundColor = CapyColor.activeFill
-		config.baseForegroundColor = CapyColor.onActiveFill
+		config.baseBackgroundColor = UIColor.capy.activeFill
+		config.baseForegroundColor = UIColor.capy.onActiveFill
 		button.configuration = config
 
 		let stack = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel, progressLabel, button])
