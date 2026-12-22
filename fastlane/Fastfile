@@ -1,0 +1,46 @@
+default_platform(:ios)
+
+# Signing, Match, TestFlight, and App Store Connect lanes live in a separate
+# file so local/CI workflows work without an Apple Developer account.
+# Enable and configure those lanes in PR 9b before iOS launch.
+import("lanes/publishing.rb")
+
+platform :ios do
+  desc "Verify local tooling readiness (no Apple Developer account required)"
+  lane :doctor do
+    sh("swiftlint version || true")
+    sh("xcodebuild -version || true")
+    UI.success("Local CapyClub tooling check complete.")
+  end
+
+  desc "Run SwiftLint across ios/"
+  lane :lint do
+    if Dir.glob("../ios/**/*.swift").empty?
+      UI.important("No Swift files under ios/ yet — skipping SwiftLint.")
+    else
+      swiftlint(
+        config_file: ".swiftlint.yml",
+        strict: true,
+        raise_if_swiftlint_error: true
+      )
+    end
+  end
+
+  desc "Run iOS unit/snapshot tests (activates once PR 4a adds the Xcode project)"
+  lane :test do
+    workspace = ENV.fetch("IOS_WORKSPACE", "ios/CapyClub.xcworkspace")
+    scheme = ENV.fetch("IOS_SCHEME", "CapyClub")
+
+    unless File.exist?("../#{workspace}")
+      UI.important("#{workspace} not found yet — skipping iOS tests until PR 4a.")
+      next
+    end
+
+    run_tests(
+      workspace: workspace,
+      scheme: scheme,
+      clean: false,
+      code_coverage: true
+    )
+  end
+end
