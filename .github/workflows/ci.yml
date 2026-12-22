@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-tooling:
+    name: Validate Tooling & Fastlane Syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Check Fastlane Ruby syntax
+        run: |
+          ruby -c fastlane/Appfile
+          ruby -c fastlane/Matchfile
+          ruby -c fastlane/Fastfile
+          ruby -c fastlane/lanes/publishing.rb
+
+      - name: Validate required bootstrap files
+        run: |
+          test -f .gitignore
+          test -f .swiftlint.yml
+          test -f .editorconfig
+          test -f .env.example
+
+  lint-swift:
+    name: SwiftLint
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check for Swift files
+        id: files
+        run: |
+          if find ios -name '*.swift' -print -quit | grep -q .; then
+            echo "has_swift=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_swift=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install SwiftLint
+        if: steps.files.outputs.has_swift == 'true'
+        run: brew install swiftlint
+
+      - name: Run SwiftLint
+        if: steps.files.outputs.has_swift == 'true'
+        run: swiftlint lint --strict --config .swiftlint.yml
+
+      - name: Skip notice
+        if: steps.files.outputs.has_swift == 'false'
+        run: echo "No Swift files under ios/ yet — SwiftLint will run automatically starting in PR 4a."
+
+  lint-kotlin:
+    name: ktlint
+    runs-on: ubuntu-latest
+    env:
+      KTLINT_VERSION: "1.5.0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check for Kotlin files
+        id: files
+        run: |
+          if find shared android -name '*.kt' -o -name '*.kts' 2>/dev/null | head -n 1 | grep -q .; then
+            echo "has_kotlin=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_kotlin=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install ktlint
+        if: steps.files.outputs.has_kotlin == 'true'
+        run: |
+          curl -sSL "https://github.com/pinterest/ktlint/releases/download/${KTLINT_VERSION}/ktlint" -o /usr/local/bin/ktlint
+          chmod a+x /usr/local/bin/ktlint
+
+      - name: Run ktlint
+        if: steps.files.outputs.has_kotlin == 'true'
+        run: ktlint "shared/**/*.kt" "shared/**/*.kts" "android/**/*.kt" "android/**/*.kts"
+
+      - name: Skip notice
+        if: steps.files.outputs.has_kotlin == 'false'
+        run: echo "No Kotlin files under shared/ or android/ yet — ktlint will run automatically starting in PR 1."

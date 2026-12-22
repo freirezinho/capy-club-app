@@ -1,0 +1,11 @@
+# Match configuration (disabled until Apple Developer account is ready;
+# enabled in PR 9b prior to iOS launch).
+
+git_url(ENV["MATCH_GIT_URL"]) if ENV["MATCH_GIT_URL"]
+storage_mode("git")
+type("appstore")
+app_identifier([
+  ENV.fetch("APP_IDENTIFIER", "com.capyclub.app"),
+  ENV.fetch("WIDGET_APP_IDENTIFIER", "com.capyclub.app.widget")
+])
+readonly(ENV["CI"] == "true")

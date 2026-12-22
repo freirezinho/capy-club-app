@@ -1,0 +1,8 @@
+# Values are loaded from environment variables so no Apple Developer
+# account identifiers are hardcoded in the repository.
+# See .env.example and fastlane/lanes/publishing.rb for setup details.
+
+app_identifier(ENV.fetch("APP_IDENTIFIER", "com.capyclub.app"))
+apple_id(ENV["APPLE_ID"]) if ENV["APPLE_ID"]
+itc_team_id(ENV["APP_STORE_CONNECT_TEAM_ID"]) if ENV["APP_STORE_CONNECT_TEAM_ID"]
+team_id(ENV["APPLE_TEAM_ID"]) if ENV["APPLE_TEAM_ID"]
