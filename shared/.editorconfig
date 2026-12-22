@@ -1,0 +1,4 @@
+# Kotlin sources use ktlint's default intellij_idea style with 4-space indentation.
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4
