@@ -1,0 +1,25 @@
+-- On-device only: never synced, never exposed to widgets or share cards.
+-- session_id and calendar_date_iso are both nullable-capable so a photo can outlive its session.
+CREATE TABLE checkin_photos (
+    id TEXT NOT NULL PRIMARY KEY,
+    session_id TEXT REFERENCES sessions(id),
+    calendar_date_iso TEXT,
+    local_photo_rel_path TEXT NOT NULL,
+    created_at_epoch_ms INTEGER NOT NULL
+);
+
+CREATE INDEX checkin_photos_session_idx ON checkin_photos(session_id);
+CREATE INDEX checkin_photos_date_idx ON checkin_photos(calendar_date_iso);
+
+insertPhoto:
+INSERT INTO checkin_photos(id, session_id, calendar_date_iso, local_photo_rel_path, created_at_epoch_ms)
+VALUES (?, ?, ?, ?, ?);
+
+selectPhotosForSession:
+SELECT * FROM checkin_photos WHERE session_id = ?;
+
+detachPhotoFromSession:
+UPDATE checkin_photos SET session_id = NULL WHERE session_id = ?;
+
+deletePhoto:
+DELETE FROM checkin_photos WHERE id = ?;

@@ -1,0 +1,14 @@
+-- Dismissed HealthKit / Health Connect UUIDs and synthetic step dismissals ("STEPS:<dateIso>").
+CREATE TABLE dismissed_health_samples (
+    external_uuid TEXT NOT NULL PRIMARY KEY,
+    dismissed_at_epoch_ms INTEGER NOT NULL
+);
+
+insertDismissed:
+INSERT OR IGNORE INTO dismissed_health_samples(external_uuid, dismissed_at_epoch_ms) VALUES (?, ?);
+
+isDismissed:
+SELECT EXISTS(SELECT 1 FROM dismissed_health_samples WHERE external_uuid = ?);
+
+selectAllDismissed:
+SELECT external_uuid FROM dismissed_health_samples;

@@ -1,0 +1,23 @@
+-- Append-only. reason: BASE_WORKOUT | MUSCLE_MEMORY_TRIGGER | MUSCLE_MEMORY_BONUS | RESTED_RHYTHM_BONUS | reversals.
+-- Weekly singleton events use deterministic ids ("RESTED_BONUS:<week_key_iso>") with INSERT OR IGNORE.
+CREATE TABLE stamp_ledger (
+    id TEXT NOT NULL PRIMARY KEY,
+    delta INTEGER NOT NULL,
+    reason TEXT NOT NULL,
+    reference_session_id TEXT,
+    week_key_iso TEXT,
+    created_at_epoch_ms INTEGER NOT NULL
+);
+
+CREATE INDEX stamp_ledger_session_idx ON stamp_ledger(reference_session_id);
+CREATE INDEX stamp_ledger_week_idx ON stamp_ledger(week_key_iso);
+
+appendLedgerEntry:
+INSERT OR IGNORE INTO stamp_ledger(id, delta, reason, reference_session_id, week_key_iso, created_at_epoch_ms)
+VALUES (?, ?, ?, ?, ?, ?);
+
+selectBalance:
+SELECT MAX(0, COALESCE(SUM(delta), 0)) FROM stamp_ledger;
+
+selectLedgerForSession:
+SELECT * FROM stamp_ledger WHERE reference_session_id = ? ORDER BY created_at_epoch_ms;
