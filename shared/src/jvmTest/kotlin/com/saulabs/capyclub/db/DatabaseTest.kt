@@ -13,7 +13,9 @@ class DatabaseTest {
     private fun newDb() = DatabaseFactory().create(JdbcSqliteDriver.IN_MEMORY)
 
     private fun insertSession(db: CapyClubDatabase, id: String, ended: Long = 1000, uuid: String? = null) =
-        db.sessionsQueries.insertSession(id, "TIMER", "STRENGTH", 0, ended - 600, ended, 600, 500, 100, uuid, "2026-01-01", ended)
+        db.sessionsQueries.insertSession(
+            id, "TIMER", "STRENGTH", 0, ended - 600, ended, 600, 500, 100, uuid, "2026-01-01", ended,
+        )
 
     @Test
     fun walAndBusyTimeoutAreApplied() {
@@ -97,8 +99,12 @@ class DatabaseTest {
     @Test
     fun profileSingletonAndCosmeticAndDismissedAndSync() {
         val db = newDb()
-        db.userProfileQueries.upsertProfile("DEFAULT_PROFILE", 1, "2026-01-01", 1, null, 1, "1", null, 0, 0, 0, null, 0, null, null, 1)
-        db.userProfileQueries.upsertProfile("DEFAULT_PROFILE", 1, "2026-01-01", 1, null, 2, "2", null, 0, 0, 0, null, 0, null, null, 2)
+        db.userProfileQueries.upsertProfile(
+            "DEFAULT_PROFILE", 1, "2026-01-01", 1, null, 1, "1", null, 0, 0, 0, null, 0, null, null, 1,
+        )
+        db.userProfileQueries.upsertProfile(
+            "DEFAULT_PROFILE", 1, "2026-01-01", 1, null, 2, "2", null, 0, 0, 0, null, 0, null, null, 2,
+        )
         assertEquals(2, db.userProfileQueries.selectProfile().executeAsOne().unlocked_stage_number)
 
         db.cosmeticUnlocksQueries.insertUnlock("hat", "HEAD", "STAMPS", 1, 1)

@@ -29,7 +29,14 @@ class ModelsTest {
     @Test
     fun cosmeticItemEntitlementIsIndependentOfStampCost() {
         val ref = CosmeticAssetRef("sunset", "sunset", null)
-        val item = CosmeticItem("sunset", CosmeticCategory.SCENE, stampCost = 10, requiredTier = SubscriptionTier.PRO, assetRef = ref)
+        val item =
+            CosmeticItem(
+                "sunset",
+                CosmeticCategory.SCENE,
+                stampCost = 10,
+                requiredTier = SubscriptionTier.PRO,
+                assetRef = ref,
+            )
         assertEquals(10, item.stampCost)
         assertEquals(SubscriptionTier.PRO, item.requiredTier)
         assertEquals(false, item.isDefault)
