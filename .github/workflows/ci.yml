@@ -77,7 +77,7 @@ jobs:
       - name: Check for Kotlin files
         id: files
         run: |
-          if find shared android -name '*.kt' -o -name '*.kts' 2>/dev/null | head -n 1 | grep -q .; then
+          if find shared android \( -path '*/build/*' -o -path '*/build' \) -prune -o \( -name '*.kt' -o -name '*.kts' \) -print 2>/dev/null | head -n 1 | grep -q .; then
             echo "has_kotlin=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_kotlin=false" >> "$GITHUB_OUTPUT"
@@ -91,8 +91,54 @@ jobs:
 
       - name: Run ktlint
         if: steps.files.outputs.has_kotlin == 'true'
-        run: ktlint "shared/**/*.kt" "shared/**/*.kts" "android/**/*.kt" "android/**/*.kts"
+        run: ktlint "shared/**/*.kt" "shared/**/*.kts" "!shared/build/**" "android/**/*.kt" "android/**/*.kts" "!android/build/**"
 
       - name: Skip notice
         if: steps.files.outputs.has_kotlin == 'false'
         run: echo "No Kotlin files under shared/ or android/ yet — ktlint will run automatically starting in PR 1."
+
+  kmp-jvm-test:
+    name: KMP JVM Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run shared JVM unit tests
+        run: ./gradlew :shared:jvmTest --no-daemon
+
+      - name: Upload test results on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kmp-jvm-test-results
+          path: shared/build/reports/tests/jvmTest/
+          if-no-files-found: ignore
+
+  kmp-ios-framework:
+    name: KMP iOS Simulator Framework Link
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Link iOS Simulator framework
+        run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 --no-daemon
