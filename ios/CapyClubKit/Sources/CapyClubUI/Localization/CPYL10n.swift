@@ -1,7 +1,7 @@
 import Foundation
 
 /// Localization helpers backed by `Resources/Localizable.xcstrings` (EN source, PT-BR translation).
-public enum CCBL10n {
+public enum CPYL10n {
 	public enum Key {
 		public static let appName = "app.name"
 		public static let sceneSampleTitle = "scene.sample.title"

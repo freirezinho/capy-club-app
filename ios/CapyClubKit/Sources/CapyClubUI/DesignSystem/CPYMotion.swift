@@ -1,7 +1,7 @@
 import UIKit
 
 /// Reduce Motion helpers: animate normally, or apply the end state instantly / cross-fade.
-public enum CCBMotion {
+public enum CPYMotion {
 	/// Override for tests; `nil` follows the system setting.
 	public nonisolated(unsafe) static var reduceMotionOverride: Bool?
 

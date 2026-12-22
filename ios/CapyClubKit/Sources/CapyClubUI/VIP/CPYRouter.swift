@@ -1,7 +1,7 @@
 import UIKit
 
 /// Base Router. Holds a weak reference to the scene's view controller.
-open class CCBRouter<Controller: UIViewController>: CCBRouting {
+open class CPYRouter<Controller: UIViewController>: CPYRouting {
 	public private(set) weak var viewController: Controller?
 
 	public init(viewController: Controller? = nil) {

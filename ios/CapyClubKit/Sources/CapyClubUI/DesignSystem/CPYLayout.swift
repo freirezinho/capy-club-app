@@ -1,6 +1,6 @@
 import UIKit
 
-public enum CCBSpacing {
+public enum CPYSpacing {
 	public static let xs: CGFloat = 4
 	public static let sm: CGFloat = 8
 	public static let md: CGFloat = 16
@@ -10,7 +10,7 @@ public enum CCBSpacing {
 	public static let minTouchTarget: CGFloat = 44
 }
 
-public enum CCBFont {
+public enum CPYFont {
 	/// Dynamic Type-aware font that scales with the user's content size category.
 	public static func scaled(_ style: UIFont.TextStyle, weight: UIFont.Weight = .regular) -> UIFont {
 		let base = UIFont.preferredFont(forTextStyle: style)

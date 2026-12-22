@@ -2,7 +2,7 @@ import UIKit
 
 /// Design tokens. Every text/background pair below is verified >= WCAG AA (4.5:1) in `ContrastTests`.
 /// `#C4522E` (full active fill) and `#E26D47` (Minimum Day ring) come from TDD §Calendar Precedence.
-enum CCBColor {
+enum CPYColor {
 	enum Hex {
 		static let activeFill: UInt32 = 0xC4522E
 		static let minimumDayRing: UInt32 = 0xE26D47
@@ -49,7 +49,7 @@ public extension UIColor {
 }
 
 /// WCAG 2.x contrast math.
-enum CCBContrast {
+enum CPYContrast {
 	static func luminance(hex: UInt32) -> Double {
 		func channel(_ shift: UInt32) -> Double {
 			let value = Double((hex >> shift) & 0xFF) / 255

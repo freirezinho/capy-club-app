@@ -1,7 +1,7 @@
 import UIKit
 
 /// Base Interactor. Owns its presenter.
-open class CCBInteractor<Presenter> {
+open class CPYInteractor<Presenter> {
 	public var presenter: Presenter?
 
 	public init(presenter: Presenter? = nil) {

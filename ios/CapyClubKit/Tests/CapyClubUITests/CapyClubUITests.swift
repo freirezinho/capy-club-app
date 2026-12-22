@@ -31,7 +31,7 @@ struct SampleSceneTests {
 
 @Suite("Design tokens")
 struct TokensTests {
-	private typealias Hex = CCBColor.Hex
+	private typealias Hex = CPYColor.Hex
 
 	private struct Pair: CustomTestStringConvertible, Sendable {
 		let name: String
@@ -52,12 +52,12 @@ struct TokensTests {
 
 	@Test(arguments: textPairs)
 	private func textPair_meetsWCAGAA(_ pair: Pair) {
-		#expect(CCBContrast.ratio(pair.foreground, pair.background) >= 4.5)
+		#expect(CPYContrast.ratio(pair.foreground, pair.background) >= 4.5)
 	}
 
 	@Test func minimumDayRing_meetsNonTextContrast() {
-		#expect(CCBContrast.ratio(Hex.minimumDayRing, Hex.background) >= 3.0)
-		#expect(CCBContrast.ratio(Hex.minimumDayRing, Hex.backgroundDark) >= 3.0)
+		#expect(CPYContrast.ratio(Hex.minimumDayRing, Hex.background) >= 3.0)
+		#expect(CPYContrast.ratio(Hex.minimumDayRing, Hex.backgroundDark) >= 3.0)
 	}
 
 	@Test func tdd_hexValues() {
@@ -69,21 +69,21 @@ struct TokensTests {
 @Suite("Localization")
 struct L10nTests {
 	private static let keys = [
-		CCBL10n.Key.appName, CCBL10n.Key.sceneSampleTitle, CCBL10n.Key.sceneSampleSubtitle,
-		CCBL10n.Key.sceneSampleCta
+		CPYL10n.Key.appName, CPYL10n.Key.sceneSampleTitle, CPYL10n.Key.sceneSampleSubtitle,
+		CPYL10n.Key.sceneSampleCta
 	]
 
 	@Test(arguments: keys)
 	func key_resolvesInBothLocales_andPtBRDiffers(_ key: String) {
-		let english = CCBL10n.tr(key, locale: Locale(identifier: "en"))
-		let portuguese = CCBL10n.tr(key, locale: Locale(identifier: "pt-BR"))
+		let english = CPYL10n.tr(key, locale: Locale(identifier: "en"))
+		let portuguese = CPYL10n.tr(key, locale: Locale(identifier: "pt-BR"))
 		#expect(english != key)
 		#expect(portuguese != key)
-		if key != CCBL10n.Key.appName { #expect(english != portuguese) }
+		if key != CPYL10n.Key.appName { #expect(english != portuguese) }
 	}
 
 	@Test func formatted() {
-		let text = CCBL10n.tr(CCBL10n.Key.weeklyProgressFormat, 1, 3, locale: Locale(identifier: "en"))
+		let text = CPYL10n.tr(CPYL10n.Key.weeklyProgressFormat, 1, 3, locale: Locale(identifier: "en"))
 		#expect(text == "1 of 3 workouts this week")
 	}
 }
@@ -92,11 +92,11 @@ struct L10nTests {
 @Suite("Reduce Motion", .serialized)
 struct MotionTests {
 	@Test func reduceMotion_appliesChangesSynchronously() {
-		CCBMotion.reduceMotionOverride = true
-		defer { CCBMotion.reduceMotionOverride = nil }
+		CPYMotion.reduceMotionOverride = true
+		defer { CPYMotion.reduceMotionOverride = nil }
 		let view = UIView()
 		var completed = false
-		CCBMotion.animate(animations: { view.alpha = 0 }, completion: { completed = $0 })
+		CPYMotion.animate(animations: { view.alpha = 0 }, completion: { completed = $0 })
 		#expect(view.alpha == 0)
 		#expect(completed)
 	}

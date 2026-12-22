@@ -1,7 +1,7 @@
 import UIKit
 
 /// Base scene view controller wiring Interactor and Router.
-open class CCBViewController<Interactor, Router>: UIViewController {
+open class CPYViewController<Interactor, Router>: UIViewController {
 	public var interactor: Interactor?
 	public var router: Router?
 
@@ -16,6 +16,6 @@ open class CCBViewController<Interactor, Router>: UIViewController {
 
 	open override func viewDidLoad() {
 		super.viewDidLoad()
-		view.backgroundColor = UIColor.ccb.background
+		view.backgroundColor = UIColor.cpy.background
 	}
 }
