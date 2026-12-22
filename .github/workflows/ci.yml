@@ -65,6 +65,63 @@ jobs:
         if: steps.files.outputs.has_swift == 'false'
         run: echo "No Swift files under ios/ yet — SwiftLint will run automatically starting in PR 4a."
 
+  test-ios:
+    name: iOS Package Tests
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 16.3 (iOS 18.4 Simulator)
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "16.3"
+
+      - name: Cache SwiftPM packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ios/CapyClubKit/.build/SourcePackages
+            ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-spm-${{ hashFiles('ios/CapyClubKit/Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+
+      - name: Run CapyClubKit tests
+        working-directory: ios/CapyClubKit
+        run: |
+          rm -rf .build/TestResults.xcresult .build/snapshot-diffs
+          xcodebuild test \
+            -scheme CapyClubKit \
+            -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=18.4' \
+            -clonedSourcePackagesDirPath .build/SourcePackages \
+            -derivedDataPath .build/DerivedData \
+            -resultBundlePath .build/TestResults.xcresult
+
+      - name: Export snapshot diff attachments
+        if: failure()
+        working-directory: ios/CapyClubKit
+        run: |
+          if [ -d .build/TestResults.xcresult ]; then
+            mkdir -p .build/snapshot-diffs
+            xcrun xcresulttool export attachments \
+              --path .build/TestResults.xcresult \
+              --output-path .build/snapshot-diffs \
+              --only-failures || true
+          fi
+
+      - name: Upload snapshot diffs and test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-snapshot-diffs
+          path: |
+            ios/CapyClubKit/.build/snapshot-diffs/
+            ios/CapyClubKit/.build/TestResults.xcresult/
+          if-no-files-found: warn
+          retention-days: 14
+
   lint-kotlin:
     name: ktlint
     runs-on: ubuntu-latest
