@@ -1,0 +1,23 @@
+-- Wall-clock checkpoint of an in-progress Train Together session (survives process death).
+CREATE TABLE active_session_checkpoint (
+    session_id TEXT NOT NULL PRIMARY KEY,
+    modality TEXT NOT NULL,
+    current_phase TEXT NOT NULL,
+    started_at_epoch_ms INTEGER NOT NULL,
+    phase_started_at_epoch_ms INTEGER NOT NULL,
+    target_rest_seconds INTEGER NOT NULL,
+    completed_blocks_json TEXT NOT NULL DEFAULT '[]',
+    updated_at INTEGER NOT NULL
+);
+
+selectCheckpoint:
+SELECT * FROM active_session_checkpoint LIMIT 1;
+
+upsertCheckpoint:
+INSERT OR REPLACE INTO active_session_checkpoint(
+    session_id, modality, current_phase, started_at_epoch_ms, phase_started_at_epoch_ms,
+    target_rest_seconds, completed_blocks_json, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteCheckpoint:
+DELETE FROM active_session_checkpoint WHERE session_id = ?;

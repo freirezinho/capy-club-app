@@ -1,0 +1,18 @@
+-- Only permanently owned cosmetics; equipped slots live in user_preference_kv.
+CREATE TABLE cosmetic_unlocks (
+    item_id TEXT NOT NULL PRIMARY KEY,
+    category TEXT NOT NULL,
+    unlock_source TEXT NOT NULL,
+    unlocked_at_epoch_ms INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+insertUnlock:
+INSERT OR IGNORE INTO cosmetic_unlocks(item_id, category, unlock_source, unlocked_at_epoch_ms, updated_at)
+VALUES (?, ?, ?, ?, ?);
+
+selectAllUnlocks:
+SELECT * FROM cosmetic_unlocks;
+
+isUnlocked:
+SELECT EXISTS(SELECT 1 FROM cosmetic_unlocks WHERE item_id = ?);
