@@ -1,11 +1,11 @@
-package com.saulabs.capyclub
+package com.capyclub.app
 
-import com.saulabs.capyclub.db.DatabaseConfig
-import com.saulabs.capyclub.model.CosmeticAssetRef
-import com.saulabs.capyclub.model.CosmeticCategory
-import com.saulabs.capyclub.model.CosmeticItem
-import com.saulabs.capyclub.model.StageAnchor
-import com.saulabs.capyclub.model.SubscriptionTier
+import com.capyclub.app.db.DatabaseConfig
+import com.capyclub.app.model.CosmeticAssetRef
+import com.capyclub.app.model.CosmeticCategory
+import com.capyclub.app.model.CosmeticItem
+import com.capyclub.app.model.StageAnchor
+import com.capyclub.app.model.SubscriptionTier
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

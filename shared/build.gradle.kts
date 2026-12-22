@@ -44,7 +44,7 @@ kotlin {
 sqldelight {
     databases {
         create("CapyClubDatabase") {
-            packageName.set("com.saulabs.capyclub.db")
+            packageName.set("com.capyclub.app.db")
             // Synchronous API only: the KMP core never exports suspend/Flow to Swift.
             generateAsync.set(false)
             dialect(libs.sqldelight.sqlite.dialect)

@@ -1,4 +1,4 @@
-package com.saulabs.capyclub.db
+package com.capyclub.app.db
 
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
 

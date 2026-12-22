@@ -1,4 +1,4 @@
-package com.saulabs.capyclub.model
+package com.capyclub.app.model
 
 /** Per-stage placement of a cosmetic layer on the mascot silhouette. */
 data class StageAnchor(

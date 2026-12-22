@@ -1,4 +1,4 @@
-package com.saulabs.capyclub.db
+package com.capyclub.app.db
 
 /** Builds the synchronous [CapyClubDatabase] with WAL + busy_timeout applied. */
 expect class DatabaseFactory {

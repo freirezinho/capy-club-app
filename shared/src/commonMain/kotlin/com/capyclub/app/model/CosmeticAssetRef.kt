@@ -1,4 +1,4 @@
-package com.saulabs.capyclub.model
+package com.capyclub.app.model
 
 data class CosmeticAssetRef(
     val itemId: String,

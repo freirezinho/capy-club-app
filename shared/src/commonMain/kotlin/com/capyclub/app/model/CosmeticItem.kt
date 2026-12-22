@@ -1,4 +1,4 @@
-package com.saulabs.capyclub.model
+package com.capyclub.app.model
 
 data class CosmeticItem(
     val id: String,

@@ -1,4 +1,4 @@
-package com.saulabs.capyclub.db
+package com.capyclub.app.db
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
