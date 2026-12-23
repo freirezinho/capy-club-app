@@ -1,36 +1,53 @@
 import Foundation
 import StoreKit
 
+/// Mapping between StoreKit product identifiers and domain plan types.
 public struct CPYProductCatalog: Equatable, Sendable {
+	/// Dictionary mapping each store product identifier to its corresponding ``CPYPlanType``.
 	public let plansByProductId: [String: CPYPlanType]
 
+	/// All product identifiers registered in this catalog.
 	public var productIds: [String] { Array(plansByProductId.keys) }
 
 	public init(plansByProductId: [String: CPYPlanType]) {
 		self.plansByProductId = plansByProductId
 	}
 
+	/// Returns the plan type associated with `productId`, or `nil` if unrecognized.
 	public func planType(for productId: String) -> CPYPlanType? {
 		plansByProductId[productId]
 	}
 }
 
+/// Verification outcome returned by ``CPYStoreKitClient/purchase(productId:)``.
 public enum CPYStoreKitPurchaseResult: Equatable, Sendable {
+	/// Transaction passed verification and was finished.
 	case verified
+	/// User cancelled the purchase sheet.
 	case userCancelled
+	/// Purchase is pending external approval.
 	case pending
+	/// Product was missing or transaction failed verification with a human-readable reason.
 	case unverified(String)
 }
 
+/// Thin abstraction over StoreKit 2 APIs to keep ``CPYStoreKit2Adapter`` unit-testable.
 public protocol CPYStoreKitClient: Sendable {
+	/// Loads localized offerings matching products registered in `catalog`.
 	func fetchOfferings(for catalog: CPYProductCatalog) async throws -> [CPYSubscriptionOffering]
+	/// Returns whether the user is eligible for an introductory offer on `productId`.
 	func isEligibleForIntroOffer(productId: String) async throws -> Bool
+	/// Initiates a purchase for `productId` and returns its verification result.
 	func purchase(productId: String) async throws -> CPYStoreKitPurchaseResult
+	/// Reads verified current entitlements matching `catalog`, including grace-period status.
 	func currentEntitlementRecords(for catalog: CPYProductCatalog) async -> [CPYEntitlementRecord]
+	/// Emits a signal whenever StoreKit delivers an updated transaction.
 	func transactionUpdates() -> AsyncStream<Void>
+	/// Forces a StoreKit account sync (`AppStore.sync()`).
 	func syncAppStore() async throws
 }
 
+/// Production ``CPYStoreKitClient`` backed directly by StoreKit 2.
 public final class CPYStoreKit2Client: CPYStoreKitClient {
 	public init() {}
 

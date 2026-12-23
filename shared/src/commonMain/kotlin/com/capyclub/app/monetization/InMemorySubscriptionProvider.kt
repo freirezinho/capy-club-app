@@ -1,5 +1,12 @@
 package com.capyclub.app.monetization
 
+/**
+ * In-memory [SubscriptionProvider] test double supporting deterministic overrides and observer notifications.
+ *
+ * @param initialOfferings Offerings returned by [fetchOfferings] until overridden.
+ * @param initialEntitlement Initial entitlement state emitted to subscribers.
+ * @param introOfferEligibility Per-product intro offer eligibility flags; unlisted products default to `false`.
+ */
 class InMemorySubscriptionProvider(
 	initialOfferings: List<SubscriptionOffering> = emptyList(),
 	initialEntitlement: EntitlementState = EntitlementState.Free,

@@ -1,5 +1,7 @@
 import Foundation
 
+/// StoreKit 2 implementation of ``CPYSubscriptionProvider``.
+///
 /// Invokes `AppStore.sync()` strictly on explicit `restorePurchases()` calls.
 public final class CPYStoreKit2Adapter: CPYSubscriptionProvider, @unchecked Sendable {
 	private let catalog: CPYProductCatalog
