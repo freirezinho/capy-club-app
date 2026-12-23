@@ -63,48 +63,36 @@ struct CPYHealthSyncWindowTests {
 	private static let now = Date(timeIntervalSince1970: 1_700_000_000)
 
 	@Test func usesSevenDayLookbackWhenOnboardedLongAgo() {
-		// Given
 		let onboarded = Self.now.addingTimeInterval(-30 * Self.day)
 
-		// When
 		let since = CPYHealthSyncWindow.effectiveSinceDate(now: Self.now, onboardedAt: onboarded)
 
-		// Then
 		#expect(since == Self.now.addingTimeInterval(-7 * Self.day))
 	}
 
 	@Test func clampsSevenDayLookbackToOnboardedAtForNewUser() {
-		// Given
 		let onboarded = Self.now.addingTimeInterval(-2 * Self.day)
 
-		// When
 		let since = CPYHealthSyncWindow.effectiveSinceDate(now: Self.now, onboardedAt: onboarded)
 
-		// Then
 		#expect(since == onboarded)
 	}
 
 	@Test func prefersAnchorWhenAfterOnboardedAt() {
-		// Given
 		let onboarded = Self.now.addingTimeInterval(-30 * Self.day)
 		let anchor = Self.now.addingTimeInterval(-Self.day)
 
-		// When
 		let since = CPYHealthSyncWindow.effectiveSinceDate(now: Self.now, onboardedAt: onboarded, anchorSince: anchor)
 
-		// Then
 		#expect(since == anchor)
 	}
 
 	@Test func clampsOldAnchorToOnboardedAt() {
-		// Given
 		let onboarded = Self.now.addingTimeInterval(-2 * Self.day)
 		let anchor = Self.now.addingTimeInterval(-10 * Self.day)
 
-		// When
 		let since = CPYHealthSyncWindow.effectiveSinceDate(now: Self.now, onboardedAt: onboarded, anchorSince: anchor)
 
-		// Then
 		#expect(since == onboarded)
 	}
 }
@@ -133,47 +121,37 @@ struct CPYHealthKitAdapterTests {
 	}
 
 	@Test func requestAuthorization_returnsUnavailableWhenHealthKitUnavailable() async {
-		// Given
 		let store = CPYMockHealthStoreClient()
 		store.isHealthDataAvailable = false
 		let adapter = makeAdapter(store: store, pedometer: CPYMockPedometerClient())
 
-		// When
 		let state = await adapter.requestAuthorization()
 
-		// Then
 		#expect(state == .unavailable)
 		#expect(store.requestAuthCallCount == 0)
 	}
 
 	@Test func requestAuthorization_returnsPromptCompletedOnSuccess() async {
-		// Given
 		let store = CPYMockHealthStoreClient()
 		let adapter = makeAdapter(store: store, pedometer: CPYMockPedometerClient())
 
-		// When
 		let state = await adapter.requestAuthorization()
 
-		// Then
 		#expect(state == .promptCompleted)
 		#expect(store.requestAuthCallCount == 1)
 	}
 
 	@Test func requestAuthorization_returnsDeniedOnError() async {
-		// Given
 		let store = CPYMockHealthStoreClient()
 		store.requestAuthError = CPYMockHealthError.failed
 		let adapter = makeAdapter(store: store, pedometer: CPYMockPedometerClient())
 
-		// When
 		let state = await adapter.requestAuthorization()
 
-		// Then
 		#expect(state == .denied)
 	}
 
 	@Test func fetchWorkouts_clampsLookbackAndFiltersPreOnboardingSamples() async throws {
-		// Given
 		let store = CPYMockHealthStoreClient()
 		let onboarded = Self.now.addingTimeInterval(-2 * Self.day)
 		let oldWorkout = CPYHealthWorkoutSample(
@@ -196,10 +174,8 @@ struct CPYHealthKitAdapterTests {
 		store.workoutBatch = CPYHealthWorkoutBatch(samples: [oldWorkout, validWorkout], anchorData: outputAnchor)
 		let adapter = makeAdapter(store: store, pedometer: CPYMockPedometerClient())
 
-		// When
 		let result = try await adapter.fetchWorkouts(onboardedAt: onboarded, anchorData: inputAnchor)
 
-		// Then
 		#expect(store.lastSinceDate == onboarded)
 		#expect(store.lastAnchorData == inputAnchor)
 		#expect(result.samples == [validWorkout])
@@ -207,95 +183,76 @@ struct CPYHealthKitAdapterTests {
 	}
 
 	@Test func fetchWorkouts_returnsEmptyWhenUnavailable() async throws {
-		// Given
 		let store = CPYMockHealthStoreClient()
 		store.isHealthDataAvailable = false
 		let anchor = Data([0xAA])
 		let adapter = makeAdapter(store: store, pedometer: CPYMockPedometerClient())
 
-		// When
 		let result = try await adapter.fetchWorkouts(onboardedAt: Self.now.addingTimeInterval(-Self.day), anchorData: anchor)
 
-		// Then
 		#expect(result.samples.isEmpty)
 		#expect(result.anchorData == anchor)
 	}
 
 	@Test func fetchDailySteps_usesHealthKitWhenAvailable() async {
-		// Given
 		let store = CPYMockHealthStoreClient()
 		store.stepCountResult = .success(5_400)
 		let pedometer = CPYMockPedometerClient()
 		let adapter = makeAdapter(store: store, pedometer: pedometer)
 
-		// When
 		let summary = await adapter.fetchDailySteps(for: "2026-12-22")
 
-		// Then
 		#expect(summary == CPYHealthStepSummary(dateIso: "2026-12-22", stepCount: 5_400, source: .healthKit))
 		#expect(pedometer.queryCallCount == 0)
 	}
 
 	@Test func fetchDailySteps_fallsBackToPedometerWhenHealthKitThrows() async {
-		// Given
 		let store = CPYMockHealthStoreClient()
 		store.stepCountResult = .failure(CPYMockHealthError.failed)
 		let pedometer = CPYMockPedometerClient()
 		pedometer.stepCountResult = .success(3_250)
 		let adapter = makeAdapter(store: store, pedometer: pedometer)
 
-		// When
 		let summary = await adapter.fetchDailySteps(for: "2026-12-22")
 
-		// Then
 		#expect(summary == CPYHealthStepSummary(dateIso: "2026-12-22", stepCount: 3_250, source: .pedometerFallback))
 		#expect(pedometer.queryCallCount == 1)
 	}
 
 	@Test func fetchDailySteps_fallsBackToPedometerWhenHealthKitReturnsZero() async {
-		// Given
 		let store = CPYMockHealthStoreClient()
 		store.stepCountResult = .success(0)
 		let pedometer = CPYMockPedometerClient()
 		pedometer.stepCountResult = .success(4_100)
 		let adapter = makeAdapter(store: store, pedometer: pedometer)
 
-		// When
 		let summary = await adapter.fetchDailySteps(for: "2026-12-22")
 
-		// Then
 		#expect(summary == CPYHealthStepSummary(dateIso: "2026-12-22", stepCount: 4_100, source: .pedometerFallback))
 	}
 
 	@Test func fetchDailySteps_returnsUnavailableOnInvalidDate() async {
-		// Given
 		let adapter = makeAdapter(store: CPYMockHealthStoreClient(), pedometer: CPYMockPedometerClient())
 
-		// When
 		let summary = await adapter.fetchDailySteps(for: "not-a-date")
 
-		// Then
 		#expect(summary == CPYHealthStepSummary(dateIso: "not-a-date", stepCount: 0, source: .unavailable))
 	}
 
 	@Test func fetchDailySteps_returnsUnavailableWhenBothFail() async {
-		// Given
 		let store = CPYMockHealthStoreClient()
 		store.stepCountResult = .failure(CPYMockHealthError.failed)
 		let pedometer = CPYMockPedometerClient()
 		pedometer.stepCountResult = .failure(CPYMockHealthError.failed)
 		let adapter = makeAdapter(store: store, pedometer: pedometer)
 
-		// When
 		let summary = await adapter.fetchDailySteps(for: "2026-12-22")
 
-		// Then
 		#expect(summary == CPYHealthStepSummary(dateIso: "2026-12-22", stepCount: 0, source: .unavailable))
 	}
 
 	#if canImport(HealthKit)
 	@Test func workoutMapper_mapsKnownTypes() {
-		// Given
 		let cases: [(HKWorkoutActivityType, String)] = [
 			(.traditionalStrengthTraining, "WEIGHTLIFTING"),
 			(.functionalStrengthTraining, "WEIGHTLIFTING"),
@@ -308,10 +265,8 @@ struct CPYHealthKitAdapterTests {
 			(.other, "OTHER"),
 		]
 
-		// When
 		let mapped = cases.map { CPYHealthWorkoutMapper.modalityName(for: $0.0) }
 
-		// Then
 		#expect(mapped == cases.map(\.1))
 	}
 	#endif

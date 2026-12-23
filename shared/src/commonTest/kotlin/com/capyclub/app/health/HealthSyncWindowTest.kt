@@ -11,35 +11,27 @@ class HealthSyncWindowTest {
 
 	@Test
 	fun usesSevenDayLookbackWhenOnboardedLongAgo() {
-		// Given
 		val onboarded = now - 30 * dayMs
 
-		// When
 		val since = HealthSyncWindow.effectiveSinceEpochMs(nowEpochMs = now, onboardedAtEpochMs = onboarded)
 
-		// Then
 		assertEquals(now - 7 * dayMs, since)
 	}
 
 	@Test
 	fun clampsSevenDayLookbackToOnboardedAtForNewUser() {
-		// Given
 		val onboarded = now - 2 * dayMs
 
-		// When
 		val since = HealthSyncWindow.effectiveSinceEpochMs(nowEpochMs = now, onboardedAtEpochMs = onboarded)
 
-		// Then
 		assertEquals(onboarded, since)
 	}
 
 	@Test
 	fun prefersAnchorWhenAfterOnboardedAt() {
-		// Given
 		val onboarded = now - 30 * dayMs
 		val anchor = now - 1 * dayMs
 
-		// When
 		val since =
 			HealthSyncWindow.effectiveSinceEpochMs(
 				nowEpochMs = now,
@@ -47,17 +39,14 @@ class HealthSyncWindowTest {
 				anchorSinceEpochMs = anchor,
 			)
 
-		// Then
 		assertEquals(anchor, since)
 	}
 
 	@Test
 	fun clampsOldAnchorToOnboardedAt() {
-		// Given
 		val onboarded = now - 2 * dayMs
 		val anchor = now - 10 * dayMs
 
-		// When
 		val since =
 			HealthSyncWindow.effectiveSinceEpochMs(
 				nowEpochMs = now,
@@ -65,16 +54,13 @@ class HealthSyncWindowTest {
 				anchorSinceEpochMs = anchor,
 			)
 
-		// Then
 		assertEquals(onboarded, since)
 	}
 
 	@Test
 	fun supportsCustomLookbackDays() {
-		// Given
 		val onboarded = now - 30 * dayMs
 
-		// When
 		val since =
 			HealthSyncWindow.effectiveSinceEpochMs(
 				nowEpochMs = now,
@@ -82,16 +68,13 @@ class HealthSyncWindowTest {
 				lookbackDays = 3L,
 			)
 
-		// Then
 		assertEquals(now - 3 * dayMs, since)
 	}
 
 	@Test
 	fun rejectsNegativeLookbackDays() {
-		// Given
 		val onboarded = now - dayMs
 
-		// When
 		val result =
 			runCatching {
 				HealthSyncWindow.effectiveSinceEpochMs(
@@ -101,28 +84,22 @@ class HealthSyncWindowTest {
 				)
 			}
 
-		// Then
 		assertFailsWith<IllegalArgumentException> { result.getOrThrow() }
 	}
 
 	@Test
 	fun exposesExpectedHealthAuthStates() {
-		// Given
 		val expected = listOf("NOT_DETERMINED", "PROMPT_COMPLETED", "DENIED", "UNAVAILABLE")
 
-		// When
 		val actual = HealthAuthState.entries.map { it.name }
 
-		// Then
 		assertEquals(expected, actual)
 	}
 
 	@Test
 	fun workoutSampleDefaultsSourceNameToNull() {
-		// Given
 		val startedAt = now - 1_800_000L
 
-		// When
 		val sample =
 			HealthWorkoutSample(
 				externalUuid = "uuid-1",
@@ -132,13 +109,11 @@ class HealthSyncWindowTest {
 				rawActivityType = "RUNNING",
 			)
 
-		// Then
 		assertNull(sample.sourceName)
 	}
 
 	@Test
 	fun dataSourceReturnsAuthorizationStateWorkoutsAndDailySteps() {
-		// Given
 		val sample =
 			HealthWorkoutSample(
 				externalUuid = "uuid-1",
@@ -155,12 +130,10 @@ class HealthSyncWindowTest {
 				override fun readDailySteps(dateIso: String): HealthStepSummary = steps
 			}
 
-		// When
 		val authState = fakeSource.authorizationState()
 		val workouts = fakeSource.readWorkouts(now - dayMs)
 		val dailySteps = fakeSource.readDailySteps("2026-12-22")
 
-		// Then
 		assertEquals(HealthAuthState.PROMPT_COMPLETED, authState)
 		assertEquals(listOf(sample), workouts)
 		assertEquals(steps, dailySteps)
