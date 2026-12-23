@@ -21,26 +21,30 @@ enum class WorkoutModality(val inferredAffinity: PathAffinity) {
 }
 
 data class EvolutionNode(
-	/** e.g., "1", "2", "3A", "3B", "6A_POWER". */
 	val nodeId: String,
-	/** Forms a linked chain back to root "1". */
 	val parentNodeId: String?,
 	val stageNumber: Int,
-	/** e.g., null, "STRENGTH", "AGILITY". */
-	val pathTag: String?,
+	val pathTag: PathAffinity?,
 	val requiredWorkouts: Int,
-	/** 0 = max, 1 = linear, 2+ = branch point. */
 	val childNodeIds: List<String>,
 )
+
+sealed interface ArtGuardPolicy {
+	data object Disabled : ArtGuardPolicy
+
+	data class Enabled(val thresholdWorkouts: Int, val milestoneStage: String) : ArtGuardPolicy
+}
 
 data class EvolutionConfig(
 	val rootNodeId: String = "1",
 	val nodes: Map<String, EvolutionNode>,
 	val recentWindowSize: Int = 6,
 	val recentWeightMultiplier: Double = 1.5,
-	/** v0.9 holds the mascot at 3A/3B at 36+ workouts until Stage 4 art ships; null disables the guard. */
-	val artGuardWorkoutThreshold: Int? = 36,
-	val artGuardMilestoneStage: String = ART_GUARD_36_PLUS_STAGE,
+	val artGuardPolicy: ArtGuardPolicy =
+		ArtGuardPolicy.Enabled(
+			thresholdWorkouts = 36,
+			milestoneStage = ART_GUARD_36_PLUS_STAGE,
+		),
 ) {
 	companion object {
 		const val ART_GUARD_36_PLUS_STAGE: String = "36_plus_guard"
@@ -50,7 +54,6 @@ data class EvolutionConfig(
 }
 
 object EvolutionPresets {
-	/** Default v0.9 evolution tree: Stages 1, 2, 3A (Strength), and 3B (Agility). */
 	fun v09DefaultConfig(): EvolutionConfig = EvolutionConfig(
 		rootNodeId = "1",
 		nodes =
@@ -78,7 +81,7 @@ object EvolutionPresets {
 					nodeId = "3A",
 					parentNodeId = "2",
 					stageNumber = 3,
-					pathTag = PathAffinity.STRENGTH.name,
+					pathTag = PathAffinity.STRENGTH,
 					requiredWorkouts = 12,
 					childNodeIds = emptyList(),
 				),
@@ -87,13 +90,16 @@ object EvolutionPresets {
 					nodeId = "3B",
 					parentNodeId = "2",
 					stageNumber = 3,
-					pathTag = PathAffinity.AGILITY.name,
+					pathTag = PathAffinity.AGILITY,
 					requiredWorkouts = 12,
 					childNodeIds = emptyList(),
 				),
 		),
-		artGuardWorkoutThreshold = 36,
-		artGuardMilestoneStage = EvolutionConfig.ART_GUARD_36_PLUS_STAGE,
+		artGuardPolicy =
+		ArtGuardPolicy.Enabled(
+			thresholdWorkouts = 36,
+			milestoneStage = EvolutionConfig.ART_GUARD_36_PLUS_STAGE,
+		),
 	)
 }
 
@@ -106,8 +112,7 @@ data class SessionSummary(
 data class UserProfileState(
 	val unlockedStageNumber: Int,
 	val unlockedNodeId: String,
-	val activePath: String?,
-	/** Derived COUNT(*) FROM sessions WHERE deleted_at IS NULL. */
+	val activePath: PathAffinity?,
 	val totalWorkouts: Int,
 	val stage3BannerDeferred: Boolean = false,
 	val guard36PlusShown: Boolean = false,
@@ -130,15 +135,13 @@ sealed interface EvolutionOutcome {
 	data class BranchEvolution(
 		val inference: StyleInferenceResult,
 		val newStageNumber: Int,
-		val pathTag: String?,
+		val pathTag: PathAffinity?,
 		val milestoneStage: String,
 		val courtesySwitchExpiresEpochMs: Long?,
 	) : EvolutionOutcome
 
-	/** Returned when stage3BannerDeferred is true so inference is suppressed until revealed. */
 	data object DeferredBranchPending : EvolutionOutcome
 
-	/** Returned once when crossing the v0.9 36-workout art guard while holding at 3A/3B. */
 	data class ArtGuardTriggered(val milestoneStage: String = EvolutionConfig.ART_GUARD_36_PLUS_STAGE) : EvolutionOutcome
 }
 

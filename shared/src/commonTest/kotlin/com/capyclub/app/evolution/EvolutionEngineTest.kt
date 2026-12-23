@@ -59,7 +59,7 @@ class EvolutionEngineTest {
 		assertIs<EvolutionOutcome.BranchEvolution>(outcome)
 		assertEquals("3A", outcome.inference.selectedNodeId)
 		assertEquals(3, outcome.newStageNumber)
-		assertEquals(PathAffinity.STRENGTH.name, outcome.pathTag)
+		assertEquals(PathAffinity.STRENGTH, outcome.pathTag)
 	}
 
 	@Test
@@ -117,7 +117,7 @@ class EvolutionEngineTest {
 			UserProfileState(
 				unlockedStageNumber = 3,
 				unlockedNodeId = "3A",
-				activePath = PathAffinity.STRENGTH.name,
+				activePath = PathAffinity.STRENGTH,
 				totalWorkouts = 12,
 			)
 		val sessions = List(12) { SessionSummary(WorkoutModality.RUNNING) }
@@ -161,7 +161,7 @@ class EvolutionEngineTest {
 			UserProfileState(
 				unlockedStageNumber = 3,
 				unlockedNodeId = "3A",
-				activePath = PathAffinity.STRENGTH.name,
+				activePath = PathAffinity.STRENGTH,
 				totalWorkouts = 35,
 			)
 		assertEquals(EvolutionOutcome.NoChange, engine.evaluateAfterLog(at35, emptyList(), config))
@@ -186,7 +186,7 @@ class EvolutionEngineTest {
 						nodeId = "4A",
 						parentNodeId = "3A",
 						stageNumber = 4,
-						pathTag = PathAffinity.STRENGTH.name,
+						pathTag = PathAffinity.STRENGTH,
 						requiredWorkouts = 36,
 						childNodeIds = emptyList(),
 					),
@@ -195,7 +195,7 @@ class EvolutionEngineTest {
 		val extendedConfig =
 			config.copy(
 				nodes = extendedNodes,
-				artGuardWorkoutThreshold = null,
+				artGuardPolicy = ArtGuardPolicy.Disabled,
 			)
 
 		assertEquals(
@@ -207,7 +207,7 @@ class EvolutionEngineTest {
 			UserProfileState(
 				unlockedStageNumber = 3,
 				unlockedNodeId = "3A",
-				activePath = PathAffinity.STRENGTH.name,
+				activePath = PathAffinity.STRENGTH,
 				totalWorkouts = 36,
 			)
 		val outcome = engine.evaluateAfterLog(state, emptyList(), extendedConfig)
@@ -242,7 +242,7 @@ class EvolutionEngineTest {
 			UserProfileState(
 				unlockedStageNumber = 3,
 				unlockedNodeId = "3A",
-				activePath = PathAffinity.STRENGTH.name,
+				activePath = PathAffinity.STRENGTH,
 				totalWorkouts = 12,
 				courtesySwitchExpiresEpochMs = now + dayMs,
 			)

@@ -30,16 +30,15 @@ class DefaultEvolutionEngine : EvolutionEngine {
 			return reachableOutcome
 		}
 
-		// Art guard applies only once the user is on a leaf node in the active config and hasn't deferred Stage 3.
-		val threshold = config.artGuardWorkoutThreshold
+		val artGuard = config.artGuardPolicy
 		if (
+			artGuard is ArtGuardPolicy.Enabled &&
 			currentNode.childNodeIds.isEmpty() &&
-			threshold != null &&
-			currentState.totalWorkouts >= threshold &&
+			currentState.totalWorkouts >= artGuard.thresholdWorkouts &&
 			!currentState.guard36PlusShown &&
 			!currentState.stage3BannerDeferred
 		) {
-			return EvolutionOutcome.ArtGuardTriggered(milestoneStage = config.artGuardMilestoneStage)
+			return EvolutionOutcome.ArtGuardTriggered(milestoneStage = artGuard.milestoneStage)
 		}
 
 		return EvolutionOutcome.NoChange
@@ -74,7 +73,7 @@ class DefaultEvolutionEngine : EvolutionEngine {
 			}
 			val weight = if (index >= recentStartIndex) config.recentWeightMultiplier else 1.0
 			candidateNodes
-				.filter { it.pathTag == affinity.name }
+				.filter { it.pathTag == affinity }
 				.forEach { candidate ->
 					scores[candidate.nodeId] = (scores[candidate.nodeId] ?: 0.0) + weight
 				}
@@ -121,7 +120,6 @@ class DefaultEvolutionEngine : EvolutionEngine {
 		}
 	}
 
-	/** Walks from [nodeId] back to the root following [EvolutionNode.parentNodeId] (cycle-safe). */
 	fun lineageToRoot(nodeId: String, config: EvolutionConfig): List<EvolutionNode> {
 		val visited = mutableSetOf<String>()
 		val chain = mutableListOf<EvolutionNode>()
