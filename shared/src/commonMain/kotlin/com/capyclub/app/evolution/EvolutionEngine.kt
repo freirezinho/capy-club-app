@@ -2,22 +2,31 @@ package com.capyclub.app.evolution
 
 import com.capyclub.app.model.SubscriptionTier
 
+/** Pure domain engine for evolution progression, branch inference, and path-switch eligibility. */
 interface EvolutionEngine {
+	/** Evaluates whether [currentState] advances through [config] or triggers an art guard milestone. */
 	fun evaluateAfterLog(
 		currentState: UserProfileState,
 		recentSessions: List<SessionSummary>,
 		config: EvolutionConfig,
 	): EvolutionOutcome
 
+	/**
+	 * Scores non-empty [candidateNodes] against [sessions] using the recency rules in [config].
+	 *
+	 * Ties and all-neutral histories fall back to the first candidate in [candidateNodes].
+	 */
 	fun inferEvolutionPath(
 		candidateNodes: List<EvolutionNode>,
 		sessions: List<SessionSummary>,
 		config: EvolutionConfig,
 	): StyleInferenceResult
 
+	/** Evaluates whether a user with [currentState] and [tier] may switch paths at [nowEpochMs]. */
 	fun canSwitchPath(currentState: UserProfileState, tier: SubscriptionTier, nowEpochMs: Long): SwitchEligibility
 }
 
+/** Default stateless implementation of [EvolutionEngine]. */
 class DefaultEvolutionEngine : EvolutionEngine {
 	override fun evaluateAfterLog(
 		currentState: UserProfileState,
@@ -120,6 +129,7 @@ class DefaultEvolutionEngine : EvolutionEngine {
 		}
 	}
 
+	/** Returns the ancestry chain from [nodeId] up to the root in [config], guarding against cycles. */
 	fun lineageToRoot(nodeId: String, config: EvolutionConfig): List<EvolutionNode> {
 		val visited = mutableSetOf<String>()
 		val chain = mutableListOf<EvolutionNode>()
