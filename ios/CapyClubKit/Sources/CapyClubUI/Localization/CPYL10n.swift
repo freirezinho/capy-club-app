@@ -1,17 +1,22 @@
 import Foundation
 
-/// Localization helpers backed by `Resources/Localizable.xcstrings` (EN source, PT-BR translation).
+/// Localization lookup helpers backed by the module's `Localizable` strings table.
 public enum CPYL10n {
+	/// Known string keys in `Localizable.strings`.
 	public enum Key {
+		/// Application display name.
 		public static let appName = "app.name"
+		/// Sample scene headline text.
 		public static let sceneSampleTitle = "scene.sample.title"
+		/// Sample scene supporting copy.
 		public static let sceneSampleSubtitle = "scene.sample.subtitle"
+		/// Sample scene primary call-to-action button label.
 		public static let sceneSampleCta = "scene.sample.cta"
+		/// Format string for weekly progress summary copy.
 		public static let weeklyProgressFormat = "scene.sample.weeklyProgress"
 	}
 
-	/// Looks up `key` in `bundle` (default: this module) for the given locale.
-	/// Falls back to the key itself so missing strings are visible in QA.
+	/// Looks up a localized string for `key` in `bundle`, optionally pinned to a specific `locale`.
 	public static func tr(_ key: String, bundle: Bundle? = nil, locale: Locale? = nil) -> String {
 		let bundle = bundle ?? .module
 		let table = "Localizable"
@@ -21,7 +26,7 @@ public enum CPYL10n {
 		return localized.localizedString(forKey: key, value: key, table: table)
 	}
 
-	/// Formatted lookup (`%d`, `%@`, ...).
+	/// Formats a localized string for `key` using `args` and `locale` (defaults to `Locale.current`).
 	public static func tr(
 		_ key: String, _ args: CVarArg..., bundle: Bundle? = nil, locale: Locale? = nil
 	) -> String {

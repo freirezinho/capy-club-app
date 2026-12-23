@@ -2,13 +2,14 @@ package com.capyclub.app
 
 import com.capyclub.app.db.DatabaseConfig
 import com.capyclub.app.model.CosmeticAssetRef
+import com.capyclub.app.model.CosmeticAssetSource
 import com.capyclub.app.model.CosmeticCategory
 import com.capyclub.app.model.CosmeticItem
+import com.capyclub.app.model.CosmeticUnlockRequirement
 import com.capyclub.app.model.StageAnchor
 import com.capyclub.app.model.SubscriptionTier
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class ModelsTest {
 	@Test
@@ -21,24 +22,23 @@ class ModelsTest {
 
 	@Test
 	fun assetRefDefaultsToNoAnchors() {
-		val ref = CosmeticAssetRef("hat", bundledResourceName = "hat_png", cachedAppGroupRelPath = null)
+		val ref = CosmeticAssetRef("hat", source = CosmeticAssetSource.Bundled("hat_png"))
 		assertEquals(emptyMap(), ref.anchorsByStageId)
-		assertNull(ref.cachedAppGroupRelPath)
+		assertEquals(CosmeticAssetSource.Bundled("hat_png"), ref.source)
 	}
 
 	@Test
 	fun cosmeticItemEntitlementIsIndependentOfStampCost() {
-		val ref = CosmeticAssetRef("sunset", "sunset", null)
+		val ref = CosmeticAssetRef("sunset", source = CosmeticAssetSource.Bundled("sunset"))
+		val requirement = CosmeticUnlockRequirement.TierAndStamps(tier = SubscriptionTier.PRO, cost = 10)
 		val item =
 			CosmeticItem(
 				"sunset",
 				CosmeticCategory.SCENE,
-				stampCost = 10,
-				requiredTier = SubscriptionTier.PRO,
+				unlockRequirement = requirement,
 				assetRef = ref,
 			)
-		assertEquals(10, item.stampCost)
-		assertEquals(SubscriptionTier.PRO, item.requiredTier)
+		assertEquals(requirement, item.unlockRequirement)
 		assertEquals(false, item.isDefault)
 	}
 

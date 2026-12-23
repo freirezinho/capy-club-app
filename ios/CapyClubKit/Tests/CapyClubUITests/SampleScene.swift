@@ -1,8 +1,6 @@
 import CapyClubUI
 import UIKit
 
-// Minimal VIP scene used to exercise the base classes and the golden harness.
-
 protocol SampleBusinessLogic: CPYBusinessLogic {
 	func load(done: Int, goal: Int)
 }

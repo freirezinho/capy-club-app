@@ -1,8 +1,16 @@
 package com.capyclub.app.model
 
-/** Per-stage placement of a cosmetic layer on the mascot silhouette. */
+/**
+ * Normalized placement transform for rendering a cosmetic asset on a specific evolution stage.
+ *
+ * @property stageId Identifier of the evolution stage this anchor applies to.
+ * @property offsetX Horizontal offset relative to the stage origin.
+ * @property offsetY Vertical offset relative to the stage origin.
+ * @property scale Uniform scale multiplier applied to the asset (`1.0` = unscaled).
+ * @property rotationDeg Clockwise rotation angle in degrees.
+ * @property zIndex Draw order relative to the character and other cosmetics (higher renders on top).
+ */
 data class StageAnchor(
-	/** e.g. "1", "2", "3A", "3B". */
 	val stageId: String,
 	val offsetX: Double,
 	val offsetY: Double,

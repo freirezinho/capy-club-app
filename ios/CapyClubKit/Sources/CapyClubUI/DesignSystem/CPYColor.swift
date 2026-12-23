@@ -1,7 +1,5 @@
 import UIKit
 
-/// Design tokens. Every text/background pair below is verified >= WCAG AA (4.5:1) in `ContrastTests`.
-/// `#C4522E` (full active fill) and `#E26D47` (Minimum Day ring) come from TDD §Calendar Precedence.
 enum CPYColor {
 	enum Hex {
 		static let activeFill: UInt32 = 0xC4522E
@@ -13,15 +11,11 @@ enum CPYColor {
 		static let textSecondary: UInt32 = 0x5C4A3F
 		static let textSecondaryDark: UInt32 = 0xD9C8BB
 		static let onActiveFill: UInt32 = 0xFFFFFF
-		/// Active-fill hue darkened for text on the light background (#C4522E alone is 4.34:1).
 		static let accentTextLight: UInt32 = 0xB04526
-		/// Active fill used as text/icon on dark surfaces (lightened to keep >= 4.5:1).
 		static let activeFillOnDark: UInt32 = 0xF08A68
 	}
 
-	/// Full active fill (workout day, primary buttons).
 	static let activeFill = UIColor(hex: Hex.activeFill)
-	/// Minimum Day ring. Non-text graphic (3:1 required); never used for text.
 	static let minimumDayRing = UIColor(hex: Hex.minimumDayRing)
 	static let onActiveFill = UIColor(hex: Hex.onActiveFill)
 
@@ -38,6 +32,7 @@ enum CPYColor {
 }
 
 public extension UIColor {
+	/// Creates a color from a 24-bit RGB hex literal (`0xRRGGBB`) and optional alpha (`0...1`).
 	convenience init(hex: UInt32, alpha: CGFloat = 1) {
 		self.init(
 			red: CGFloat((hex >> 16) & 0xFF) / 255,
@@ -48,7 +43,6 @@ public extension UIColor {
 	}
 }
 
-/// WCAG 2.x contrast math.
 enum CPYContrast {
 	static func luminance(hex: UInt32) -> Double {
 		func channel(_ shift: UInt32) -> Double {

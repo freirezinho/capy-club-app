@@ -3,19 +3,36 @@ package com.capyclub.app.db
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 
-/** SQLite connection settings mandated by TDD §2.2. */
+/**
+ * SQLite journaling mode applied during database initialization.
+ *
+ * @property pragmaValue Value passed to `PRAGMA journal_mode`.
+ */
+enum class SqliteJournalMode(val pragmaValue: String) {
+	/** Write-Ahead Logging mode for concurrent reads alongside a serial writer. */
+	WAL("WAL"),
+}
+
+/**
+ * Shared SQLite configuration and startup pragma statements.
+ */
 object DatabaseConfig {
+	/** Default SQLite database file name. */
 	const val DATABASE_NAME = "capyclub.db"
-	const val JOURNAL_MODE = "WAL"
+
+	/** Journal mode enforced on every opened connection. */
+	val JOURNAL_MODE = SqliteJournalMode.WAL
+
+	/** Wait duration in milliseconds before SQLite reports `SQLITE_BUSY`. */
 	const val BUSY_TIMEOUT_MS = 5000
 
-	/** Pragmas applied to every connection. Run only on the serial background database executor. */
+	/** Pragma statements to run only on the serial background database executor. */
 	val pragmaStatements: List<String> = listOf(
-		"PRAGMA journal_mode = $JOURNAL_MODE",
+		"PRAGMA journal_mode = ${JOURNAL_MODE.pragmaValue}",
 		"PRAGMA busy_timeout = $BUSY_TIMEOUT_MS",
 	)
 
-	/** Applies WAL + busy_timeout. PRAGMAs may return a row, so they are run as queries. */
+	/** Executes [pragmaStatements] on [driver] during database initialization. */
 	fun apply(driver: SqlDriver) {
 		pragmaStatements.forEach { pragma ->
 			driver.executeQuery(

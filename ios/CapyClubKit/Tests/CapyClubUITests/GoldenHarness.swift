@@ -1,8 +1,6 @@
 import SnapshotTesting
 import UIKit
 
-/// Golden harness (Swift Testing). Run with `TEST_RUNNER_RECORD_SNAPSHOTS=1` to (re)record goldens.
-/// Standard viewport = iPhone 13 (390x844); compact = iPhone SE (375x667), per TDD §Testing.
 enum Golden {
 	enum Viewport: String, CaseIterable {
 		case standard
@@ -21,8 +19,6 @@ enum Golden {
 	}
 }
 
-/// Snapshots `controller` at each viewport in light and dark mode.
-/// Pass `testName` explicitly: it determines the golden file name.
 @MainActor
 func assertGolden(
 	_ controller: @autoclosure () -> UIViewController,

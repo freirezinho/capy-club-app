@@ -13,7 +13,6 @@ struct SampleSceneTests {
 		#expect(controller.router?.viewController === controller)
 	}
 
-	// `testName:` is pinned to the legacy XCTest names so the recorded golden file names stay unchanged.
 	@Test func golden_english() {
 		assertGolden(
 			SampleViewController.make(locale: Locale(identifier: "en"), done: 3, goal: 4),

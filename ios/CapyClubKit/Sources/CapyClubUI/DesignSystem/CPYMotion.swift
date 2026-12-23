@@ -1,15 +1,16 @@
 import UIKit
 
-/// Reduce Motion helpers: animate normally, or apply the end state instantly / cross-fade.
+/// Animation helpers that honor the Reduce Motion accessibility setting.
 public enum CPYMotion {
-	/// Override for tests; `nil` follows the system setting.
+	/// Overrides `UIAccessibility.isReduceMotionEnabled` when non-nil (for tests and previews).
 	public nonisolated(unsafe) static var reduceMotionOverride: Bool?
 
+	/// Effective Reduce Motion state, preferring `reduceMotionOverride` when set.
 	public static var isReduceMotionEnabled: Bool {
 		reduceMotionOverride ?? UIAccessibility.isReduceMotionEnabled
 	}
 
-	/// Runs `animations` with `duration`, or immediately when Reduce Motion is on.
+	/// Runs `animations` immediately when Reduce Motion is enabled, or animated over `duration` seconds otherwise.
 	public static func animate(
 		duration: TimeInterval = 0.3,
 		options: UIView.AnimationOptions = [.curveEaseInOut],
@@ -24,7 +25,7 @@ public enum CPYMotion {
 		UIView.animate(withDuration: duration, delay: 0, options: options, animations: animations, completion: completion)
 	}
 
-	/// Spring/translation effects are replaced by a short cross-fade under Reduce Motion.
+	/// Performs a cross-dissolve transition on `view`, shortening duration to `0.15 s` when Reduce Motion is enabled.
 	public static func transition(
 		_ view: UIView,
 		duration: TimeInterval = 0.3,
