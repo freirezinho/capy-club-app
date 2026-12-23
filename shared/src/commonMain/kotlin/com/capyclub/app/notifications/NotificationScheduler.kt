@@ -9,8 +9,7 @@ interface NotificationScheduler {
 
 	fun schedule(request: NotificationRequest): NotificationScheduleResult
 
-	fun scheduleAll(requests: List<NotificationRequest>): List<NotificationScheduleResult> =
-		requests.map(::schedule)
+	fun scheduleAll(requests: List<NotificationRequest>): List<NotificationScheduleResult> = requests.map(::schedule)
 
 	fun cancel(id: String)
 
