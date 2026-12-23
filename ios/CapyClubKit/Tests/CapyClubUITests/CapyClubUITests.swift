@@ -7,37 +7,28 @@ import UIKit
 @Suite("Sample VIP scene")
 struct SampleSceneTests {
 	@Test func vipCycle_presentsLocalizedViewModel() {
-		// Given
 		let locale = Locale(identifier: "pt-BR")
 
-		// When
 		let controller = SampleViewController.make(locale: locale, done: 2, goal: 4)
 
-		// Then
 		#expect(controller.lastModel?.title == "Bem-vindo ao clube")
 		#expect(controller.lastModel?.progress == "2 de 4 treinos nesta semana")
 		#expect(controller.router?.viewController === controller)
 	}
 
 	@Test func golden_english() {
-		// Given
 		let locale = Locale(identifier: "en")
 
-		// When
 		let controller = SampleViewController.make(locale: locale, done: 3, goal: 4)
 
-		// Then
 		assertGolden(controller, named: "en", testName: "test_golden_english")
 	}
 
 	@Test func golden_portugueseBR() {
-		// Given
 		let locale = Locale(identifier: "pt-BR")
 
-		// When
 		let controller = SampleViewController.make(locale: locale, done: 3, goal: 4)
 
-		// Then
 		assertGolden(controller, named: "ptBR", testName: "test_golden_portugueseBR")
 	}
 }
@@ -65,39 +56,30 @@ struct TokensTests {
 
 	@Test(arguments: textPairs)
 	private func textPair_meetsWCAGAA(_ pair: Pair) {
-		// Given
 		let minimumRatio = 4.5
 
-		// When
 		let ratio = CPYContrast.ratio(pair.foreground, pair.background)
 
-		// Then
 		#expect(ratio >= minimumRatio)
 	}
 
 	@Test func minimumDayRing_meetsNonTextContrast() {
-		// Given
 		let minimumRatio = 3.0
 
-		// When
 		let lightRatio = CPYContrast.ratio(Hex.minimumDayRing, Hex.background)
 		let darkRatio = CPYContrast.ratio(Hex.minimumDayRing, Hex.backgroundDark)
 
-		// Then
 		#expect(lightRatio >= minimumRatio)
 		#expect(darkRatio >= minimumRatio)
 	}
 
 	@Test func tdd_hexValues() {
-		// Given
 		let expectedActiveFill: UInt32 = 0xC4522E
 		let expectedMinimumDayRing: UInt32 = 0xE26D47
 
-		// When
 		let actualActiveFill = Hex.activeFill
 		let actualMinimumDayRing = Hex.minimumDayRing
 
-		// Then
 		#expect(actualActiveFill == expectedActiveFill)
 		#expect(actualMinimumDayRing == expectedMinimumDayRing)
 	}
@@ -112,28 +94,22 @@ struct L10nTests {
 
 	@Test(arguments: keys)
 	func key_resolvesInBothLocales_andPtBRDiffers(_ key: String) {
-		// Given
 		let englishLocale = Locale(identifier: "en")
 		let portugueseLocale = Locale(identifier: "pt-BR")
 
-		// When
 		let english = CPYL10n.tr(key, locale: englishLocale)
 		let portuguese = CPYL10n.tr(key, locale: portugueseLocale)
 
-		// Then
 		#expect(english != key)
 		#expect(portuguese != key)
 		if key != CPYL10n.Key.appName { #expect(english != portuguese) }
 	}
 
 	@Test func formatted() {
-		// Given
 		let locale = Locale(identifier: "en")
 
-		// When
 		let text = CPYL10n.tr(CPYL10n.Key.weeklyProgressFormat, 1, 3, locale: locale)
 
-		// Then
 		#expect(text == "1 of 3 workouts this week")
 	}
 }
@@ -142,16 +118,13 @@ struct L10nTests {
 @Suite("Reduce Motion", .serialized)
 struct MotionTests {
 	@Test func reduceMotion_appliesChangesSynchronously() {
-		// Given
 		CPYMotion.reduceMotionOverride = true
 		defer { CPYMotion.reduceMotionOverride = nil }
 		let view = UIView()
 		var completed = false
 
-		// When
 		CPYMotion.animate(animations: { view.alpha = 0 }, completion: { completed = $0 })
 
-		// Then
 		#expect(view.alpha == 0)
 		#expect(completed)
 	}
