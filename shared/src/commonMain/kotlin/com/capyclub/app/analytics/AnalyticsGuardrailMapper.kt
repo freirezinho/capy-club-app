@@ -1,5 +1,11 @@
 package com.capyclub.app.analytics
 
+/**
+ * Sanitized analytics event payload ready for transport delivery.
+ *
+ * @property name Stable wire-format event name.
+ * @property parameters Key-value string parameters after privacy stripping.
+ */
 data class AnalyticsPayload(val name: String, val parameters: Map<String, String>)
 
 /**

@@ -2,9 +2,22 @@ package com.capyclub.app.analytics
 
 import kotlin.random.Random
 
+/**
+ * Wire signal dispatched to a [TelemetryDeckTransport].
+ *
+ * @property type Event name sent as the TelemetryDeck signal type.
+ * @property clientUser Anonymous client identifier for the current session scope.
+ * @property payload Merged user properties and sanitized event parameters.
+ */
 data class TelemetryDeckSignal(val type: String, val clientUser: String, val payload: Map<String, String>)
 
+/**
+ * Transport boundary for sending sanitized [TelemetryDeckSignal] instances.
+ */
 fun interface TelemetryDeckTransport {
+	/**
+	 * Dispatches a single [signal] to the underlying TelemetryDeck backend or fake.
+	 */
 	fun send(signal: TelemetryDeckSignal)
 }
 
