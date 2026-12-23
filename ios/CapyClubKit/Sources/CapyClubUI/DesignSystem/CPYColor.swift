@@ -32,6 +32,7 @@ enum CPYColor {
 }
 
 public extension UIColor {
+	/// Creates a color from a 24-bit RGB hex literal (`0xRRGGBB`) and optional alpha (`0...1`).
 	convenience init(hex: UInt32, alpha: CGFloat = 1) {
 		self.init(
 			red: CGFloat((hex >> 16) & 0xFF) / 255,

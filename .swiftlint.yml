@@ -20,6 +20,7 @@ opt_in_rules:
   - first_where
   - force_unwrapping
   - implicitly_unwrapped_optional
+  - missing_docs
   - sorted_first_last
   - vertical_whitespace_closing_braces
 
@@ -55,14 +56,13 @@ custom_rules:
     regex: '(//|///|/\*).*?(TDD|PRD)\s*§'
     message: "Remove TDD/PRD section references from comments; make the code self-documenting."
     severity: error
-  no_restating_doc_comment:
-    name: "No restating doc comments"
-    regex: '///\s*(Injectable|Default|Live|Base|Minimal|Platform-native)\b'
-    message: "Avoid restating the symbol name or role in doc comments."
-    severity: warning
+  todo_requires_issue:
+    name: "TODO must reference an open issue"
+    regex: '\bTODO\b(?!\s*\(#\d+\))'
+    severity: error
   no_inline_comments:
     name: "No inline comments"
-    regex: '^\s*//(?!/|\s*swiftlint:|\s*MARK:|\s*swift-tools-version:)'
+    regex: '^\s*//(?!/|\s*swiftlint:|\s*MARK:|\s*swift-tools-version:|\s*TODO\s*\(#\d+\))'
     message: "Remove inline comments; express intent through names and types."
     severity: warning
   no_unchecked_sendable:
