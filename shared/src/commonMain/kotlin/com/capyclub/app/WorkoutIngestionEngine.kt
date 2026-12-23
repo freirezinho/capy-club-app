@@ -1,11 +1,21 @@
 package com.capyclub.app
 
+/**
+ * Domain engine responsible for validating, capping, classifying, and deduplicating workout sessions
+ * across in-app timer, retroactive two-tap, daily steps, and external health-sync sources.
+ */
 interface WorkoutIngestionEngine {
+	/**
+	 * Validates a synchronous in-app timer session and applies the adaptive outlier duration cap.
+	 */
 	fun ingestSyncTrainingSession(
 		input: SyncTrainingSessionInput,
 		historicalSessions: List<ExistingSessionRecord>,
 	): IngestionResult
 
+	/**
+	 * Validates a retroactive two-tap session log, accepting entries only for [todayIso].
+	 */
 	fun ingestRetroactiveTrainingSession(
 		modality: String,
 		dateIso: String,
@@ -13,6 +23,9 @@ interface WorkoutIngestionEngine {
 		loggedAtEpochMs: Long,
 	): IngestionResult
 
+	/**
+	 * Evaluates whether [stepsCount] qualifies for a steps minimum-day prompt on [todayIso].
+	 */
 	fun ingestDailySteps(
 		stepsCount: Int,
 		todayIso: String,
@@ -22,10 +35,19 @@ interface WorkoutIngestionEngine {
 		stepThreshold: Int = DEFAULT_STEP_THRESHOLD,
 	): StepsIngestionOutcome
 
+	/**
+	 * Constructs a validated zero-duration minimum-day session originating from daily steps.
+	 */
 	fun createStepsMinimumDaySession(todayIso: String, loggedAtEpochMs: Long): ValidatedSession
 
+	/**
+	 * Computes the adaptive outlier duration cap in seconds from uncapped positive-duration history.
+	 */
 	fun computeAdaptiveCapSeconds(historicalSessions: List<ExistingSessionRecord>): Long
 
+	/**
+	 * Filters external workout samples down to those eligible to be shown as pending import candidates.
+	 */
 	fun filterPendingExternal(
 		samples: List<ExternalWorkout>,
 		existingSessions: List<ExistingSessionRecord>,
@@ -33,6 +55,9 @@ interface WorkoutIngestionEngine {
 		onboardedAtEpochMs: Long? = null,
 	): List<ExternalWorkout>
 
+	/**
+	 * Evaluates and claims a batch of external workouts, tracking intra-batch duplicates and overlaps.
+	 */
 	fun ingestExternalTrainingSessionBatch(
 		items: List<ExternalClaimItem>,
 		existingSessions: List<ExistingSessionRecord>,
@@ -45,6 +70,7 @@ interface WorkoutIngestionEngine {
 		const val MODALITY_MOBILITY: String = "MOBILITY"
 		const val MODALITY_WALKING: String = "WALKING"
 
+		/** Builds the stable dismissal key for a steps minimum-day prompt on [dateIso]. */
 		fun stepsDismissalKey(dateIso: String): String = "STEPS:$dateIso"
 	}
 }
