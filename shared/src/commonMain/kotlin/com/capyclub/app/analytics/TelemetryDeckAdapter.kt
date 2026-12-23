@@ -3,11 +3,7 @@ package com.capyclub.app.analytics
 import kotlin.random.Random
 
 /** Flat privacy-first signal emitted to TelemetryDeck (or any swappable transport). */
-data class TelemetryDeckSignal(
-	val type: String,
-	val clientUser: String,
-	val payload: Map<String, String>,
-)
+data class TelemetryDeckSignal(val type: String, val clientUser: String, val payload: Map<String, String>)
 
 /** Injectable transport callback keeping KMP free of network/SDK lock-in. */
 fun interface TelemetryDeckTransport {
@@ -35,10 +31,7 @@ class TelemetryDeckAdapter(
 	}
 
 	/** Tracks an event with explicit HealthKit-backed steps context for Guideline 5.1.3 stripping. */
-	fun track(
-		event: AnalyticsEvent,
-		isHealthKitBackedSteps: Boolean,
-	) {
+	fun track(event: AnalyticsEvent, isHealthKitBackedSteps: Boolean) {
 		val payload = AnalyticsGuardrailMapper.toPayload(
 			event = event,
 			isHealthKitBackedSteps = isHealthKitBackedSteps,

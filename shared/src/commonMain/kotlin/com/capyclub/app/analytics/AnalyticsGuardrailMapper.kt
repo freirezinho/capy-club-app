@@ -1,10 +1,7 @@
 package com.capyclub.app.analytics
 
 /** Flattened analytics payload produced after Guideline 5.1.3 sanitization. */
-data class AnalyticsPayload(
-	val name: String,
-	val parameters: Map<String, String>,
-)
+data class AnalyticsPayload(val name: String, val parameters: Map<String, String>)
 
 /**
  * Enforces App Store Guideline 5.1.3 & PRD §10.3 privacy guardrails centrally before events
@@ -49,33 +46,27 @@ object AnalyticsGuardrailMapper {
 		isMinimumDay: Boolean?,
 		muscleMemoryBonusApplied: Boolean,
 		isHealthKitBackedSteps: Boolean = false,
-	): AnalyticsEvent.WorkoutLogged =
-		sanitize(
-			AnalyticsEvent.WorkoutLogged(
-				source = source.wireValue,
-				modality = modality,
-				isMinimumDay = isMinimumDay,
-				muscleMemoryBonusApplied = muscleMemoryBonusApplied,
-			),
-			isHealthKitBackedSteps = isHealthKitBackedSteps,
-		) as AnalyticsEvent.WorkoutLogged
+	): AnalyticsEvent.WorkoutLogged = sanitize(
+		AnalyticsEvent.WorkoutLogged(
+			source = source.wireValue,
+			modality = modality,
+			isMinimumDay = isMinimumDay,
+			muscleMemoryBonusApplied = muscleMemoryBonusApplied,
+		),
+		isHealthKitBackedSteps = isHealthKitBackedSteps,
+	) as AnalyticsEvent.WorkoutLogged
 
 	fun buildOnboardingCompleted(
 		usedDefaultName: Boolean,
 		weeklyGoal: Int,
 		healthPromptCompleted: Boolean,
-	): AnalyticsEvent.OnboardingCompleted =
-		AnalyticsEvent.OnboardingCompleted(
-			usedDefaultName = usedDefaultName,
-			weeklyGoal = weeklyGoal,
-			healthStatus = if (healthPromptCompleted) HEALTH_STATUS_PROMPT_COMPLETED else HEALTH_STATUS_SKIPPED,
-		)
+	): AnalyticsEvent.OnboardingCompleted = AnalyticsEvent.OnboardingCompleted(
+		usedDefaultName = usedDefaultName,
+		weeklyGoal = weeklyGoal,
+		healthStatus = if (healthPromptCompleted) HEALTH_STATUS_PROMPT_COMPLETED else HEALTH_STATUS_SKIPPED,
+	)
 
-	fun sanitize(
-		event: AnalyticsEvent,
-		isHealthKitBackedSteps: Boolean = false,
-		isIos: Boolean = true,
-	): AnalyticsEvent =
+	fun sanitize(event: AnalyticsEvent, isHealthKitBackedSteps: Boolean = false, isIos: Boolean = true): AnalyticsEvent =
 		when (event) {
 			is AnalyticsEvent.WorkoutLogged -> sanitizeWorkoutLogged(event, isHealthKitBackedSteps)
 			is AnalyticsEvent.OnboardingCompleted -> sanitizeOnboardingCompleted(event, isIos)

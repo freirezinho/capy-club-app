@@ -18,42 +18,22 @@ enum class WorkoutAnalyticsSource(val wireValue: String) {
  */
 sealed interface AnalyticsEvent {
 	// Session, Retention & Widget
-	data class AppOpened(
-		val daysSinceInstall: Int,
-		val currentStage: String,
-		val isPro: Boolean,
-	) : AnalyticsEvent
+	data class AppOpened(val daysSinceInstall: Int, val currentStage: String, val isPro: Boolean) : AnalyticsEvent
 
-	data class ReturnedAfterPause(
-		val pauseTier: String,
-		val daysAbsent: Int,
-	) : AnalyticsEvent
+	data class ReturnedAfterPause(val pauseTier: String, val daysAbsent: Int) : AnalyticsEvent
 
-	data class WidgetStatusSynced(
-		val hasWidget: Boolean,
-		val widgetSize: String,
-		val renderingMode: String,
-	) : AnalyticsEvent
+	data class WidgetStatusSynced(val hasWidget: Boolean, val widgetSize: String, val renderingMode: String) :
+		AnalyticsEvent
 
-	data class WidgetDeeplinkOpened(
-		val daysSinceLastAppOpen: Int,
-		val capyState: String,
-	) : AnalyticsEvent
+	data class WidgetDeeplinkOpened(val daysSinceLastAppOpen: Int, val capyState: String) : AnalyticsEvent
 
 	// Onboarding & Health
-	data class OnboardingStepViewed(
-		val stepNumber: Int,
-	) : AnalyticsEvent
+	data class OnboardingStepViewed(val stepNumber: Int) : AnalyticsEvent
 
-	data class OnboardingCompleted(
-		val usedDefaultName: Boolean,
-		val weeklyGoal: Int,
-		val healthStatus: String,
-	) : AnalyticsEvent
+	data class OnboardingCompleted(val usedDefaultName: Boolean, val weeklyGoal: Int, val healthStatus: String) :
+		AnalyticsEvent
 
-	data class HealthFirstSyncObserved(
-		val platform: String,
-	) : AnalyticsEvent
+	data class HealthFirstSyncObserved(val platform: String) : AnalyticsEvent
 
 	// Core Loop & Evolution
 	data class WorkoutLogged(
@@ -63,46 +43,22 @@ sealed interface AnalyticsEvent {
 		val muscleMemoryBonusApplied: Boolean,
 	) : AnalyticsEvent
 
-	data class WeeklyGoalMet(
-		val weeklyGoal: Int,
-		val restedBonusEarned: Boolean,
-	) : AnalyticsEvent
+	data class WeeklyGoalMet(val weeklyGoal: Int, val restedBonusEarned: Boolean) : AnalyticsEvent
 
-	data class EvolutionMilestoneReached(
-		val stage: String,
-		val daysSinceInstall: Int,
-	) : AnalyticsEvent
+	data class EvolutionMilestoneReached(val stage: String, val daysSinceInstall: Int) : AnalyticsEvent
 
-	data class Stage3InferenceOutcome(
-		val inferredPath: String,
-		val action: String,
-	) : AnalyticsEvent
+	data class Stage3InferenceOutcome(val inferredPath: String, val action: String) : AnalyticsEvent
 
-	data class StylePathSwitched(
-		val switchType: String,
-		val fromPath: String,
-		val toPath: String,
-	) : AnalyticsEvent
+	data class StylePathSwitched(val switchType: String, val fromPath: String, val toPath: String) : AnalyticsEvent
 
 	// Organic Growth
-	data class ShareCardExported(
-		val surface: String,
-		val shareCompleted: Boolean,
-		val destinationType: String?,
-	) : AnalyticsEvent
+	data class ShareCardExported(val surface: String, val shareCompleted: Boolean, val destinationType: String?) :
+		AnalyticsEvent
 
 	// Monetization & Paywall
-	data class StorefrontItemPreviewed(
-		val tab: String,
-		val itemId: String,
-		val isProItem: Boolean,
-	) : AnalyticsEvent
+	data class StorefrontItemPreviewed(val tab: String, val itemId: String, val isProItem: Boolean) : AnalyticsEvent
 
-	data class StampItemRedeemed(
-		val itemId: String,
-		val tier: String,
-		val stampCost: Int,
-	) : AnalyticsEvent
+	data class StampItemRedeemed(val itemId: String, val tier: String, val stampCost: Int) : AnalyticsEvent
 
 	data class PaywallViewed(
 		val triggerSource: String,
@@ -112,10 +68,7 @@ sealed interface AnalyticsEvent {
 		val partialSkuLoad: Boolean,
 	) : AnalyticsEvent
 
-	data class PaywallDismissed(
-		val duringSkeletonLoad: Boolean,
-		val timeOnPaywallSec: Int,
-	) : AnalyticsEvent
+	data class PaywallDismissed(val duringSkeletonLoad: Boolean, val timeOnPaywallSec: Int) : AnalyticsEvent
 
 	data class PurchaseOutcomeTracked(
 		val outcome: String,
@@ -124,9 +77,7 @@ sealed interface AnalyticsEvent {
 		val trialReminderOptedIn: Boolean,
 	) : AnalyticsEvent
 
-	data class RestorePurchasesAttempted(
-		val result: String,
-	) : AnalyticsEvent
+	data class RestorePurchasesAttempted(val result: String) : AnalyticsEvent
 
 	data object ProExpiredBannerSeen : AnalyticsEvent
 }

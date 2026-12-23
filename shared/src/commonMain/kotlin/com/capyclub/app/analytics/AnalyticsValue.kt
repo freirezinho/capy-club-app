@@ -10,11 +10,10 @@ sealed interface AnalyticsValue {
 
 	data class BooleanValue(val value: Boolean) : AnalyticsValue
 
-	fun asWireString(): String =
-		when (this) {
-			is StringValue -> value
-			is IntValue -> value.toString()
-			is DoubleValue -> value.toString()
-			is BooleanValue -> value.toString()
-		}
+	fun asWireString(): String = when (this) {
+		is StringValue -> value
+		is IntValue -> value.toString()
+		is DoubleValue -> value.toString()
+		is BooleanValue -> value.toString()
+	}
 }
