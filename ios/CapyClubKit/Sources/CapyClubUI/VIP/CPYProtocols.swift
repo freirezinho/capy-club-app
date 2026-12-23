@@ -1,21 +1,18 @@
 import UIKit
 
-/// Marker for plain value types crossing VIP boundaries.
-public protocol CPYModel {}
+public protocol CPYModel: Sendable {}
 
-/// View -> Interactor.
 public protocol CPYBusinessLogic: AnyObject {}
 
-/// Interactor -> Presenter.
 public protocol CPYPresentationLogic: AnyObject {}
 
-/// Presenter -> View.
+@MainActor
 public protocol CPYDisplayLogic: AnyObject {}
 
-/// View -> Router.
+@MainActor
 public protocol CPYRoutingLogic: AnyObject {}
 
-/// Scene navigation contract; implemented by `CPYRouter`.
+@MainActor
 public protocol CPYRouting: CPYRoutingLogic {
 	associatedtype Controller: UIViewController
 	var viewController: Controller? { get }

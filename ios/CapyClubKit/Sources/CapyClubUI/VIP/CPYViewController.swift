@@ -1,6 +1,5 @@
 import UIKit
 
-/// Base scene view controller wiring Interactor and Router.
 open class CPYViewController<Interactor, Router>: UIViewController {
 	public var interactor: Interactor?
 	public var router: Router?

@@ -1,6 +1,5 @@
 import Foundation
 
-/// Localization helpers backed by `Resources/Localizable.xcstrings` (EN source, PT-BR translation).
 public enum CPYL10n {
 	public enum Key {
 		public static let appName = "app.name"
@@ -10,8 +9,6 @@ public enum CPYL10n {
 		public static let weeklyProgressFormat = "scene.sample.weeklyProgress"
 	}
 
-	/// Looks up `key` in `bundle` (default: this module) for the given locale.
-	/// Falls back to the key itself so missing strings are visible in QA.
 	public static func tr(_ key: String, bundle: Bundle? = nil, locale: Locale? = nil) -> String {
 		let bundle = bundle ?? .module
 		let table = "Localizable"
@@ -21,7 +18,6 @@ public enum CPYL10n {
 		return localized.localizedString(forKey: key, value: key, table: table)
 	}
 
-	/// Formatted lookup (`%d`, `%@`, ...).
 	public static func tr(
 		_ key: String, _ args: CVarArg..., bundle: Bundle? = nil, locale: Locale? = nil
 	) -> String {

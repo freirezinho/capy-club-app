@@ -1,8 +1,6 @@
 package com.capyclub.app.model
 
-/** Per-stage placement of a cosmetic layer on the mascot silhouette. */
 data class StageAnchor(
-	/** e.g. "1", "2", "3A", "3B". */
 	val stageId: String,
 	val offsetX: Double,
 	val offsetY: Double,

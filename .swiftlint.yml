@@ -49,4 +49,26 @@ function_body_length:
   warning: 60
   error: 100
 
+custom_rules:
+  no_tdd_prd_refs_in_code:
+    name: "No TDD/PRD section references in code"
+    regex: '(//|///|/\*).*?(TDD|PRD)\s*§'
+    message: "Remove TDD/PRD section references from comments; make the code self-documenting."
+    severity: error
+  no_restating_doc_comment:
+    name: "No restating doc comments"
+    regex: '///\s*(Injectable|Default|Live|Base|Minimal|Platform-native)\b'
+    message: "Avoid restating the symbol name or role in doc comments."
+    severity: warning
+  no_inline_comments:
+    name: "No inline comments"
+    regex: '^\s*//(?!/|\s*swiftlint:|\s*MARK:|\s*swift-tools-version:)'
+    message: "Remove inline comments; express intent through names and types."
+    severity: warning
+  no_unchecked_sendable:
+    name: "No @unchecked Sendable"
+    regex: '@unchecked\s+Sendable'
+    message: "Avoid @unchecked Sendable; use proper isolation or value semantics."
+    severity: warning
+
 reporter: "xcode"

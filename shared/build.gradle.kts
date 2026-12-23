@@ -10,7 +10,6 @@ kotlin {
 	jvmToolchain(17)
 	compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
 
-	// JVM target: consumed by Android (AAR/module wiring lands with the Android PRs) and by host-side unit tests.
 	jvm()
 
 	val xcf = XCFramework("CapyClubShared")
