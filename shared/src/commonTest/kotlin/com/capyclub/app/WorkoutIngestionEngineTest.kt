@@ -34,8 +34,7 @@ class WorkoutIngestionEngineTest {
 		assertEquals(120L, accepted.session.durationSeconds)
 		assertEquals(100L, accepted.session.activeSeconds)
 		assertEquals(20L, accepted.session.restSeconds)
-		assertFalse(accepted.session.wasCappedOutlier)
-		assertNull(accepted.session.appliedCapSeconds)
+		assertEquals(OutlierCap.Uncapped, accepted.session.outlierCap)
 	}
 
 	@Test
@@ -50,9 +49,8 @@ class WorkoutIngestionEngineTest {
 
 		val input = timerInput(durationSeconds = 120L * 60L, activeSeconds = 110L * 60L, restSeconds = 10L * 60L)
 		val accepted = assertIs<IngestionResult.Accepted>(engine.ingestSyncTrainingSession(input, history))
-		assertTrue(accepted.session.wasCappedOutlier)
+		assertEquals(OutlierCap.Capped(90L * 60L), accepted.session.outlierCap)
 		assertEquals(90L * 60L, accepted.session.durationSeconds)
-		assertEquals(90L * 60L, accepted.session.appliedCapSeconds)
 		assertEquals(baseEpochMs + 90L * minuteMs, accepted.session.endedAtEpochMs)
 		assertEquals(90L * 60L, accepted.session.activeSeconds)
 		assertEquals(0L, accepted.session.restSeconds)
@@ -271,23 +269,16 @@ class WorkoutIngestionEngineTest {
 	fun overlapDeduplicationUsesPlusMinus30mWindowOnlyAgainstTimedSessions() {
 		val existing =
 			listOf(
-				// Timed session from +60m to +90m
 				existingSession("timer-1", SessionSource.TIMER, 60L, 30L * 60L),
-				// Non-timed sessions should NEVER suppress external workouts
 				existingSession("two-tap-1", SessionSource.TWO_TAP, 200L, 0L),
 				existingSession("steps-1", SessionSource.STEPS_MIN_DAY, 300L, 0L),
 			)
 		val samples =
 			listOf(
-				// Ends at +30m -> exactly 30m before timer-1 -> suppressed
 				external("edge-before-30m", "RUNNING", 0L, 30L * 60L),
-				// Ends at +29m -> 31m before timer-1 -> allowed
 				external("clear-before-31m", "RUNNING", -1L, 30L * 60L),
-				// Starts at +120m -> exactly 30m after timer-1 ends -> suppressed
 				external("edge-after-30m", "RUNNING", 120L, 30L * 60L),
-				// Starts at +121m -> 31m after timer-1 ends -> allowed
 				external("clear-after-31m", "RUNNING", 121L, 30L * 60L),
-				// Directly over TWO_TAP and STEPS_MIN_DAY -> allowed
 				external("over-two-tap", "CYCLING", 195L, 20L * 60L),
 				external("over-steps", "YOGA", 295L, 20L * 60L),
 			)

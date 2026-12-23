@@ -34,7 +34,6 @@ data class IngestionConfig(
 	val dedupWindowMillis: Long = 30L * 60L * 1_000L,
 )
 
-/** Minimal view of an existing persisted session used for ingestion deduplication. */
 data class ExistingSessionRecord(
 	val id: String,
 	val source: SessionSource,
@@ -68,6 +67,11 @@ data class ExternalWorkout(
 
 data class ExternalClaimItem(val sample: ExternalWorkout, val modalityOverride: String? = null)
 
+sealed interface OutlierCap {
+	data object Uncapped : OutlierCap
+	data class Capped(val capSeconds: Long) : OutlierCap
+}
+
 data class ValidatedSession(
 	val source: SessionSource,
 	val modality: String?,
@@ -79,8 +83,7 @@ data class ValidatedSession(
 	val restSeconds: Long,
 	val calendarDateIso: String,
 	val externalHealthUuid: String? = null,
-	val wasCappedOutlier: Boolean = false,
-	val appliedCapSeconds: Long? = null,
+	val outlierCap: OutlierCap = OutlierCap.Uncapped,
 )
 
 sealed interface IngestionResult {

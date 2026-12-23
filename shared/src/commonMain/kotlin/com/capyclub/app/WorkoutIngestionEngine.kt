@@ -1,10 +1,5 @@
 package com.capyclub.app
 
-/**
- * Synchronous, pure domain engine that validates, normalizes, and deduplicates
- * workouts from in-app timers, 2-tap retroactive logs, phone steps, and passive
- * health sync samples.
- */
 interface WorkoutIngestionEngine {
 	fun ingestSyncTrainingSession(
 		input: SyncTrainingSessionInput,
@@ -88,8 +83,7 @@ class DefaultWorkoutIngestionEngine(private val config: IngestionConfig = Ingest
 				activeSeconds = recordedActive,
 				restSeconds = recordedRest,
 				calendarDateIso = input.calendarDateIso,
-				wasCappedOutlier = wasCapped,
-				appliedCapSeconds = if (wasCapped) capSeconds else null,
+				outlierCap = if (wasCapped) OutlierCap.Capped(capSeconds) else OutlierCap.Uncapped,
 			)
 
 		return IngestionResult.Accepted(session)
