@@ -62,7 +62,7 @@ custom_rules:
     severity: error
   no_inline_comments:
     name: "No inline comments"
-    regex: '^\s*//(?!/|\s*swiftlint:|\s*MARK:|\s*swift-tools-version:|\s*TODO\s*\(#\d+\))'
+    regex: '^\s*//(?!/|\s*swiftlint:|\s*MARK:|\s*swift-tools-version:|\s*TODO\s*\(#\d+\)|\s*(Given|When|Then)\b)'
     message: "Remove inline comments; express intent through names and types."
     severity: warning
   no_unchecked_sendable:
