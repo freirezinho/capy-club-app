@@ -1,24 +1,11 @@
 package com.capyclub.app.monetization
 
-import com.capyclub.app.model.SubscriptionTier
-
-/**
- * Resolves the active [EntitlementState] from raw store entitlement records.
- *
- * Rules:
- * - Revoked records (`revocationEpochMs != null`) are excluded immediately.
- * - `LIFETIME` records never expire unless revoked.
- * - Grace-period records remain active even if `expirationEpochMs` is in the past.
- * - Active precedence is strictly `LIFETIME > ANNUAL > MONTHLY`.
- * - Ties within the same [PlanType] prefer non-expiring or latest `expirationEpochMs`.
- */
 object EntitlementResolver {
 	fun resolve(records: List<EntitlementRecord>, nowEpochMs: Long): EntitlementState {
 		val active = records.filter { isActive(it, nowEpochMs) }
-		val winner = active.maxWithOrNull(entitlementComparator) ?: return EntitlementState.FREE
-		return EntitlementState(
-			tier = SubscriptionTier.PRO,
-			activePlan = winner.planType,
+		val winner = active.maxWithOrNull(entitlementComparator) ?: return EntitlementState.Free
+		return EntitlementState.Pro(
+			plan = winner.planType,
 			expirationEpochMs = winner.expirationEpochMs,
 		)
 	}

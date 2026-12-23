@@ -1,13 +1,11 @@
 import Foundation
 
-/// Subscription tier mirroring shared KMP `SubscriptionTier`.
 public enum CPYSubscriptionTier: String, Equatable, Sendable, CaseIterable {
 	case free = "FREE"
 	case pro = "PRO"
 }
 
-/// Subscription plan type ordered by entitlement precedence (`lifetime > annual > monthly`).
-public enum CPYPlanType: String, Equatable, Sendable, CaseIterable {
+public enum CPYPlanType: String, Equatable, Comparable, Sendable, CaseIterable {
 	case monthly = "MONTHLY"
 	case annual = "ANNUAL"
 	case lifetime = "LIFETIME"
@@ -18,6 +16,10 @@ public enum CPYPlanType: String, Equatable, Sendable, CaseIterable {
 		case .annual: return 2
 		case .lifetime: return 3
 		}
+	}
+
+	public static func < (lhs: CPYPlanType, rhs: CPYPlanType) -> Bool {
+		lhs.precedence < rhs.precedence
 	}
 }
 
@@ -46,23 +48,23 @@ public struct CPYSubscriptionOffering: Equatable, Sendable {
 	}
 }
 
-public struct CPYEntitlementState: Equatable, Sendable {
-	public let tier: CPYSubscriptionTier
-	public let activePlan: CPYPlanType?
-	public let expirationDate: Date?
+public enum CPYEntitlementState: Equatable, Sendable {
+	case free
+	case pro(plan: CPYPlanType, expirationDate: Date?)
 
-	public var hasProAccess: Bool { tier != .free }
+	public var tier: CPYSubscriptionTier {
+		switch self {
+		case .free: return .free
+		case .pro: return .pro
+		}
+	}
 
-	public static let free = CPYEntitlementState(tier: .free, activePlan: nil, expirationDate: nil)
-
-	public init(tier: CPYSubscriptionTier, activePlan: CPYPlanType?, expirationDate: Date?) {
-		self.tier = tier
-		self.activePlan = activePlan
-		self.expirationDate = expirationDate
+	public var hasProAccess: Bool {
+		if case .pro = self { return true }
+		return false
 	}
 }
 
-/// Raw entitlement snapshot mapped from StoreKit 2 (or any other store adapter).
 public struct CPYEntitlementRecord: Equatable, Sendable {
 	public let productId: String
 	public let planType: CPYPlanType
@@ -102,7 +104,6 @@ public enum CPYPurchaseOutcome: Equatable, Sendable {
 	case failure(String)
 }
 
-/// Platform-native async monetization port matching TDD Section 3.2.4.
 public protocol CPYSubscriptionProvider: AnyObject, Sendable {
 	func fetchOfferings() async -> CPYOfferingsResult
 	func isEligibleForIntroOffer(productId: String) async -> Bool
@@ -111,25 +112,13 @@ public protocol CPYSubscriptionProvider: AnyObject, Sendable {
 	func observeEntitlements() -> AsyncStream<CPYEntitlementState>
 }
 
-/// Deterministic entitlement resolver shared by adapters and tests.
-///
-/// Rules:
-/// - Revoked records (`revocationDate != nil`) are excluded immediately.
-/// - `lifetime` records never expire unless revoked.
-/// - Grace-period records retain `pro` access even after `expirationDate`.
-/// - Precedence is strictly `lifetime > annual > monthly`.
-/// - Ties within the same plan prefer non-expiring or latest `expirationDate`.
 public enum CPYEntitlementResolver {
 	public static func resolve(records: [CPYEntitlementRecord], now: Date = Date()) -> CPYEntitlementState {
 		let active = records.filter { isActive($0, now: now) }
 		guard let winner = active.max(by: isLowerPriority) else {
 			return .free
 		}
-		return CPYEntitlementState(
-			tier: .pro,
-			activePlan: winner.planType,
-			expirationDate: winner.expirationDate
-		)
+		return .pro(plan: winner.planType, expirationDate: winner.expirationDate)
 	}
 
 	private static func isActive(_ record: CPYEntitlementRecord, now: Date) -> Bool {
@@ -141,8 +130,8 @@ public enum CPYEntitlementResolver {
 	}
 
 	private static func isLowerPriority(_ lhs: CPYEntitlementRecord, _ rhs: CPYEntitlementRecord) -> Bool {
-		if lhs.planType.precedence != rhs.planType.precedence {
-			return lhs.planType.precedence < rhs.planType.precedence
+		if lhs.planType != rhs.planType {
+			return lhs.planType < rhs.planType
 		}
 		let lhsExpiry = lhs.expirationDate ?? .distantFuture
 		let rhsExpiry = rhs.expirationDate ?? .distantFuture

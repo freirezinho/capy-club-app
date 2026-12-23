@@ -1,11 +1,8 @@
 package com.capyclub.app.monetization
 
-/**
- * In-memory [SubscriptionProvider] for unit tests, previews, and local development.
- */
 class InMemorySubscriptionProvider(
 	initialOfferings: List<SubscriptionOffering> = emptyList(),
-	initialEntitlement: EntitlementState = EntitlementState.FREE,
+	initialEntitlement: EntitlementState = EntitlementState.Free,
 	private val introOfferEligibility: Map<String, Boolean> = emptyMap(),
 ) : SubscriptionProvider {
 	private var offeringsResult: OfferingsResult = OfferingsResult.Success(initialOfferings)

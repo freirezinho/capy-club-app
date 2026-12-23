@@ -111,11 +111,17 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 		let lifetime = CPYEntitlementRecord(productId: lifetimeId, planType: .lifetime)
 
 		XCTAssertEqual(CPYEntitlementResolver.resolve(records: [], now: now), .free)
-		XCTAssertEqual(CPYEntitlementResolver.resolve(records: [monthly], now: now).activePlan, .monthly)
-		XCTAssertEqual(CPYEntitlementResolver.resolve(records: [monthly, annual], now: now).activePlan, .annual)
 		XCTAssertEqual(
-			CPYEntitlementResolver.resolve(records: [monthly, annual, lifetime], now: now).activePlan,
-			.lifetime
+			CPYEntitlementResolver.resolve(records: [monthly], now: now),
+			.pro(plan: .monthly, expirationDate: future)
+		)
+		XCTAssertEqual(
+			CPYEntitlementResolver.resolve(records: [monthly, annual], now: now),
+			.pro(plan: .annual, expirationDate: future)
+		)
+		XCTAssertEqual(
+			CPYEntitlementResolver.resolve(records: [monthly, annual, lifetime], now: now),
+			.pro(plan: .lifetime, expirationDate: nil)
 		)
 	}
 
@@ -130,8 +136,9 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 			isInGracePeriod: true
 		)
 		let graceState = CPYEntitlementResolver.resolve(records: [grace], now: now)
+		XCTAssertEqual(graceState, .pro(plan: .annual, expirationDate: past))
 		XCTAssertEqual(graceState.tier, .pro)
-		XCTAssertEqual(graceState.activePlan, .annual)
+		XCTAssertTrue(graceState.hasProAccess)
 
 		let revokedLifetime = CPYEntitlementRecord(
 			productId: lifetimeId,
@@ -145,8 +152,8 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 		)
 		XCTAssertEqual(CPYEntitlementResolver.resolve(records: [revokedLifetime], now: now), .free)
 		XCTAssertEqual(
-			CPYEntitlementResolver.resolve(records: [revokedLifetime, activeAnnual], now: now).activePlan,
-			.annual
+			CPYEntitlementResolver.resolve(records: [revokedLifetime, activeAnnual], now: now),
+			.pro(plan: .annual, expirationDate: future)
 		)
 	}
 
@@ -172,7 +179,7 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 			CPYEntitlementRecord(productId: annualId, planType: .annual, expirationDate: future)
 		])
 		let success = await adapter.purchase(productId: annualId)
-		XCTAssertEqual(success, .success(CPYEntitlementState(tier: .pro, activePlan: .annual, expirationDate: future)))
+		XCTAssertEqual(success, .success(.pro(plan: .annual, expirationDate: future)))
 		let syncCount = await client.syncCallCount
 		XCTAssertEqual(syncCount, 0)
 	}
@@ -185,10 +192,7 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 		])
 
 		let result = await adapter.restorePurchases()
-		XCTAssertEqual(
-			result,
-			.success(CPYEntitlementState(tier: .pro, activePlan: .lifetime, expirationDate: nil))
-		)
+		XCTAssertEqual(result, .success(.pro(plan: .lifetime, expirationDate: nil)))
 		let syncCount = await client.syncCallCount
 		XCTAssertEqual(syncCount, 1)
 
@@ -247,8 +251,7 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 		await client.emitTransactionUpdate()
 
 		let updated = await iterator.next()
-		XCTAssertEqual(updated?.tier, .pro)
-		XCTAssertEqual(updated?.activePlan, .lifetime)
+		XCTAssertEqual(updated, .pro(plan: .lifetime, expirationDate: nil))
 
 		await client.setEntitlementRecords([
 			CPYEntitlementRecord(productId: lifetimeId, planType: .lifetime, revocationDate: now)

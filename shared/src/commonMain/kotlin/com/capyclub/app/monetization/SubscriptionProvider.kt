@@ -5,10 +5,7 @@ fun interface SubscriptionUnsubscribe {
 }
 
 /**
- * Callback-based, Swift-friendly monetization port.
- *
- * Intentionally avoids `suspend` and `Flow` so KMP-to-Swift interop remains synchronous
- * and free of SKIE/coroutines protocol bridging overhead.
+ * Synchronous callback port; avoids `suspend`/`Flow` to keep KMP-to-Swift interop lightweight.
  */
 interface SubscriptionProvider {
 	fun currentEntitlement(): EntitlementState

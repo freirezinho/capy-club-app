@@ -1,7 +1,6 @@
 import Foundation
 import StoreKit
 
-/// Maps product identifiers to their corresponding `CPYPlanType`.
 public struct CPYProductCatalog: Equatable, Sendable {
 	public let plansByProductId: [String: CPYPlanType]
 
@@ -16,7 +15,6 @@ public struct CPYProductCatalog: Equatable, Sendable {
 	}
 }
 
-/// Result of a StoreKit purchase attempt before entitlement re-evaluation.
 public enum CPYStoreKitPurchaseResult: Equatable, Sendable {
 	case verified
 	case userCancelled
@@ -24,7 +22,6 @@ public enum CPYStoreKitPurchaseResult: Equatable, Sendable {
 	case unverified(String)
 }
 
-/// Injectable StoreKit 2 boundary so `CPYStoreKit2Adapter` can be unit-tested without App Store Connect.
 public protocol CPYStoreKitClient: Sendable {
 	func fetchOfferings(for catalog: CPYProductCatalog) async throws -> [CPYSubscriptionOffering]
 	func isEligibleForIntroOffer(productId: String) async throws -> Bool
@@ -34,7 +31,6 @@ public protocol CPYStoreKitClient: Sendable {
 	func syncAppStore() async throws
 }
 
-/// Live StoreKit 2 client implementation.
 public final class CPYStoreKit2Client: CPYStoreKitClient {
 	public init() {}
 

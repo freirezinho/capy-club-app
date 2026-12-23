@@ -1,12 +1,6 @@
 import Foundation
 
-/// StoreKit 2 implementation of `CPYSubscriptionProvider`.
-///
-/// Key guarantees:
-/// - Listens to `Transaction.updates` and re-evaluates `currentEntitlements` using `LIFETIME > ANNUAL > MONTHLY`.
-/// - Retains `pro` access during Billing Grace Periods.
-/// - Revokes immediately when `revocationDate != nil`.
-/// - Invokes `AppStore.sync()` strictly on explicit `restorePurchases()` calls.
+/// Invokes `AppStore.sync()` strictly on explicit `restorePurchases()` calls.
 public final class CPYStoreKit2Adapter: CPYSubscriptionProvider, @unchecked Sendable {
 	private let catalog: CPYProductCatalog
 	private let client: CPYStoreKitClient
@@ -41,7 +35,7 @@ public final class CPYStoreKit2Adapter: CPYSubscriptionProvider, @unchecked Send
 	public func fetchOfferings() async -> CPYOfferingsResult {
 		do {
 			let offerings = try await client.fetchOfferings(for: catalog)
-			let sorted = offerings.sorted { $0.planType.precedence < $1.planType.precedence }
+			let sorted = offerings.sorted { $0.planType < $1.planType }
 			return .success(sorted)
 		} catch {
 			return .failure(error.localizedDescription)
@@ -113,7 +107,6 @@ public final class CPYStoreKit2Adapter: CPYSubscriptionProvider, @unchecked Send
 		}
 	}
 
-	/// Explicitly begins listening to `Transaction.updates` if not already running.
 	public func startMonitoring() {
 		lock.lock()
 		defer { lock.unlock() }

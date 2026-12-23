@@ -17,16 +17,17 @@ data class SubscriptionOffering(
 	val introOfferDays: Int? = null,
 )
 
-data class EntitlementState(val tier: SubscriptionTier, val activePlan: PlanType?, val expirationEpochMs: Long?) {
+sealed interface EntitlementState {
+	val tier: SubscriptionTier
 	val hasProAccess: Boolean
-		get() = tier != SubscriptionTier.FREE
+		get() = this is Pro
 
-	companion object {
-		val FREE = EntitlementState(
-			tier = SubscriptionTier.FREE,
-			activePlan = null,
-			expirationEpochMs = null,
-		)
+	data object Free : EntitlementState {
+		override val tier: SubscriptionTier = SubscriptionTier.FREE
+	}
+
+	data class Pro(val plan: PlanType, val expirationEpochMs: Long? = null) : EntitlementState {
+		override val tier: SubscriptionTier = SubscriptionTier.PRO
 	}
 }
 

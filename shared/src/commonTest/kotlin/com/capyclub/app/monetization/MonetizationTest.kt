@@ -14,7 +14,7 @@ class MonetizationTest {
 	@Test
 	fun emptyRecordsResolveToFree() {
 		val state = EntitlementResolver.resolve(emptyList(), now)
-		assertEquals(EntitlementState.FREE, state)
+		assertEquals(EntitlementState.Free, state)
 		assertFalse(state.hasProAccess)
 	}
 
@@ -24,9 +24,18 @@ class MonetizationTest {
 		val annual = EntitlementRecord("a", PlanType.ANNUAL, expirationEpochMs = future)
 		val lifetime = EntitlementRecord("l", PlanType.LIFETIME, expirationEpochMs = null)
 
-		assertEquals(PlanType.MONTHLY, EntitlementResolver.resolve(listOf(monthly), now).activePlan)
-		assertEquals(PlanType.ANNUAL, EntitlementResolver.resolve(listOf(monthly, annual), now).activePlan)
-		assertEquals(PlanType.LIFETIME, EntitlementResolver.resolve(listOf(monthly, annual, lifetime), now).activePlan)
+		assertEquals(
+			EntitlementState.Pro(plan = PlanType.MONTHLY, expirationEpochMs = future),
+			EntitlementResolver.resolve(listOf(monthly), now),
+		)
+		assertEquals(
+			EntitlementState.Pro(plan = PlanType.ANNUAL, expirationEpochMs = future),
+			EntitlementResolver.resolve(listOf(monthly, annual), now),
+		)
+		assertEquals(
+			EntitlementState.Pro(plan = PlanType.LIFETIME, expirationEpochMs = null),
+			EntitlementResolver.resolve(listOf(monthly, annual, lifetime), now),
+		)
 	}
 
 	@Test
@@ -38,8 +47,8 @@ class MonetizationTest {
 			isInGracePeriod = true,
 		)
 		val state = EntitlementResolver.resolve(listOf(record), now)
+		assertEquals(EntitlementState.Pro(plan = PlanType.ANNUAL, expirationEpochMs = past), state)
 		assertEquals(SubscriptionTier.PRO, state.tier)
-		assertEquals(PlanType.ANNUAL, state.activePlan)
 		assertTrue(state.hasProAccess)
 	}
 
@@ -56,18 +65,18 @@ class MonetizationTest {
 			expirationEpochMs = future,
 		)
 		assertEquals(
-			EntitlementState.FREE,
+			EntitlementState.Free,
 			EntitlementResolver.resolve(listOf(revokedLifetime), now),
 		)
 		val fallback = EntitlementResolver.resolve(listOf(revokedLifetime, activeAnnual), now)
+		assertEquals(EntitlementState.Pro(plan = PlanType.ANNUAL, expirationEpochMs = future), fallback)
 		assertEquals(SubscriptionTier.PRO, fallback.tier)
-		assertEquals(PlanType.ANNUAL, fallback.activePlan)
 	}
 
 	@Test
 	fun expiredWithoutGracePeriodResolvesToFree() {
 		val expired = EntitlementRecord("m", PlanType.MONTHLY, expirationEpochMs = past, isInGracePeriod = false)
-		assertEquals(EntitlementState.FREE, EntitlementResolver.resolve(listOf(expired), now))
+		assertEquals(EntitlementState.Free, EntitlementResolver.resolve(listOf(expired), now))
 	}
 
 	@Test
@@ -75,7 +84,7 @@ class MonetizationTest {
 		val earlier = EntitlementRecord("m1", PlanType.MONTHLY, expirationEpochMs = future)
 		val later = EntitlementRecord("m2", PlanType.MONTHLY, expirationEpochMs = future + 1000L)
 		val state = EntitlementResolver.resolve(listOf(earlier, later), now)
-		assertEquals(future + 1000L, state.expirationEpochMs)
+		assertEquals(EntitlementState.Pro(plan = PlanType.MONTHLY, expirationEpochMs = future + 1000L), state)
 	}
 
 	@Test
@@ -95,7 +104,7 @@ class MonetizationTest {
 
 		val observed = mutableListOf<EntitlementState>()
 		val handle = provider.observeEntitlements { observed.add(it) }
-		assertEquals(listOf(EntitlementState.FREE), observed)
+		assertEquals(listOf<EntitlementState>(EntitlementState.Free), observed)
 
 		var eligible = false
 		provider.isEligibleForIntroOffer(offering.productId) { eligible = it }
@@ -108,7 +117,7 @@ class MonetizationTest {
 		assertEquals(2, observed.size)
 
 		handle.cancel()
-		provider.updateEntitlement(EntitlementState.FREE)
+		provider.updateEntitlement(EntitlementState.Free)
 		assertEquals(2, observed.size)
 	}
 }
