@@ -1,10 +1,24 @@
 package com.capyclub.app.health
 
+/** Computes the lower-bound timestamp for workout sync queries, clamped to onboarding time. */
 object HealthSyncWindow {
+	/** Default rolling lookback window when no sync anchor is present, in days. */
 	const val DEFAULT_LOOKBACK_DAYS: Long = 7L
+
+	/** Number of milliseconds in one 24-hour day. */
 	const val MILLIS_PER_DAY: Long = 86_400_000L
+
+	/** Default rolling lookback window expressed in milliseconds. */
 	const val DEFAULT_LOOKBACK_MS: Long = DEFAULT_LOOKBACK_DAYS * MILLIS_PER_DAY
 
+	/**
+	 * Returns the effective lower-bound sync timestamp in Unix epoch milliseconds.
+	 *
+	 * Uses [anchorSinceEpochMs] when available, otherwise `nowEpochMs - lookbackDays * MILLIS_PER_DAY`,
+	 * and clamps the result so workouts ending before [onboardedAtEpochMs] are never synced.
+	 *
+	 * @throws IllegalArgumentException if [lookbackDays] is negative.
+	 */
 	fun effectiveSinceEpochMs(
 		nowEpochMs: Long,
 		onboardedAtEpochMs: Long,

@@ -1,21 +1,36 @@
 import Foundation
 
+/// Abstraction over HealthKit operations for authorization, anchored workout queries, and step totals.
 public protocol CPYHealthStoreClient: Sendable {
+	/// Whether HealthKit data is available on the current device.
 	var isHealthDataAvailable: Bool { get }
+
+	/// Presents the read-only HealthKit authorization sheet for workouts and step count.
 	func requestReadAuthorization() async throws
+
+	/// Returns the honest request status without revealing whether read access was granted or denied.
 	func authorizationRequestStatus() async -> CPYHealthAuthState
+
+	/// Executes an anchored workout query returning workouts ending after `since` and the updated anchor bytes.
 	func executeAnchoredWorkoutQuery(since: Date, anchorData: Data?) async throws -> CPYHealthWorkoutBatch
+
+	/// Fetches cumulative steps in `[start, end)`, or `nil` when no quantity sample exists.
 	func fetchStepCount(from start: Date, to end: Date) async throws -> Int?
 }
 
+/// Abstraction over CoreMotion pedometer step queries used as a fallback source.
 public protocol CPYPedometerClient: Sendable {
+	/// Whether hardware step counting is available on the current device.
 	var isStepCountingAvailable: Bool { get }
+
+	/// Queries step count in `[start, end)`, or `nil` when unavailable or no data is returned.
 	func queryStepCount(from start: Date, to end: Date) async throws -> Int?
 }
 
 #if canImport(HealthKit)
 import HealthKit
 
+/// Live `HKHealthStore`-backed implementation of `CPYHealthStoreClient`.
 public final class CPYLiveHealthStoreClient: CPYHealthStoreClient, @unchecked Sendable {
 	private let store: HKHealthStore
 
@@ -134,6 +149,7 @@ public final class CPYLiveHealthStoreClient: CPYHealthStoreClient, @unchecked Se
 #if canImport(CoreMotion)
 import CoreMotion
 
+/// Live `CMPedometer`-backed implementation of `CPYPedometerClient`.
 public final class CPYLivePedometerClient: CPYPedometerClient, @unchecked Sendable {
 	private let pedometer: CMPedometer
 

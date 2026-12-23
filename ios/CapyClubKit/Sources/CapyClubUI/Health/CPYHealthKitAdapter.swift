@@ -33,11 +33,13 @@ public final class CPYHealthKitAdapter: Sendable {
 	}
 	#endif
 
+	/// Returns the current honest authorization state without assuming read access was granted.
 	public func currentAuthorizationState() async -> CPYHealthAuthState {
 		guard healthStore.isHealthDataAvailable else { return .unavailable }
 		return await healthStore.authorizationRequestStatus()
 	}
 
+	/// Requests read-only HealthKit access, returning `.promptCompleted` rather than asserting granted read access.
 	public func requestAuthorization() async -> CPYHealthAuthState {
 		guard healthStore.isHealthDataAvailable else { return .unavailable }
 		do {
@@ -48,6 +50,7 @@ public final class CPYHealthKitAdapter: Sendable {
 		}
 	}
 
+	/// Fetches workouts clamped to the later of `onboardedAt` and `now - lookbackDays`, preserving `anchorData` when unavailable.
 	public func fetchWorkouts(
 		onboardedAt: Date,
 		anchorData: Data? = nil,
@@ -67,6 +70,7 @@ public final class CPYHealthKitAdapter: Sendable {
 		return CPYHealthWorkoutBatch(samples: clampedSamples, anchorData: batch.anchorData)
 	}
 
+	/// Fetches daily steps for `dateIso` (`yyyy-MM-dd`), falling back to `CMPedometer` when HealthKit returns zero or fails.
 	public func fetchDailySteps(for dateIso: String) async -> CPYHealthStepSummary {
 		guard let bounds = dayBounds(for: dateIso) else {
 			return CPYHealthStepSummary(dateIso: dateIso, stepCount: 0, source: .unavailable)
