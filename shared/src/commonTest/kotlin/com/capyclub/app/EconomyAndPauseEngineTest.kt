@@ -125,7 +125,7 @@ class EconomyAndPauseEngineTest {
 	}
 
 	@Test
-	fun restedBonusIsIdempotentAndCapsAt100AfterGoalReduction() {
+	fun restedBonusIsIdempotentAndCapsAt100AfterMidWeekGoalReduction() {
 		val alreadyAwarded =
 			engine.reconcileWeeklyBonus(
 				weekKeyIso = "2026-W52",
@@ -138,7 +138,6 @@ class EconomyAndPauseEngineTest {
 			)
 		assertNull(alreadyAwarded)
 
-		// User earned 40 base stamps aiming for 5x, then lowered goal to 3x mid-week.
 		val reducedGoal =
 			engine.reconcileWeeklyBonus(
 				weekKeyIso = "2026-W52",
@@ -187,7 +186,7 @@ class EconomyAndPauseEngineTest {
 	}
 
 	@Test
-	fun muscleMemoryTriggersAfter14DaysAndConsumesThreeWorkouts() {
+	fun muscleMemoryTriggersAfter14DaysConsumesThreeWorkoutsAndStacksOnWeeklyTarget() {
 		val trigger =
 			engine.calculateWorkoutPayout(
 				netActiveBasePayoutsOnSessionDate = 0,
@@ -201,8 +200,7 @@ class EconomyAndPauseEngineTest {
 				returnBonusRemaining = 0,
 				weekKeyIso = "2026-W52",
 			)
-		assertEquals(5, trigger.muscleMemoryStamps)
-		assertEquals(StampLedgerReason.MUSCLE_MEMORY_TRIGGER, trigger.muscleMemoryReason)
+		assertEquals(MuscleMemoryPayout.Triggered(5), trigger.muscleMemoryPayout)
 		assertEquals(2, trigger.updatedReturnBonusRemaining)
 		assertEquals(15, trigger.totalStamps)
 
@@ -219,8 +217,7 @@ class EconomyAndPauseEngineTest {
 				returnBonusRemaining = trigger.updatedReturnBonusRemaining,
 				weekKeyIso = "2026-W52",
 			)
-		assertEquals(5, second.muscleMemoryStamps)
-		assertEquals(StampLedgerReason.MUSCLE_MEMORY_BONUS, second.muscleMemoryReason)
+		assertEquals(MuscleMemoryPayout.Bonus(5), second.muscleMemoryPayout)
 		assertEquals(1, second.updatedReturnBonusRemaining)
 
 		val third =
@@ -236,10 +233,8 @@ class EconomyAndPauseEngineTest {
 				returnBonusRemaining = second.updatedReturnBonusRemaining,
 				weekKeyIso = "2026-W52",
 			)
-		assertEquals(5, third.muscleMemoryStamps)
-		assertEquals(StampLedgerReason.MUSCLE_MEMORY_BONUS, third.muscleMemoryReason)
+		assertEquals(MuscleMemoryPayout.Bonus(5), third.muscleMemoryPayout)
 		assertEquals(0, third.updatedReturnBonusRemaining)
-		// Muscle memory stacks cleanly on top of the 100-stamp base+rhythm target.
 		assertEquals(70, third.restedBonusOutcome?.bonusStamps)
 		assertEquals(85, third.totalStamps)
 
@@ -256,8 +251,8 @@ class EconomyAndPauseEngineTest {
 				returnBonusRemaining = third.updatedReturnBonusRemaining,
 				weekKeyIso = "2026-W52",
 			)
-		assertEquals(0, fourth.muscleMemoryStamps)
-		assertNull(fourth.muscleMemoryReason)
+		assertEquals(MuscleMemoryPayout.None, fourth.muscleMemoryPayout)
+		assertEquals(0, fourth.muscleMemoryPayout.stamps)
 		assertEquals(0, fourth.updatedReturnBonusRemaining)
 	}
 

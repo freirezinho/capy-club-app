@@ -11,16 +11,9 @@ enum class StampLedgerReason {
 }
 
 enum class MoodState {
-	/** Within 2 hours of the last logged workout. */
 	ACTIVE_GLOW,
-
-	/** 0–3 days since the last workout (or no workout logged yet). */
 	NORMAL,
-
-	/** 4–13 days since the last workout. */
 	CHILLING,
-
-	/** 14+ days since the last workout (Cozy / Onsen). */
 	COZY,
 }
 
@@ -44,16 +37,27 @@ data class LedgerEntry(
 
 data class RestedBonusOutcome(val ledgerId: String, val weekKeyIso: String, val bonusStamps: Int)
 
+sealed interface MuscleMemoryPayout {
+	val stamps: Int
+
+	data object None : MuscleMemoryPayout {
+		override val stamps: Int = 0
+	}
+
+	data class Triggered(override val stamps: Int) : MuscleMemoryPayout
+
+	data class Bonus(override val stamps: Int) : MuscleMemoryPayout
+}
+
 data class StampPayoutBreakdown(
 	val baseStamps: Int,
 	val dailyCapReached: Boolean,
-	val muscleMemoryStamps: Int,
-	val muscleMemoryReason: StampLedgerReason?,
+	val muscleMemoryPayout: MuscleMemoryPayout,
 	val updatedReturnBonusRemaining: Int,
 	val restedBonusOutcome: RestedBonusOutcome?,
 ) {
 	val totalStamps: Int
-		get() = baseStamps + muscleMemoryStamps + (restedBonusOutcome?.bonusStamps ?: 0)
+		get() = baseStamps + muscleMemoryPayout.stamps + (restedBonusOutcome?.bonusStamps ?: 0)
 }
 
 data class LedgerReversal(val delta: Int, val reason: StampLedgerReason)
@@ -134,23 +138,19 @@ class DefaultEconomyAndPauseEngine : EconomyAndPauseEngine {
 		val dailyCapReached = netActiveBasePayoutsOnSessionDate >= config.dailyBaseCap
 		val baseStamps = if (dailyCapReached) 0 else config.baseWorkoutStamps
 
-		val muscleMemoryStamps: Int
-		val muscleMemoryReason: StampLedgerReason?
+		val muscleMemoryPayout: MuscleMemoryPayout
 		val updatedReturnBonusRemaining: Int
 		when {
 			daysSincePreviousWorkout != null && daysSincePreviousWorkout >= config.pauseReturnThresholdDays -> {
-				muscleMemoryStamps = config.muscleMemoryBonusPerWorkout
-				muscleMemoryReason = StampLedgerReason.MUSCLE_MEMORY_TRIGGER
+				muscleMemoryPayout = MuscleMemoryPayout.Triggered(config.muscleMemoryBonusPerWorkout)
 				updatedReturnBonusRemaining = (config.muscleMemoryDurationWorkouts - 1).coerceAtLeast(0)
 			}
 			returnBonusRemaining > 0 -> {
-				muscleMemoryStamps = config.muscleMemoryBonusPerWorkout
-				muscleMemoryReason = StampLedgerReason.MUSCLE_MEMORY_BONUS
+				muscleMemoryPayout = MuscleMemoryPayout.Bonus(config.muscleMemoryBonusPerWorkout)
 				updatedReturnBonusRemaining = returnBonusRemaining - 1
 			}
 			else -> {
-				muscleMemoryStamps = 0
-				muscleMemoryReason = null
+				muscleMemoryPayout = MuscleMemoryPayout.None
 				updatedReturnBonusRemaining = 0
 			}
 		}
@@ -170,8 +170,7 @@ class DefaultEconomyAndPauseEngine : EconomyAndPauseEngine {
 		return StampPayoutBreakdown(
 			baseStamps = baseStamps,
 			dailyCapReached = dailyCapReached,
-			muscleMemoryStamps = muscleMemoryStamps,
-			muscleMemoryReason = muscleMemoryReason,
+			muscleMemoryPayout = muscleMemoryPayout,
 			updatedReturnBonusRemaining = updatedReturnBonusRemaining,
 			restedBonusOutcome = restedBonusOutcome,
 		)
