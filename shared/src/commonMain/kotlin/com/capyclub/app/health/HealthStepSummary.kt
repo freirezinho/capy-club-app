@@ -7,8 +7,4 @@ enum class StepSource {
 	UNAVAILABLE,
 }
 
-data class HealthStepSummary(
-	val dateIso: String,
-	val stepCount: Int,
-	val source: StepSource,
-)
+data class HealthStepSummary(val dateIso: String, val stepCount: Int, val source: StepSource)
