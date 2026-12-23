@@ -1,23 +1,22 @@
 package com.capyclub.app.analytics
 
-/** Allowed wire values for [AnalyticsEvent.WorkoutLogged.source] (PRD §10.1). */
-enum class WorkoutAnalyticsSource(val wireValue: String) {
-	TIMER("timer"),
-	TWO_TAP_RETRO("2_tap_retro"),
-	PASSIVE_CLAIM("passive_claim"),
-	;
+sealed interface WorkoutLoggedSource {
+	val wireName: String
 
-	companion object {
-		val allowedWireValues: Set<String> = entries.map { it.wireValue }.toSet()
+	data class Timer(val modality: String, val isMinimumDay: Boolean) : WorkoutLoggedSource {
+		override val wireName: String = "timer"
+	}
+
+	data class TwoTapRetro(val modality: String, val isMinimumDay: Boolean) : WorkoutLoggedSource {
+		override val wireName: String = "2_tap_retro"
+	}
+
+	data object PassiveClaim : WorkoutLoggedSource {
+		override val wireName: String = "passive_claim"
 	}
 }
 
-/**
- * Complete typed event catalog defined in TDD §3.2.3.D / PRD §10.1.
- * All names map to stable snake_case wire identifiers via [eventName].
- */
 sealed interface AnalyticsEvent {
-	// Session, Retention & Widget
 	data class AppOpened(val daysSinceInstall: Int, val currentStage: String, val isPro: Boolean) : AnalyticsEvent
 
 	data class ReturnedAfterPause(val pauseTier: String, val daysAbsent: Int) : AnalyticsEvent
@@ -27,7 +26,6 @@ sealed interface AnalyticsEvent {
 
 	data class WidgetDeeplinkOpened(val daysSinceLastAppOpen: Int, val capyState: String) : AnalyticsEvent
 
-	// Onboarding & Health
 	data class OnboardingStepViewed(val stepNumber: Int) : AnalyticsEvent
 
 	data class OnboardingCompleted(val usedDefaultName: Boolean, val weeklyGoal: Int, val healthStatus: String) :
@@ -35,13 +33,7 @@ sealed interface AnalyticsEvent {
 
 	data class HealthFirstSyncObserved(val platform: String) : AnalyticsEvent
 
-	// Core Loop & Evolution
-	data class WorkoutLogged(
-		val source: String,
-		val modality: String?,
-		val isMinimumDay: Boolean?,
-		val muscleMemoryBonusApplied: Boolean,
-	) : AnalyticsEvent
+	data class WorkoutLogged(val source: WorkoutLoggedSource, val muscleMemoryBonusApplied: Boolean) : AnalyticsEvent
 
 	data class WeeklyGoalMet(val weeklyGoal: Int, val restedBonusEarned: Boolean) : AnalyticsEvent
 
@@ -51,11 +43,9 @@ sealed interface AnalyticsEvent {
 
 	data class StylePathSwitched(val switchType: String, val fromPath: String, val toPath: String) : AnalyticsEvent
 
-	// Organic Growth
 	data class ShareCardExported(val surface: String, val shareCompleted: Boolean, val destinationType: String?) :
 		AnalyticsEvent
 
-	// Monetization & Paywall
 	data class StorefrontItemPreviewed(val tab: String, val itemId: String, val isProItem: Boolean) : AnalyticsEvent
 
 	data class StampItemRedeemed(val itemId: String, val tier: String, val stampCost: Int) : AnalyticsEvent
@@ -82,7 +72,6 @@ sealed interface AnalyticsEvent {
 	data object ProExpiredBannerSeen : AnalyticsEvent
 }
 
-/** Canonical snake_case event identifier for vendor adapters (PRD §10.1 / TDD §7). */
 val AnalyticsEvent.eventName: String
 	get() =
 		when (this) {

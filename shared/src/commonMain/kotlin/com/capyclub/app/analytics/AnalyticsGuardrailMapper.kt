@@ -1,16 +1,10 @@
 package com.capyclub.app.analytics
 
-/** Flattened analytics payload produced after Guideline 5.1.3 sanitization. */
 data class AnalyticsPayload(val name: String, val parameters: Map<String, String>)
 
 /**
- * Enforces App Store Guideline 5.1.3 & PRD §10.3 privacy guardrails centrally before events
- * or user properties reach any [AnalyticsProvider] adapter:
- * - Zero PII, IDFA, workout notes, or private photos.
- * - [AnalyticsEvent.WorkoutLogged.source] must be in [WorkoutAnalyticsSource.allowedWireValues].
- * - Whenever a workout originates from HealthKit (`passive_claim` or HealthKit-backed steps),
- *   `modality` and `isMinimumDay` are strictly nulled out.
- * - On iOS, [AnalyticsEvent.OnboardingCompleted.healthStatus] emits only `"prompt_completed"` or `"skipped"`.
+ * Enforces App Store Guideline 5.1.3 privacy stripping before events or user properties reach any
+ * [AnalyticsProvider], stripping `modality`/`is_minimum_day` for HealthKit-backed steps and restricting iOS `health_status`.
  */
 object AnalyticsGuardrailMapper {
 	const val HEALTH_STATUS_PROMPT_COMPLETED = "prompt_completed"
@@ -40,22 +34,6 @@ object AnalyticsGuardrailMapper {
 		"private_",
 	)
 
-	fun buildWorkoutLogged(
-		source: WorkoutAnalyticsSource,
-		modality: String?,
-		isMinimumDay: Boolean?,
-		muscleMemoryBonusApplied: Boolean,
-		isHealthKitBackedSteps: Boolean = false,
-	): AnalyticsEvent.WorkoutLogged = sanitize(
-		AnalyticsEvent.WorkoutLogged(
-			source = source.wireValue,
-			modality = modality,
-			isMinimumDay = isMinimumDay,
-			muscleMemoryBonusApplied = muscleMemoryBonusApplied,
-		),
-		isHealthKitBackedSteps = isHealthKitBackedSteps,
-	) as AnalyticsEvent.WorkoutLogged
-
 	fun buildOnboardingCompleted(
 		usedDefaultName: Boolean,
 		weeklyGoal: Int,
@@ -66,12 +44,10 @@ object AnalyticsGuardrailMapper {
 		healthStatus = if (healthPromptCompleted) HEALTH_STATUS_PROMPT_COMPLETED else HEALTH_STATUS_SKIPPED,
 	)
 
-	fun sanitize(event: AnalyticsEvent, isHealthKitBackedSteps: Boolean = false, isIos: Boolean = true): AnalyticsEvent =
-		when (event) {
-			is AnalyticsEvent.WorkoutLogged -> sanitizeWorkoutLogged(event, isHealthKitBackedSteps)
-			is AnalyticsEvent.OnboardingCompleted -> sanitizeOnboardingCompleted(event, isIos)
-			else -> event
-		}
+	fun sanitize(event: AnalyticsEvent, isIos: Boolean = true): AnalyticsEvent = when (event) {
+		is AnalyticsEvent.OnboardingCompleted -> sanitizeOnboardingCompleted(event, isIos)
+		else -> event
+	}
 
 	fun sanitizeUserProperties(properties: Map<String, AnalyticsValue>): Map<String, AnalyticsValue> =
 		properties.filterKeys { key ->
@@ -84,7 +60,7 @@ object AnalyticsGuardrailMapper {
 		isHealthKitBackedSteps: Boolean = false,
 		isIos: Boolean = true,
 	): AnalyticsPayload {
-		val clean = sanitize(event, isHealthKitBackedSteps = isHealthKitBackedSteps, isIos = isIos)
+		val clean = sanitize(event, isIos = isIos)
 		val params = buildMap {
 			when (clean) {
 				is AnalyticsEvent.AppOpened -> {
@@ -117,9 +93,20 @@ object AnalyticsGuardrailMapper {
 					put("platform", clean.platform)
 				}
 				is AnalyticsEvent.WorkoutLogged -> {
-					put("source", clean.source)
-					clean.modality?.let { put("modality", it) }
-					clean.isMinimumDay?.let { put("is_minimum_day", it.toString()) }
+					put("source", clean.source.wireName)
+					if (!isHealthKitBackedSteps) {
+						when (val source = clean.source) {
+							is WorkoutLoggedSource.Timer -> {
+								put("modality", source.modality)
+								put("is_minimum_day", source.isMinimumDay.toString())
+							}
+							is WorkoutLoggedSource.TwoTapRetro -> {
+								put("modality", source.modality)
+								put("is_minimum_day", source.isMinimumDay.toString())
+							}
+							WorkoutLoggedSource.PassiveClaim -> Unit
+						}
+					}
 					put("muscle_memory_bonus_applied", clean.muscleMemoryBonusApplied.toString())
 				}
 				is AnalyticsEvent.WeeklyGoalMet -> {
@@ -178,23 +165,6 @@ object AnalyticsGuardrailMapper {
 			}
 		}
 		return AnalyticsPayload(name = clean.eventName, parameters = params)
-	}
-
-	private fun sanitizeWorkoutLogged(
-		event: AnalyticsEvent.WorkoutLogged,
-		isHealthKitBackedSteps: Boolean,
-	): AnalyticsEvent.WorkoutLogged {
-		require(event.source in WorkoutAnalyticsSource.allowedWireValues) {
-			"Invalid WorkoutLogged.source='${event.source}'. " +
-				"Allowed: ${WorkoutAnalyticsSource.allowedWireValues.joinToString()}"
-		}
-		val mustStripHealthAttributes =
-			event.source == WorkoutAnalyticsSource.PASSIVE_CLAIM.wireValue || isHealthKitBackedSteps
-		return if (mustStripHealthAttributes) {
-			event.copy(modality = null, isMinimumDay = null)
-		} else {
-			event
-		}
 	}
 
 	private fun sanitizeOnboardingCompleted(

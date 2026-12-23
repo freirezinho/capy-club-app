@@ -1,6 +1,5 @@
 package com.capyclub.app.analytics
 
-/** Typed primitive value for analytics user properties (SKIE-friendly, no `Any`). */
 sealed interface AnalyticsValue {
 	data class StringValue(val value: String) : AnalyticsValue
 

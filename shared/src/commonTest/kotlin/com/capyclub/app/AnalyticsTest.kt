@@ -6,14 +6,12 @@ import com.capyclub.app.analytics.AnalyticsValue
 import com.capyclub.app.analytics.NoOpAnalyticsAdapter
 import com.capyclub.app.analytics.TelemetryDeckAdapter
 import com.capyclub.app.analytics.TelemetryDeckSignal
-import com.capyclub.app.analytics.WorkoutAnalyticsSource
+import com.capyclub.app.analytics.WorkoutLoggedSource
 import com.capyclub.app.analytics.eventName
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AnalyticsTest {
@@ -27,7 +25,10 @@ class AnalyticsTest {
 			AnalyticsEvent.OnboardingStepViewed(1) to "onboarding_step_viewed",
 			AnalyticsEvent.OnboardingCompleted(false, 3, "prompt_completed") to "onboarding_completed",
 			AnalyticsEvent.HealthFirstSyncObserved("ios") to "health_first_sync_observed",
-			AnalyticsEvent.WorkoutLogged("timer", "WEIGHTLIFTING", false, false) to "workout_logged",
+			AnalyticsEvent.WorkoutLogged(
+				source = WorkoutLoggedSource.Timer(modality = "WEIGHTLIFTING", isMinimumDay = false),
+				muscleMemoryBonusApplied = false,
+			) to "workout_logged",
 			AnalyticsEvent.WeeklyGoalMet(3, true) to "weekly_goal_met",
 			AnalyticsEvent.EvolutionMilestoneReached("3A", 14) to "evolution_milestone_reached",
 			AnalyticsEvent.Stage3InferenceOutcome("STRENGTH", "accepted") to "stage3_inference_outcome",
@@ -55,59 +56,58 @@ class AnalyticsTest {
 	}
 
 	@Test
-	fun passiveClaimStripsHealthKitAttributes() {
-		val event = AnalyticsGuardrailMapper.buildWorkoutLogged(
-			source = WorkoutAnalyticsSource.PASSIVE_CLAIM,
-			modality = "RUNNING",
-			isMinimumDay = true,
-			muscleMemoryBonusApplied = true,
+	fun passiveClaimOmitsModalityAndMinimumDay() {
+		val payload = AnalyticsGuardrailMapper.toPayload(
+			AnalyticsEvent.WorkoutLogged(
+				source = WorkoutLoggedSource.PassiveClaim,
+				muscleMemoryBonusApplied = true,
+			),
 		)
-		assertEquals("passive_claim", event.source)
-		assertNull(event.modality)
-		assertNull(event.isMinimumDay)
-		assertTrue(event.muscleMemoryBonusApplied)
+		assertEquals("workout_logged", payload.name)
+		assertEquals("passive_claim", payload.parameters["source"])
+		assertEquals("true", payload.parameters["muscle_memory_bonus_applied"])
+		assertFalse(payload.parameters.containsKey("modality"))
+		assertFalse(payload.parameters.containsKey("is_minimum_day"))
 	}
 
 	@Test
 	fun healthKitBackedStepsStripAttributesRegardlessOfSource() {
-		val event = AnalyticsGuardrailMapper.buildWorkoutLogged(
-			source = WorkoutAnalyticsSource.TWO_TAP_RETRO,
-			modality = "WALKING",
-			isMinimumDay = true,
-			muscleMemoryBonusApplied = false,
+		val payload = AnalyticsGuardrailMapper.toPayload(
+			event = AnalyticsEvent.WorkoutLogged(
+				source = WorkoutLoggedSource.TwoTapRetro(modality = "WALKING", isMinimumDay = true),
+				muscleMemoryBonusApplied = false,
+			),
 			isHealthKitBackedSteps = true,
 		)
-		assertEquals("2_tap_retro", event.source)
-		assertNull(event.modality)
-		assertNull(event.isMinimumDay)
+		assertEquals("2_tap_retro", payload.parameters["source"])
+		assertEquals("false", payload.parameters["muscle_memory_bonus_applied"])
+		assertFalse(payload.parameters.containsKey("modality"))
+		assertFalse(payload.parameters.containsKey("is_minimum_day"))
 	}
 
 	@Test
 	fun timerAndTwoTapPreserveModalityWhenNotHealthKitDerived() {
-		val timer = AnalyticsGuardrailMapper.buildWorkoutLogged(
-			source = WorkoutAnalyticsSource.TIMER,
-			modality = "WEIGHTLIFTING",
-			isMinimumDay = false,
-			muscleMemoryBonusApplied = true,
+		val timerPayload = AnalyticsGuardrailMapper.toPayload(
+			AnalyticsEvent.WorkoutLogged(
+				source = WorkoutLoggedSource.Timer(modality = "WEIGHTLIFTING", isMinimumDay = false),
+				muscleMemoryBonusApplied = true,
+			),
 		)
-		assertEquals("timer", timer.source)
-		assertEquals("WEIGHTLIFTING", timer.modality)
-		assertEquals(false, timer.isMinimumDay)
-		assertTrue(timer.muscleMemoryBonusApplied)
-	}
+		assertEquals("timer", timerPayload.parameters["source"])
+		assertEquals("WEIGHTLIFTING", timerPayload.parameters["modality"])
+		assertEquals("false", timerPayload.parameters["is_minimum_day"])
+		assertEquals("true", timerPayload.parameters["muscle_memory_bonus_applied"])
 
-	@Test
-	fun invalidWorkoutSourceIsRejected() {
-		assertFailsWith<IllegalArgumentException> {
-			AnalyticsGuardrailMapper.sanitize(
-				AnalyticsEvent.WorkoutLogged(
-					source = "healthkit_direct",
-					modality = "RUNNING",
-					isMinimumDay = false,
-					muscleMemoryBonusApplied = false,
-				),
-			)
-		}
+		val retroPayload = AnalyticsGuardrailMapper.toPayload(
+			AnalyticsEvent.WorkoutLogged(
+				source = WorkoutLoggedSource.TwoTapRetro(modality = "YOGA", isMinimumDay = true),
+				muscleMemoryBonusApplied = false,
+			),
+		)
+		assertEquals("2_tap_retro", retroPayload.parameters["source"])
+		assertEquals("YOGA", retroPayload.parameters["modality"])
+		assertEquals("true", retroPayload.parameters["is_minimum_day"])
+		assertEquals("false", retroPayload.parameters["muscle_memory_bonus_applied"])
 	}
 
 	@Test
@@ -154,23 +154,6 @@ class AnalyticsTest {
 	}
 
 	@Test
-	fun toPayloadOmitsNullFields() {
-		val payload = AnalyticsGuardrailMapper.toPayload(
-			AnalyticsEvent.WorkoutLogged(
-				source = "passive_claim",
-				modality = "YOGA",
-				isMinimumDay = true,
-				muscleMemoryBonusApplied = false,
-			),
-		)
-		assertEquals("workout_logged", payload.name)
-		assertEquals("passive_claim", payload.parameters["source"])
-		assertEquals("false", payload.parameters["muscle_memory_bonus_applied"])
-		assertFalse(payload.parameters.containsKey("modality"))
-		assertFalse(payload.parameters.containsKey("is_minimum_day"))
-	}
-
-	@Test
 	fun noOpAdapterAcceptsAllCalls() {
 		val adapter = NoOpAnalyticsAdapter()
 		adapter.setUserProperties(mapOf("tier" to AnalyticsValue.StringValue("FREE")))
@@ -202,17 +185,13 @@ class AnalyticsTest {
 		adapter.track(AnalyticsEvent.WidgetDeeplinkOpened(daysSinceLastAppOpen = 4, capyState = "chilling"))
 		adapter.track(
 			AnalyticsEvent.WorkoutLogged(
-				source = "passive_claim",
-				modality = "RUNNING",
-				isMinimumDay = false,
+				source = WorkoutLoggedSource.PassiveClaim,
 				muscleMemoryBonusApplied = true,
 			),
 		)
 		adapter.track(
 			event = AnalyticsEvent.WorkoutLogged(
-				source = "2_tap_retro",
-				modality = "WALKING",
-				isMinimumDay = true,
+				source = WorkoutLoggedSource.TwoTapRetro(modality = "WALKING", isMinimumDay = true),
 				muscleMemoryBonusApplied = false,
 			),
 			isHealthKitBackedSteps = true,
