@@ -43,68 +43,116 @@ class NotificationSchedulerTest {
 	}
 
 	@Test
-	fun configRejectsWindowOutsideFiveToSevenDays() {
+	fun configRejectsWindowBelowFiveDays() {
+		// Given
+		val invalidWindowDays = 4
+
+		// When / Then
 		assertFailsWith<IllegalArgumentException> {
-			NotificationPolicyConfig(dailyReminderWindowDays = 4)
+			NotificationPolicyConfig(dailyReminderWindowDays = invalidWindowDays)
 		}
+	}
+
+	@Test
+	fun configRejectsWindowAboveSevenDays() {
+		// Given
+		val invalidWindowDays = 8
+
+		// When / Then
 		assertFailsWith<IllegalArgumentException> {
-			NotificationPolicyConfig(dailyReminderWindowDays = 8)
+			NotificationPolicyConfig(dailyReminderWindowDays = invalidWindowDays)
 		}
+	}
+
+	@Test
+	fun configRejectsNonPositiveTrialReminderLeadTime() {
+		// Given
+		val invalidLeadTimeMs = 0L
+
+		// When / Then
 		assertFailsWith<IllegalArgumentException> {
-			NotificationPolicyConfig(trialReminderLeadTimeMs = 0L)
+			NotificationPolicyConfig(trialReminderLeadTimeMs = invalidLeadTimeMs)
 		}
 	}
 
 	@Test
 	fun trialReminderSkipsWhenNotOptedIn() {
+		// Given
+		val trialEnd = baseNowMs + 7L * MS_PER_DAY
+
+		// When
 		val result =
 			defaultPolicy.evaluateTrialEndingReminder(
 				optedIn = false,
 				permissionStatus = NotificationPermissionStatus.GRANTED,
-				trialEndsAtEpochMs = baseNowMs + 7L * MS_PER_DAY,
+				trialEndsAtEpochMs = trialEnd,
 				nowEpochMs = baseNowMs,
 			)
+
+		// Then
 		assertEquals(NotificationScheduleResult.SkippedNotOptedIn, result)
 	}
 
 	@Test
-	fun trialReminderSkipsWhenPermissionNotGranted() {
+	fun trialReminderSkipsWhenPermissionDenied() {
+		// Given
 		val trialEnd = baseNowMs + 7L * MS_PER_DAY
-		assertEquals(
-			NotificationScheduleResult.SkippedPermissionNotGranted,
+
+		// When
+		val result =
 			defaultPolicy.evaluateTrialEndingReminder(
 				optedIn = true,
 				permissionStatus = NotificationPermissionStatus.DENIED,
 				trialEndsAtEpochMs = trialEnd,
 				nowEpochMs = baseNowMs,
-			),
-		)
-		assertEquals(
-			NotificationScheduleResult.SkippedPermissionNotGranted,
+			)
+
+		// Then
+		assertEquals(NotificationScheduleResult.SkippedPermissionNotGranted, result)
+	}
+
+	@Test
+	fun trialReminderSkipsWhenPermissionNotDetermined() {
+		// Given
+		val trialEnd = baseNowMs + 7L * MS_PER_DAY
+
+		// When
+		val result =
 			defaultPolicy.evaluateTrialEndingReminder(
 				optedIn = true,
 				permissionStatus = NotificationPermissionStatus.NOT_DETERMINED,
 				trialEndsAtEpochMs = trialEnd,
 				nowEpochMs = baseNowMs,
-			),
-		)
+			)
+
+		// Then
+		assertEquals(NotificationScheduleResult.SkippedPermissionNotGranted, result)
 	}
 
 	@Test
 	fun trialReminderSkipsWhenLeadTimeAlreadyPassed() {
+		// Given
+		val soonTrialEnd = baseNowMs + MS_PER_DAY
+
+		// When
 		val result =
 			defaultPolicy.evaluateTrialEndingReminder(
 				optedIn = true,
 				permissionStatus = NotificationPermissionStatus.GRANTED,
-				trialEndsAtEpochMs = baseNowMs + MS_PER_DAY,
+				trialEndsAtEpochMs = soonTrialEnd,
 				nowEpochMs = baseNowMs,
 			)
+
+		// Then
 		assertEquals(NotificationScheduleResult.SkippedInvalidScheduleTime, result)
 	}
 
 	@Test
 	fun trialReminderSchedulesTwoDaysBeforeTrialEnds() {
+		// Given
 		val trialEnd = baseNowMs + 7L * MS_PER_DAY
+
+		// When
 		val result =
 			defaultPolicy.evaluateTrialEndingReminder(
 				optedIn = true,
@@ -112,6 +160,8 @@ class NotificationSchedulerTest {
 				trialEndsAtEpochMs = trialEnd,
 				nowEpochMs = baseNowMs,
 			)
+
+		// Then
 		val scheduled = assertIs<NotificationScheduleResult.Scheduled>(result)
 		assertEquals(NotificationSchedulingPolicy.TRIAL_REMINDER_ID, scheduled.request.id)
 		assertEquals(NotificationKind.TRIAL_ENDING_REMINDER, scheduled.request.kind)
@@ -121,21 +171,37 @@ class NotificationSchedulerTest {
 	}
 
 	@Test
-	fun respectfulSilencePausesAfterConfiguredWindowDays() {
-		assertFalse(defaultPolicy.isRespectfulSilenceActive(0))
-		assertFalse(defaultPolicy.isRespectfulSilenceActive(4))
-		assertTrue(defaultPolicy.isRespectfulSilenceActive(5))
-		assertTrue(defaultPolicy.isRespectfulSilenceActive(6))
-		assertTrue(defaultPolicy.isRespectfulSilenceActive(14))
+	fun respectfulSilencePausesAfterDefaultFiveDayWindow() {
+		// Given
+		val policy = defaultPolicy
 
-		val sevenDayPolicy = NotificationSchedulingPolicy(NotificationPolicyConfig(dailyReminderWindowDays = 7))
-		assertFalse(sevenDayPolicy.isRespectfulSilenceActive(6))
-		assertTrue(sevenDayPolicy.isRespectfulSilenceActive(7))
+		// When
+		val inactiveStates = listOf(0, 4, 5, 6, 14).map { policy.isRespectfulSilenceActive(it) }
+
+		// Then
+		assertEquals(listOf(false, false, true, true, true), inactiveStates)
 	}
 
 	@Test
-	fun planDailyRemindersRespectsRemainingWindowAndSkipsPastTimes() {
+	fun respectfulSilencePausesAfterConfiguredSevenDayWindow() {
+		// Given
+		val sevenDayPolicy = NotificationSchedulingPolicy(NotificationPolicyConfig(dailyReminderWindowDays = 7))
+
+		// When
+		val daySixActive = sevenDayPolicy.isRespectfulSilenceActive(6)
+		val daySevenActive = sevenDayPolicy.isRespectfulSilenceActive(7)
+
+		// Then
+		assertFalse(daySixActive)
+		assertTrue(daySevenActive)
+	}
+
+	@Test
+	fun planDailyRemindersSchedulesFullDefaultWindow() {
+		// Given
 		val nextReminder = baseNowMs + 2L * MS_PER_HOUR
+
+		// When
 		val requests =
 			defaultPolicy.planDailyReminders(
 				permissionStatus = NotificationPermissionStatus.GRANTED,
@@ -143,6 +209,8 @@ class NotificationSchedulerTest {
 				nextReminderEpochMs = nextReminder,
 				nowEpochMs = baseNowMs,
 			)
+
+		// Then
 		assertEquals(5, requests.size)
 		assertEquals(
 			listOf(
@@ -155,19 +223,29 @@ class NotificationSchedulerTest {
 			requests.map { it.id },
 		)
 		assertEquals(nextReminder + 4L * MS_PER_DAY, requests.last().fireAtEpochMs)
+	}
 
+	@Test
+	fun planDailyRemindersRespectsRemainingWindowAndSkipsPastTimes() {
+		// Given
+		val pastReminder = baseNowMs - MS_PER_HOUR
+
+		// When
 		val partial =
 			defaultPolicy.planDailyReminders(
 				permissionStatus = NotificationPermissionStatus.GRANTED,
 				consecutiveInactiveDays = 3,
-				nextReminderEpochMs = baseNowMs - MS_PER_HOUR,
+				nextReminderEpochMs = pastReminder,
 				nowEpochMs = baseNowMs,
 			)
+
+		// Then
 		assertEquals(listOf("capyclub.daily_reminder.5"), partial.map { it.id })
 	}
 
 	@Test
-	fun syncDailyRemindersPausesOnSilenceWithoutCancelingTrialReminder() {
+	fun syncDailyRemindersSchedulesWindowAlongsideTrialReminder() {
+		// Given
 		val scheduler = FakeNotificationScheduler()
 		val trialRequest =
 			NotificationRequest(
@@ -179,6 +257,7 @@ class NotificationSchedulerTest {
 			)
 		scheduler.schedule(trialRequest)
 
+		// When
 		val initialResults =
 			defaultPolicy.syncDailyReminders(
 				scheduler = scheduler,
@@ -186,9 +265,33 @@ class NotificationSchedulerTest {
 				nextReminderEpochMs = baseNowMs + 12L * MS_PER_HOUR,
 				nowEpochMs = baseNowMs,
 			)
+
+		// Then
 		assertEquals(5, initialResults.size)
 		assertEquals(6, scheduler.scheduled.size)
+	}
 
+	@Test
+	fun syncDailyRemindersPausesOnSilenceWithoutCancelingTrialReminder() {
+		// Given
+		val scheduler = FakeNotificationScheduler()
+		val trialRequest =
+			NotificationRequest(
+				id = NotificationSchedulingPolicy.TRIAL_REMINDER_ID,
+				kind = NotificationKind.TRIAL_ENDING_REMINDER,
+				fireAtEpochMs = baseNowMs + 5L * MS_PER_DAY,
+				titleKey = NotificationSchedulingPolicy.TRIAL_REMINDER_TITLE_KEY,
+				bodyKey = NotificationSchedulingPolicy.TRIAL_REMINDER_BODY_KEY,
+			)
+		scheduler.schedule(trialRequest)
+		defaultPolicy.syncDailyReminders(
+			scheduler = scheduler,
+			consecutiveInactiveDays = 0,
+			nextReminderEpochMs = baseNowMs + 12L * MS_PER_HOUR,
+			nowEpochMs = baseNowMs,
+		)
+
+		// When
 		val pausedResults =
 			defaultPolicy.syncDailyReminders(
 				scheduler = scheduler,
@@ -196,14 +299,16 @@ class NotificationSchedulerTest {
 				nextReminderEpochMs = baseNowMs + 12L * MS_PER_HOUR,
 				nowEpochMs = baseNowMs,
 			)
+
+		// Then
 		assertEquals(listOf(NotificationScheduleResult.SkippedRespectfulSilence), pausedResults)
 		assertEquals(listOf(trialRequest), scheduler.scheduled)
 	}
 
 	@Test
 	fun noOpSchedulerDefaultsToNotDeterminedAndSkips() {
+		// Given
 		val scheduler = NoOpNotificationScheduler()
-		assertEquals(NotificationPermissionStatus.NOT_DETERMINED, scheduler.permissionStatus())
 		val request =
 			NotificationRequest(
 				id = "test",
@@ -212,9 +317,16 @@ class NotificationSchedulerTest {
 				titleKey = "t",
 				bodyKey = "b",
 			)
-		assertEquals(NotificationScheduleResult.SkippedPermissionNotGranted, scheduler.schedule(request))
+
+		// When
+		val status = scheduler.permissionStatus()
+		val result = scheduler.schedule(request)
 		scheduler.cancel("test")
 		scheduler.cancelByKind(NotificationKind.DAILY_GENTLE_REMINDER)
 		scheduler.cancelAll()
+
+		// Then
+		assertEquals(NotificationPermissionStatus.NOT_DETERMINED, status)
+		assertEquals(NotificationScheduleResult.SkippedPermissionNotGranted, result)
 	}
 }

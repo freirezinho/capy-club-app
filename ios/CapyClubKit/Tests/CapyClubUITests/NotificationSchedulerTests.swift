@@ -41,54 +41,88 @@ private final class FakeNotificationCenterClient: CPYNotificationCenterClient, @
 struct NotificationSchedulerTests {
 	private let baseDate = Date(timeIntervalSince1970: 1_700_000_000)
 
-	@Test func trialReminder_skipsWhenNotOptedInOrPermissionNotGranted() async throws {
+	@Test func trialReminder_skipsWhenNotOptedIn() async throws {
+		// Given
 		let client = FakeNotificationCenterClient()
 		let scheduler = CPYNotificationScheduler(client: client)
 		let trialEnd = baseDate.addingTimeInterval(7 * CPYNotificationScheduler.secondsPerDay)
 
-		let optedOut = try await scheduler.scheduleTrialEndingReminder(
+		// When
+		let result = try await scheduler.scheduleTrialEndingReminder(
 			optedIn: false, trialEndsAt: trialEnd, now: baseDate
 		)
-		#expect(optedOut == .skippedNotOptedIn)
 
+		// Then
+		#expect(result == .skippedNotOptedIn)
+		#expect(client.addedRequests.isEmpty)
+	}
+
+	@Test func trialReminder_skipsWhenPermissionDenied() async throws {
+		// Given
+		let client = FakeNotificationCenterClient()
 		client.status = .denied
-		let denied = try await scheduler.scheduleTrialEndingReminder(
-			optedIn: true, trialEndsAt: trialEnd, now: baseDate
-		)
-		#expect(denied == .skippedPermissionNotGranted)
+		let scheduler = CPYNotificationScheduler(client: client)
+		let trialEnd = baseDate.addingTimeInterval(7 * CPYNotificationScheduler.secondsPerDay)
 
-		client.status = .notDetermined
-		let undetermined = try await scheduler.scheduleTrialEndingReminder(
+		// When
+		let result = try await scheduler.scheduleTrialEndingReminder(
 			optedIn: true, trialEndsAt: trialEnd, now: baseDate
 		)
-		#expect(undetermined == .skippedPermissionNotGranted)
+
+		// Then
+		#expect(result == .skippedPermissionNotGranted)
+		#expect(client.addedRequests.isEmpty)
+	}
+
+	@Test func trialReminder_skipsWhenPermissionNotDetermined() async throws {
+		// Given
+		let client = FakeNotificationCenterClient()
+		client.status = .notDetermined
+		let scheduler = CPYNotificationScheduler(client: client)
+		let trialEnd = baseDate.addingTimeInterval(7 * CPYNotificationScheduler.secondsPerDay)
+
+		// When
+		let result = try await scheduler.scheduleTrialEndingReminder(
+			optedIn: true, trialEndsAt: trialEnd, now: baseDate
+		)
+
+		// Then
+		#expect(result == .skippedPermissionNotGranted)
 		#expect(client.addedRequests.isEmpty)
 	}
 
 	@Test func trialReminder_skipsWhenLeadTimeAlreadyPassed() async throws {
+		// Given
 		let client = FakeNotificationCenterClient()
 		let scheduler = CPYNotificationScheduler(client: client)
 		let soonTrialEnd = baseDate.addingTimeInterval(CPYNotificationScheduler.secondsPerDay)
 
+		// When
 		let result = try await scheduler.scheduleTrialEndingReminder(
 			optedIn: true, trialEndsAt: soonTrialEnd, now: baseDate
 		)
+
+		// Then
 		#expect(result == .skippedInvalidScheduleTime)
 		#expect(client.addedRequests.isEmpty)
 	}
 
 	@Test func trialReminder_schedulesTwoDaysPriorWithLocalizedCopy() async throws {
+		// Given
 		let client = FakeNotificationCenterClient()
 		let scheduler = CPYNotificationScheduler(client: client)
 		let trialEnd = baseDate.addingTimeInterval(7 * CPYNotificationScheduler.secondsPerDay)
 		let expectedFire = baseDate.addingTimeInterval(5 * CPYNotificationScheduler.secondsPerDay)
 
+		// When
 		let result = try await scheduler.scheduleTrialEndingReminder(
 			optedIn: true,
 			trialEndsAt: trialEnd,
 			now: baseDate,
 			locale: Locale(identifier: "pt-BR")
 		)
+
+		// Then
 		guard case .scheduled(let request) = result else {
 			Issue.record("Expected .scheduled result, got \(result)")
 			return
@@ -101,42 +135,93 @@ struct NotificationSchedulerTests {
 		#expect(client.addedRequests.first?.content.userInfo["kind"] as? String == "trial_ending_reminder")
 	}
 
-	@Test func dailyReminders_pauseAfterFiveInactiveDaysWithoutCancelingTrialReminder() async throws {
+	@Test func dailyReminders_scheduleFullWindowAlongsideTrialReminder() async throws {
+		// Given
 		let client = FakeNotificationCenterClient()
 		let scheduler = CPYNotificationScheduler(client: client)
 		let trialEnd = baseDate.addingTimeInterval(7 * CPYNotificationScheduler.secondsPerDay)
 		let nextReminder = baseDate.addingTimeInterval(3_600)
-
 		_ = try await scheduler.scheduleTrialEndingReminder(
 			optedIn: true, trialEndsAt: trialEnd, now: baseDate, locale: Locale(identifier: "en")
 		)
+
+		// When
 		let initial = try await scheduler.syncDailyReminders(
 			consecutiveInactiveDays: 0,
 			nextReminderDate: nextReminder,
 			now: baseDate,
 			locale: Locale(identifier: "en")
 		)
+
+		// Then
 		#expect(initial.count == 5)
 		#expect(client.addedRequests.count == 6)
+	}
 
+	@Test func dailyReminders_pauseAfterFiveInactiveDaysWithoutCancelingTrialReminder() async throws {
+		// Given
+		let client = FakeNotificationCenterClient()
+		let scheduler = CPYNotificationScheduler(client: client)
+		let trialEnd = baseDate.addingTimeInterval(7 * CPYNotificationScheduler.secondsPerDay)
+		let nextReminder = baseDate.addingTimeInterval(3_600)
+		_ = try await scheduler.scheduleTrialEndingReminder(
+			optedIn: true, trialEndsAt: trialEnd, now: baseDate, locale: Locale(identifier: "en")
+		)
+		_ = try await scheduler.syncDailyReminders(
+			consecutiveInactiveDays: 0,
+			nextReminderDate: nextReminder,
+			now: baseDate,
+			locale: Locale(identifier: "en")
+		)
+
+		// When
 		let paused = try await scheduler.syncDailyReminders(
 			consecutiveInactiveDays: 5,
 			nextReminderDate: nextReminder,
 			now: baseDate,
 			locale: Locale(identifier: "en")
 		)
+
+		// Then
 		#expect(paused == [.skippedRespectfulSilence])
 		#expect(client.addedRequests.map(\.identifier) == [CPYNotificationScheduler.trialReminderID])
 	}
 
-	@Test func dailyReminderWindow_isClampedToFiveThroughSevenDays() {
+	@Test func dailyReminderWindow_clampsBelowMinimumToFiveDays() {
+		// Given
 		let client = FakeNotificationCenterClient()
-		#expect(CPYNotificationScheduler(client: client, dailyReminderWindowDays: 2).dailyReminderWindowDays == 5)
-		#expect(CPYNotificationScheduler(client: client, dailyReminderWindowDays: 7).dailyReminderWindowDays == 7)
-		#expect(CPYNotificationScheduler(client: client, dailyReminderWindowDays: 14).dailyReminderWindowDays == 7)
+
+		// When
+		let scheduler = CPYNotificationScheduler(client: client, dailyReminderWindowDays: 2)
+
+		// Then
+		#expect(scheduler.dailyReminderWindowDays == 5)
+	}
+
+	@Test func dailyReminderWindow_preservesValidSevenDayWindow() {
+		// Given
+		let client = FakeNotificationCenterClient()
+
+		// When
+		let scheduler = CPYNotificationScheduler(client: client, dailyReminderWindowDays: 7)
+
+		// Then
+		#expect(scheduler.dailyReminderWindowDays == 7)
+	}
+
+	@Test func dailyReminderWindow_clampsAboveMaximumToSevenDays() {
+		// Given
+		let client = FakeNotificationCenterClient()
+
+		// When
+		let scheduler = CPYNotificationScheduler(client: client, dailyReminderWindowDays: 14)
+
+		// Then
+		#expect(scheduler.dailyReminderWindowDays == 7)
 	}
 
 	@Test func cancelAll_removesAllPendingRequests() async throws {
+		// Given
 		let client = FakeNotificationCenterClient()
 		let scheduler = CPYNotificationScheduler(client: client)
 		_ = try await scheduler.syncDailyReminders(
@@ -146,7 +231,10 @@ struct NotificationSchedulerTests {
 		)
 		#expect(client.addedRequests.count == 3)
 
+		// When
 		scheduler.cancelAll()
+
+		// Then
 		#expect(client.didCallRemoveAll)
 		#expect(client.addedRequests.isEmpty)
 	}
