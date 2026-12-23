@@ -1,17 +1,28 @@
 package com.capyclub.app.notifications
 
+/** Current notification permission state reported by the platform. */
 enum class NotificationPermissionStatus {
 	NOT_DETERMINED,
 	GRANTED,
 	DENIED,
 }
 
+/** Category of local notification scheduled by the app. */
 enum class NotificationKind {
 	DAILY_GENTLE_REMINDER,
 	TRIAL_ENDING_REMINDER,
 	REST_TIMER_COMPLETE,
 }
 
+/**
+ * Platform-agnostic descriptor for a single local notification to schedule.
+ *
+ * @property id Stable identifier used to deduplicate or cancel the notification.
+ * @property kind Semantic category for grouping and bulk cancellation.
+ * @property fireAtEpochMs Scheduled delivery timestamp in UTC epoch milliseconds.
+ * @property titleKey Localization key for the notification title.
+ * @property bodyKey Localization key for the notification body text.
+ */
 data class NotificationRequest(
 	val id: String,
 	val kind: NotificationKind,
@@ -20,6 +31,14 @@ data class NotificationRequest(
 	val bodyKey: String,
 )
 
+/**
+ * Configuration bounds governing trial reminders and respectful-silence behavior.
+ *
+ * @property trialReminderLeadTimeMs Milliseconds before trial expiration to fire the reminder; must be positive.
+ * @property respectfulSilenceMinDays Minimum consecutive inactive days allowed for the silence threshold (5..7).
+ * @property respectfulSilenceMaxDays Maximum consecutive inactive days allowed for the silence threshold (5..7, >= min).
+ * @property dailyReminderWindowDays Consecutive inactive days before daily reminders stop; must fall within min..max.
+ */
 data class NotificationPolicyConfig(
 	val trialReminderLeadTimeMs: Long = DEFAULT_TRIAL_REMINDER_LEAD_TIME_MS,
 	val respectfulSilenceMinDays: Int = DEFAULT_RESPECTFUL_SILENCE_MIN_DAYS,
@@ -51,7 +70,13 @@ data class NotificationPolicyConfig(
 	}
 }
 
+/** Outcome of evaluating or submitting a notification schedule request. */
 sealed interface NotificationScheduleResult {
+	/**
+	 * The notification request was accepted and scheduled.
+	 *
+	 * @property request The scheduled notification request.
+	 */
 	data class Scheduled(val request: NotificationRequest) : NotificationScheduleResult
 	data object SkippedPermissionNotGranted : NotificationScheduleResult
 	data object SkippedNotOptedIn : NotificationScheduleResult

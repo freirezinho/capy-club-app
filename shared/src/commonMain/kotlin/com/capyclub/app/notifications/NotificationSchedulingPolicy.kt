@@ -1,5 +1,10 @@
 package com.capyclub.app.notifications
 
+/**
+ * Pure scheduling rules for trial-ending reminders and respectful-silence daily reminders.
+ *
+ * @property config Timing and inactivity-window bounds used when evaluating requests.
+ */
 class NotificationSchedulingPolicy(val config: NotificationPolicyConfig = NotificationPolicyConfig()) {
 	fun isRespectfulSilenceActive(consecutiveInactiveDays: Int): Boolean =
 		consecutiveInactiveDays >= config.dailyReminderWindowDays

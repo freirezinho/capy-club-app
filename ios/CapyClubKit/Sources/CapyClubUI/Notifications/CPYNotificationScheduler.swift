@@ -1,23 +1,31 @@
 import Foundation
 import UserNotifications
 
+/// Current notification permission state reported by the platform.
 public enum CPYNotificationPermissionStatus: Equatable, Sendable {
 	case notDetermined
 	case granted
 	case denied
 }
 
+/// Category of local notification scheduled by the app.
 public enum CPYNotificationKind: String, CaseIterable, Sendable {
 	case dailyGentleReminder = "daily_gentle_reminder"
 	case trialEndingReminder = "trial_ending_reminder"
 	case restTimerComplete = "rest_timer_complete"
 }
 
+/// Localized descriptor for a single local notification to schedule on iOS.
 public struct CPYNotificationRequest: Equatable, Sendable {
+	/// Stable identifier used to deduplicate or cancel the notification.
 	public let id: String
+	/// Semantic category stored in notification metadata.
 	public let kind: CPYNotificationKind
+	/// Exact date and time when the notification should fire.
 	public let fireDate: Date
+	/// Localized title shown to the user.
 	public let title: String
+	/// Localized body text shown to the user.
 	public let body: String
 
 	public init(id: String, kind: CPYNotificationKind, fireDate: Date, title: String, body: String) {
@@ -29,6 +37,7 @@ public struct CPYNotificationRequest: Equatable, Sendable {
 	}
 }
 
+/// Outcome of evaluating or submitting a notification schedule request.
 public enum CPYNotificationScheduleResult: Equatable, Sendable {
 	case scheduled(CPYNotificationRequest)
 	case skippedPermissionNotGranted
@@ -37,6 +46,7 @@ public enum CPYNotificationScheduleResult: Equatable, Sendable {
 	case skippedInvalidScheduleTime
 }
 
+/// Abstraction over `UNUserNotificationCenter` for authorization and pending-request management.
 public protocol CPYNotificationCenterClient: Sendable {
 	func authorizationStatus() async -> CPYNotificationPermissionStatus
 	func requestAuthorization() async -> Bool
@@ -46,6 +56,7 @@ public protocol CPYNotificationCenterClient: Sendable {
 	func pendingNotificationIdentifiers() async -> [String]
 }
 
+/// Production ``CPYNotificationCenterClient`` backed by `UNUserNotificationCenter.current()`.
 public struct CPYSystemNotificationCenterClient: CPYNotificationCenterClient {
 	public init() {}
 
@@ -84,15 +95,22 @@ public struct CPYSystemNotificationCenterClient: CPYNotificationCenterClient {
 	}
 }
 
+/// Schedules and cancels local trial and daily reminders while enforcing respectful silence.
 public final class CPYNotificationScheduler: Sendable {
+	/// Identifier used for the single trial-ending reminder request.
 	public static let trialReminderID = "capyclub.trial_ending_reminder"
+	/// Prefix applied to daily gentle reminder identifiers, followed by the 1-based inactive day number.
 	public static let dailyReminderIDPrefix = "capyclub.daily_reminder."
+	/// Lead time before trial expiration to fire the reminder, in seconds (48 hours).
 	public static let trialReminderLeadTime: TimeInterval = 2 * 86_400
+	/// Inclusive bounds (in consecutive inactive days) allowed for the respectful-silence threshold.
 	public static let respectfulSilenceRange = 5...7
+	/// Number of seconds in a nominal 24-hour day.
 	public static let secondsPerDay: TimeInterval = 86_400
 
 	private let client: CPYNotificationCenterClient
 	private let calendar: Calendar
+	/// Consecutive inactive days before daily reminders stop, clamped to ``respectfulSilenceRange``.
 	public let dailyReminderWindowDays: Int
 
 	public init(

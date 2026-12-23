@@ -1,5 +1,6 @@
 package com.capyclub.app.notifications
 
+/** Platform boundary for querying permission state and managing scheduled local notifications. */
 interface NotificationScheduler {
 	fun permissionStatus(): NotificationPermissionStatus
 
@@ -14,6 +15,11 @@ interface NotificationScheduler {
 	fun cancelAll()
 }
 
+/**
+ * Fallback [NotificationScheduler] that performs no scheduling and reports a fixed [status].
+ *
+ * @property status Permission status returned by [permissionStatus]; defaults to [NotificationPermissionStatus.NOT_DETERMINED].
+ */
 class NoOpNotificationScheduler(
 	private val status: NotificationPermissionStatus = NotificationPermissionStatus.NOT_DETERMINED,
 ) : NotificationScheduler {
