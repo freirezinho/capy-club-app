@@ -1,10 +1,5 @@
 package com.capyclub.app.notifications
 
-/**
- * Deterministic scheduling policy for CapyClub local notifications:
- * - Opt-in 2-day pre-trial-end reminder (only when permission is granted).
- * - Automatic pause of daily reminders after 5-7 consecutive inactive days ("respectful silence").
- */
 class NotificationSchedulingPolicy(val config: NotificationPolicyConfig = NotificationPolicyConfig()) {
 	fun isRespectfulSilenceActive(consecutiveInactiveDays: Int): Boolean =
 		consecutiveInactiveDays >= config.dailyReminderWindowDays

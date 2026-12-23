@@ -1,9 +1,5 @@
 package com.capyclub.app.notifications
 
-/**
- * Synchronous notification scheduler port implemented at the app layer
- * (`UNUserNotificationCenter` on iOS, `AlarmManager`/`WorkManager` on Android).
- */
 interface NotificationScheduler {
 	fun permissionStatus(): NotificationPermissionStatus
 
@@ -18,9 +14,6 @@ interface NotificationScheduler {
 	fun cancelAll()
 }
 
-/**
- * Safe no-op implementation used in unit tests and environments without notification support.
- */
 class NoOpNotificationScheduler(
 	private val status: NotificationPermissionStatus = NotificationPermissionStatus.NOT_DETERMINED,
 ) : NotificationScheduler {

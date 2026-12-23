@@ -37,7 +37,6 @@ public enum CPYNotificationScheduleResult: Equatable, Sendable {
 	case skippedInvalidScheduleTime
 }
 
-/// Injectable abstraction over `UNUserNotificationCenter` for testability.
 public protocol CPYNotificationCenterClient: Sendable {
 	func authorizationStatus() async -> CPYNotificationPermissionStatus
 	func requestAuthorization() async -> Bool
@@ -47,7 +46,6 @@ public protocol CPYNotificationCenterClient: Sendable {
 	func pendingNotificationIdentifiers() async -> [String]
 }
 
-/// Default `CPYNotificationCenterClient` backed by `UNUserNotificationCenter.current()`.
 public struct CPYSystemNotificationCenterClient: CPYNotificationCenterClient {
 	public init() {}
 
@@ -86,9 +84,6 @@ public struct CPYSystemNotificationCenterClient: CPYNotificationCenterClient {
 	}
 }
 
-/// iOS adapter implementing CapyClub's local notification scheduling policy:
-/// - Opt-in 2-day pre-trial-end reminder (only when notification permission is granted).
-/// - Automatic pause of daily reminders after 5-7 consecutive inactive days ("respectful silence").
 public final class CPYNotificationScheduler: Sendable {
 	public static let trialReminderID = "capyclub.trial_ending_reminder"
 	public static let dailyReminderIDPrefix = "capyclub.daily_reminder."
