@@ -66,10 +66,7 @@ data class ExternalWorkout(
 	val isAutoDetected: Boolean = false,
 )
 
-data class ExternalClaimItem(
-	val sample: ExternalWorkout,
-	val modalityOverride: String? = null,
-)
+data class ExternalClaimItem(val sample: ExternalWorkout, val modalityOverride: String? = null)
 
 data class ValidatedSession(
 	val source: SessionSource,
@@ -99,10 +96,7 @@ sealed interface StepsIngestionOutcome {
 	data class Dismissed(val dismissalKey: String) : StepsIngestionOutcome
 }
 
-data class SkippedExternalItem(
-	val externalUuid: String,
-	val reason: ExternalSkipReason,
-)
+data class SkippedExternalItem(val externalUuid: String, val reason: ExternalSkipReason)
 
 data class BatchClaimResult(
 	val claimed: List<ValidatedSession>,

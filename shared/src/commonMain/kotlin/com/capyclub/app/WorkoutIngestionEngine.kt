@@ -27,10 +27,7 @@ interface WorkoutIngestionEngine {
 		stepThreshold: Int = DEFAULT_STEP_THRESHOLD,
 	): StepsIngestionOutcome
 
-	fun createStepsMinimumDaySession(
-		todayIso: String,
-		loggedAtEpochMs: Long,
-	): ValidatedSession
+	fun createStepsMinimumDaySession(todayIso: String, loggedAtEpochMs: Long): ValidatedSession
 
 	fun computeAdaptiveCapSeconds(historicalSessions: List<ExistingSessionRecord>): Long
 
@@ -57,9 +54,7 @@ interface WorkoutIngestionEngine {
 	}
 }
 
-class DefaultWorkoutIngestionEngine(
-	private val config: IngestionConfig = IngestionConfig(),
-) : WorkoutIngestionEngine {
+class DefaultWorkoutIngestionEngine(private val config: IngestionConfig = IngestionConfig()) : WorkoutIngestionEngine {
 
 	override fun ingestSyncTrainingSession(
 		input: SyncTrainingSessionInput,
@@ -82,11 +77,11 @@ class DefaultWorkoutIngestionEngine(
 				source = SessionSource.TIMER,
 				modality = input.modality,
 				isMinimumDay =
-					isMinimumDay(
-						source = SessionSource.TIMER,
-						modality = input.modality,
-						durationSeconds = recordedDuration,
-					),
+				isMinimumDay(
+					source = SessionSource.TIMER,
+					modality = input.modality,
+					durationSeconds = recordedDuration,
+				),
 				startedAtEpochMs = input.startedAtEpochMs,
 				endedAtEpochMs = recordedEndEpochMs,
 				durationSeconds = recordedDuration,
@@ -115,11 +110,11 @@ class DefaultWorkoutIngestionEngine(
 				source = SessionSource.TWO_TAP,
 				modality = modality,
 				isMinimumDay =
-					isMinimumDay(
-						source = SessionSource.TWO_TAP,
-						modality = modality,
-						durationSeconds = 0L,
-					),
+				isMinimumDay(
+					source = SessionSource.TWO_TAP,
+					modality = modality,
+					durationSeconds = 0L,
+				),
 				startedAtEpochMs = loggedAtEpochMs,
 				endedAtEpochMs = loggedAtEpochMs,
 				durationSeconds = 0L,
@@ -154,10 +149,7 @@ class DefaultWorkoutIngestionEngine(
 		return StepsIngestionOutcome.Eligible(stepsCount = stepsCount, dismissalKey = dismissalKey)
 	}
 
-	override fun createStepsMinimumDaySession(
-		todayIso: String,
-		loggedAtEpochMs: Long,
-	): ValidatedSession =
+	override fun createStepsMinimumDaySession(todayIso: String, loggedAtEpochMs: Long): ValidatedSession =
 		ValidatedSession(
 			source = SessionSource.STEPS_MIN_DAY,
 			modality = null,
@@ -256,11 +248,11 @@ class DefaultWorkoutIngestionEngine(
 					source = SessionSource.HEALTH_SYNC,
 					modality = effectiveModality,
 					isMinimumDay =
-						isMinimumDay(
-							source = SessionSource.HEALTH_SYNC,
-							modality = effectiveModality,
-							durationSeconds = sample.durationSeconds,
-						),
+					isMinimumDay(
+						source = SessionSource.HEALTH_SYNC,
+						modality = effectiveModality,
+						durationSeconds = sample.durationSeconds,
+					),
 					startedAtEpochMs = sample.startedAtEpochMs,
 					endedAtEpochMs = sample.endedAtEpochMs,
 					durationSeconds = sample.durationSeconds,
@@ -331,30 +323,20 @@ class DefaultWorkoutIngestionEngine(
 		return null
 	}
 
-	private fun isMinimumDay(
-		source: SessionSource,
-		modality: String,
-		durationSeconds: Long,
-	): Boolean =
-		when (source) {
-			SessionSource.STEPS_MIN_DAY -> true
-			SessionSource.TWO_TAP -> modality == WorkoutIngestionEngine.MODALITY_MOBILITY
-			SessionSource.TIMER, SessionSource.HEALTH_SYNC ->
-				modality == WorkoutIngestionEngine.MODALITY_MOBILITY ||
-					(
-						modality == WorkoutIngestionEngine.MODALITY_WALKING &&
-							durationSeconds <= config.walkingMinimumDayMaxSeconds
+	private fun isMinimumDay(source: SessionSource, modality: String, durationSeconds: Long): Boolean = when (source) {
+		SessionSource.STEPS_MIN_DAY -> true
+		SessionSource.TWO_TAP -> modality == WorkoutIngestionEngine.MODALITY_MOBILITY
+		SessionSource.TIMER, SessionSource.HEALTH_SYNC ->
+			modality == WorkoutIngestionEngine.MODALITY_MOBILITY ||
+				(
+					modality == WorkoutIngestionEngine.MODALITY_WALKING &&
+						durationSeconds <= config.walkingMinimumDayMaxSeconds
 					)
-		}
+	}
 
 	private fun SessionSource.isTimedForOverlap(): Boolean =
 		this == SessionSource.TIMER || this == SessionSource.HEALTH_SYNC
 
-	private fun overlapsWithinWindow(
-		startA: Long,
-		endA: Long,
-		startB: Long,
-		endB: Long,
-		windowMs: Long,
-	): Boolean = startA <= endB + windowMs && endA >= startB - windowMs
+	private fun overlapsWithinWindow(startA: Long, endA: Long, startB: Long, endB: Long, windowMs: Long): Boolean =
+		startA <= endB + windowMs && endA >= startB - windowMs
 }

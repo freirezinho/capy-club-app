@@ -353,16 +353,15 @@ class WorkoutIngestionEngineTest {
 		durationSeconds: Long,
 		activeSeconds: Long = durationSeconds,
 		restSeconds: Long = 0L,
-	): SyncTrainingSessionInput =
-		SyncTrainingSessionInput(
-			modality = modality,
-			startedAtEpochMs = baseEpochMs,
-			endedAtEpochMs = baseEpochMs + durationSeconds * 1_000L,
-			durationSeconds = durationSeconds,
-			activeSeconds = activeSeconds,
-			restSeconds = restSeconds,
-			calendarDateIso = today,
-		)
+	): SyncTrainingSessionInput = SyncTrainingSessionInput(
+		modality = modality,
+		startedAtEpochMs = baseEpochMs,
+		endedAtEpochMs = baseEpochMs + durationSeconds * 1_000L,
+		durationSeconds = durationSeconds,
+		activeSeconds = activeSeconds,
+		restSeconds = restSeconds,
+		calendarDateIso = today,
+	)
 
 	private fun existingSession(
 		id: String,
