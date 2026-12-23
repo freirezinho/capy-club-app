@@ -78,6 +78,12 @@ jobs:
         with:
           xcode-version: "16.3"
 
+      - name: Ensure iOS 18.4 simulator runtime is installed
+        run: |
+          if ! xcrun simctl list runtimes available | grep -q "iOS 18.4"; then
+            xcodebuild -downloadPlatform iOS
+          fi
+
       - name: Cache SwiftPM packages
         uses: actions/cache@v4
         with:
