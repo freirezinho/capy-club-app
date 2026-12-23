@@ -1,9 +1,11 @@
 import Foundation
 
+// swiftlint:disable no_unchecked_sendable
 /// StoreKit 2 implementation of ``CPYSubscriptionProvider``.
 ///
 /// Invokes `AppStore.sync()` strictly on explicit `restorePurchases()` calls.
 public final class CPYStoreKit2Adapter: CPYSubscriptionProvider, @unchecked Sendable {
+// swiftlint:enable no_unchecked_sendable
 	private let catalog: CPYProductCatalog
 	private let client: CPYStoreKitClient
 	private let now: @Sendable () -> Date
