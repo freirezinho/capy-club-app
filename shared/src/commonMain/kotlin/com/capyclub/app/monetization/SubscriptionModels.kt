@@ -17,11 +17,7 @@ data class SubscriptionOffering(
 	val introOfferDays: Int? = null,
 )
 
-data class EntitlementState(
-	val tier: SubscriptionTier,
-	val activePlan: PlanType?,
-	val expirationEpochMs: Long?,
-) {
+data class EntitlementState(val tier: SubscriptionTier, val activePlan: PlanType?, val expirationEpochMs: Long?) {
 	val hasProAccess: Boolean
 		get() = tier != SubscriptionTier.FREE
 
