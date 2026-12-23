@@ -12,11 +12,9 @@ class EconomyAndPauseEngineTest {
 
 	@Test
 	fun firstWorkoutOnDateAwardsBaseStamps() {
-		// Given
 		val netActiveBasePayoutsOnSessionDate = 0
 		val weeklyBaseStampsAlreadyEarned = 0
 
-		// When
 		val first =
 			engine.calculateWorkoutPayout(
 				netActiveBasePayoutsOnSessionDate = netActiveBasePayoutsOnSessionDate,
@@ -31,7 +29,6 @@ class EconomyAndPauseEngineTest {
 				weekKeyIso = "2026-W52",
 			)
 
-		// Then
 		assertEquals(10, first.baseStamps)
 		assertFalse(first.dailyCapReached)
 		assertEquals(10, first.totalStamps)
@@ -39,11 +36,9 @@ class EconomyAndPauseEngineTest {
 
 	@Test
 	fun secondWorkoutOnDateAwardsBaseStamps() {
-		// Given
 		val netActiveBasePayoutsOnSessionDate = 1
 		val weeklyBaseStampsAlreadyEarned = 10
 
-		// When
 		val second =
 			engine.calculateWorkoutPayout(
 				netActiveBasePayoutsOnSessionDate = netActiveBasePayoutsOnSessionDate,
@@ -58,18 +53,15 @@ class EconomyAndPauseEngineTest {
 				weekKeyIso = "2026-W52",
 			)
 
-		// Then
 		assertEquals(10, second.baseStamps)
 		assertFalse(second.dailyCapReached)
 	}
 
 	@Test
 	fun thirdWorkoutOnDateHitsDailyCapOfTwo() {
-		// Given
 		val netActiveBasePayoutsOnSessionDate = 2
 		val weeklyBaseStampsAlreadyEarned = 20
 
-		// When
 		val third =
 			engine.calculateWorkoutPayout(
 				netActiveBasePayoutsOnSessionDate = netActiveBasePayoutsOnSessionDate,
@@ -84,7 +76,6 @@ class EconomyAndPauseEngineTest {
 				weekKeyIso = "2026-W52",
 			)
 
-		// Then
 		assertEquals(0, third.baseStamps)
 		assertTrue(third.dailyCapReached)
 		assertEquals(0, third.totalStamps)
@@ -92,10 +83,8 @@ class EconomyAndPauseEngineTest {
 
 	@Test
 	fun weeklyNormalizationReachesExactly100AcrossGoals1To6() {
-		// Given
 		val goals = 1..6
 
-		// When
 		val outcomes =
 			goals.map { goal ->
 				val baseEarned = goal * 10
@@ -114,7 +103,6 @@ class EconomyAndPauseEngineTest {
 				)
 			}
 
-		// Then
 		outcomes.forEach { (goal, baseEarned, outcome) ->
 			assertNotNull(outcome, "Expected bonus for goal=$goal")
 			assertEquals("RESTED_BONUS:2026-W52", outcome.ledgerId)
@@ -125,12 +113,10 @@ class EconomyAndPauseEngineTest {
 
 	@Test
 	fun weeklyGoalBelowSevenWithoutConfirmedRestDayAwardsNoBonus() {
-		// Given
 		val weeklyGoal = 3
 		val hasConfirmedRestDay = false
 		val hasActiveRecoveryDay = true
 
-		// When
 		val outcome =
 			engine.reconcileWeeklyBonus(
 				weekKeyIso = "2026-W52",
@@ -142,18 +128,15 @@ class EconomyAndPauseEngineTest {
 				restedBonusAlreadyAwarded = false,
 			)
 
-		// Then
 		assertNull(outcome)
 	}
 
 	@Test
 	fun weeklyGoalSevenWithOnlyRestDayAwardsNoBonus() {
-		// Given
 		val weeklyGoal = 7
 		val hasConfirmedRestDay = true
 		val hasActiveRecoveryDay = false
 
-		// When
 		val outcome =
 			engine.reconcileWeeklyBonus(
 				weekKeyIso = "2026-W52",
@@ -165,18 +148,15 @@ class EconomyAndPauseEngineTest {
 				restedBonusAlreadyAwarded = false,
 			)
 
-		// Then
 		assertNull(outcome)
 	}
 
 	@Test
 	fun weeklyGoalSevenWithActiveRecoveryAwardsBonus() {
-		// Given
 		val weeklyGoal = 7
 		val hasConfirmedRestDay = false
 		val hasActiveRecoveryDay = true
 
-		// When
 		val outcome =
 			engine.reconcileWeeklyBonus(
 				weekKeyIso = "2026-W52",
@@ -188,17 +168,14 @@ class EconomyAndPauseEngineTest {
 				restedBonusAlreadyAwarded = false,
 			)
 
-		// Then
 		assertNotNull(outcome)
 		assertEquals(30, outcome.bonusStamps)
 	}
 
 	@Test
 	fun restedBonusReturnsNullWhenAlreadyAwardedThisWeek() {
-		// Given
 		val restedBonusAlreadyAwarded = true
 
-		// When
 		val outcome =
 			engine.reconcileWeeklyBonus(
 				weekKeyIso = "2026-W52",
@@ -210,17 +187,14 @@ class EconomyAndPauseEngineTest {
 				restedBonusAlreadyAwarded = restedBonusAlreadyAwarded,
 			)
 
-		// Then
 		assertNull(outcome)
 	}
 
 	@Test
 	fun restedBonusCapsAt100AfterMidWeekGoalReduction() {
-		// Given
 		val weeklyGoal = 3
 		val weeklyBaseStampsAlreadyEarned = 40
 
-		// When
 		val outcome =
 			engine.reconcileWeeklyBonus(
 				weekKeyIso = "2026-W52",
@@ -232,18 +206,15 @@ class EconomyAndPauseEngineTest {
 				restedBonusAlreadyAwarded = false,
 			)
 
-		// Then
 		assertNotNull(outcome)
 		assertEquals(60, outcome.bonusStamps)
 	}
 
 	@Test
 	fun restedBonusReturnsNullWhenWeeklyBaseExceeds100() {
-		// Given
 		val weeklyGoal = 6
 		val weeklyBaseStampsAlreadyEarned = 110
 
-		// When
 		val outcome =
 			engine.reconcileWeeklyBonus(
 				weekKeyIso = "2026-W52",
@@ -255,18 +226,15 @@ class EconomyAndPauseEngineTest {
 				restedBonusAlreadyAwarded = false,
 			)
 
-		// Then
 		assertNull(outcome)
 	}
 
 	@Test
 	fun workoutCompletionIncludesCurrentSessionBaseInRestedBonusCalculation() {
-		// Given
 		val weeklyGoal = 3
 		val distinctActiveDaysThisWeek = 3
 		val weeklyBaseStampsAlreadyEarned = 20
 
-		// When
 		val payout =
 			engine.calculateWorkoutPayout(
 				netActiveBasePayoutsOnSessionDate = 0,
@@ -281,7 +249,6 @@ class EconomyAndPauseEngineTest {
 				weekKeyIso = "2026-W52",
 			)
 
-		// Then
 		assertEquals(10, payout.baseStamps)
 		assertNotNull(payout.restedBonusOutcome)
 		assertEquals(70, payout.restedBonusOutcome.bonusStamps)
@@ -290,11 +257,9 @@ class EconomyAndPauseEngineTest {
 
 	@Test
 	fun muscleMemoryTriggersAfter14DaysOfInactivity() {
-		// Given
 		val daysSincePreviousWorkout = 14
 		val returnBonusRemaining = 0
 
-		// When
 		val trigger =
 			engine.calculateWorkoutPayout(
 				netActiveBasePayoutsOnSessionDate = 0,
@@ -309,7 +274,6 @@ class EconomyAndPauseEngineTest {
 				weekKeyIso = "2026-W52",
 			)
 
-		// Then
 		assertEquals(MuscleMemoryPayout.Triggered(5), trigger.muscleMemoryPayout)
 		assertEquals(2, trigger.updatedReturnBonusRemaining)
 		assertEquals(15, trigger.totalStamps)
@@ -317,11 +281,9 @@ class EconomyAndPauseEngineTest {
 
 	@Test
 	fun muscleMemoryAwardsSecondWorkoutBonusAndDecrementsRemaining() {
-		// Given
 		val daysSincePreviousWorkout = 5
 		val returnBonusRemaining = 2
 
-		// When
 		val second =
 			engine.calculateWorkoutPayout(
 				netActiveBasePayoutsOnSessionDate = 0,
@@ -336,18 +298,15 @@ class EconomyAndPauseEngineTest {
 				weekKeyIso = "2026-W52",
 			)
 
-		// Then
 		assertEquals(MuscleMemoryPayout.Bonus(5), second.muscleMemoryPayout)
 		assertEquals(1, second.updatedReturnBonusRemaining)
 	}
 
 	@Test
 	fun muscleMemoryAwardsThirdWorkoutBonusAndStacksWithRestedBonus() {
-		// Given
 		val daysSincePreviousWorkout = 10
 		val returnBonusRemaining = 1
 
-		// When
 		val third =
 			engine.calculateWorkoutPayout(
 				netActiveBasePayoutsOnSessionDate = 0,
@@ -362,7 +321,6 @@ class EconomyAndPauseEngineTest {
 				weekKeyIso = "2026-W52",
 			)
 
-		// Then
 		assertEquals(MuscleMemoryPayout.Bonus(5), third.muscleMemoryPayout)
 		assertEquals(0, third.updatedReturnBonusRemaining)
 		assertEquals(70, third.restedBonusOutcome?.bonusStamps)
@@ -371,11 +329,9 @@ class EconomyAndPauseEngineTest {
 
 	@Test
 	fun muscleMemoryAwardsNoBonusAfterRemainingIsExhausted() {
-		// Given
 		val daysSincePreviousWorkout = 1
 		val returnBonusRemaining = 0
 
-		// When
 		val fourth =
 			engine.calculateWorkoutPayout(
 				netActiveBasePayoutsOnSessionDate = 0,
@@ -390,7 +346,6 @@ class EconomyAndPauseEngineTest {
 				weekKeyIso = "2026-W52",
 			)
 
-		// Then
 		assertEquals(MuscleMemoryPayout.None, fourth.muscleMemoryPayout)
 		assertEquals(0, fourth.muscleMemoryPayout.stamps)
 		assertEquals(0, fourth.updatedReturnBonusRemaining)
@@ -398,47 +353,37 @@ class EconomyAndPauseEngineTest {
 
 	@Test
 	fun moodStateIsNormalWhenNoLastWorkout() {
-		// Given
 		val now = 20L * EconomyAndPauseEngine.DAY_MS
 
-		// When
 		val state = engine.evaluateMoodState(now, null)
 
-		// Then
 		assertEquals(MoodState.NORMAL, state)
 	}
 
 	@Test
 	fun moodStateIsActiveGlowWithinTwoHoursOfWorkout() {
-		// Given
 		val now = 20L * EconomyAndPauseEngine.DAY_MS
 		val hourMs = 60L * 60L * 1000L
 		val timestamps = listOf(now + 5_000L, now, now - (2 * hourMs - 1))
 
-		// When
 		val states = timestamps.map { engine.evaluateMoodState(now, it) }
 
-		// Then
 		states.forEach { assertEquals(MoodState.ACTIVE_GLOW, it) }
 	}
 
 	@Test
 	fun moodStateIsNormalBetweenTwoHoursAndFourDays() {
-		// Given
 		val now = 20L * EconomyAndPauseEngine.DAY_MS
 		val hourMs = 60L * 60L * 1000L
 		val timestamps = listOf(now - 2 * hourMs, now - (4 * EconomyAndPauseEngine.DAY_MS - 1))
 
-		// When
 		val states = timestamps.map { engine.evaluateMoodState(now, it) }
 
-		// Then
 		states.forEach { assertEquals(MoodState.NORMAL, it) }
 	}
 
 	@Test
 	fun moodStateIsChillingBetweenFourAndFourteenDays() {
-		// Given
 		val now = 20L * EconomyAndPauseEngine.DAY_MS
 		val timestamps =
 			listOf(
@@ -446,16 +391,13 @@ class EconomyAndPauseEngineTest {
 				now - (14 * EconomyAndPauseEngine.DAY_MS - 1),
 			)
 
-		// When
 		val states = timestamps.map { engine.evaluateMoodState(now, it) }
 
-		// Then
 		states.forEach { assertEquals(MoodState.CHILLING, it) }
 	}
 
 	@Test
 	fun moodStateIsCozyAtOrAfterFourteenDays() {
-		// Given
 		val now = 20L * EconomyAndPauseEngine.DAY_MS
 		val timestamps =
 			listOf(
@@ -463,16 +405,13 @@ class EconomyAndPauseEngineTest {
 				now - 30 * EconomyAndPauseEngine.DAY_MS,
 			)
 
-		// When
 		val states = timestamps.map { engine.evaluateMoodState(now, it) }
 
-		// Then
 		states.forEach { assertEquals(MoodState.COZY, it) }
 	}
 
 	@Test
 	fun weeklyBaseStampsEarnedFiltersOnlyBaseAndBaseReversal() {
-		// Given
 		val entries =
 			listOf(
 				LedgerEntry("1", 10, StampLedgerReason.BASE_WORKOUT, "s1"),
@@ -484,36 +423,30 @@ class EconomyAndPauseEngineTest {
 				LedgerEntry("7", -25, StampLedgerReason.COSMETIC_PURCHASE, null),
 			)
 
-		// When
 		val weeklyBase = engine.calculateWeeklyBaseStampsEarned(entries)
 		val balance = engine.calculateBalance(entries)
 
-		// Then
 		assertEquals(10, weeklyBase)
 		assertEquals(65, balance)
 	}
 
 	@Test
 	fun balanceAndWeeklyBaseClampAtZeroWhenEntriesSumNegative() {
-		// Given
 		val negativeEntries =
 			listOf(
 				LedgerEntry("1", 10, StampLedgerReason.BASE_WORKOUT, "s1"),
 				LedgerEntry("2", -25, StampLedgerReason.BASE_WORKOUT_REVERSAL, "s1"),
 			)
 
-		// When
 		val balance = engine.calculateBalance(negativeEntries)
 		val weeklyBase = engine.calculateWeeklyBaseStampsEarned(negativeEntries)
 
-		// Then
 		assertEquals(0, balance)
 		assertEquals(0, weeklyBase)
 	}
 
 	@Test
 	fun clampReversalDeltaPreventsNegativeBalance() {
-		// Given
 		val cases =
 			listOf(
 				Triple(10, 25, -10),
@@ -523,7 +456,6 @@ class EconomyAndPauseEngineTest {
 				Triple(-5, 10, 0),
 			)
 
-		// When
 		val actuals =
 			cases.map { (sessionTotalStamps, currentBalance, _) ->
 				engine.clampReversalDelta(
@@ -532,13 +464,11 @@ class EconomyAndPauseEngineTest {
 				)
 			}
 
-		// Then
 		assertEquals(cases.map { it.third }, actuals)
 	}
 
 	@Test
 	fun safeDeletionReversesClampedAndSplitsByReason() {
-		// Given
 		val sessionEntries =
 			listOf(
 				LedgerEntry("b1", 10, StampLedgerReason.BASE_WORKOUT, "s1"),
@@ -546,7 +476,6 @@ class EconomyAndPauseEngineTest {
 				LedgerEntry("r1", 70, StampLedgerReason.RESTED_RHYTHM_BONUS, "s1"),
 			)
 
-		// When
 		val deletion =
 			engine.calculateSessionDeletion(
 				sessionLedgerEntries = sessionEntries,
@@ -554,7 +483,6 @@ class EconomyAndPauseEngineTest {
 				currentReturnBonusRemaining = 2,
 			)
 
-		// Then
 		assertEquals(15, deletion.sessionTotalStamps)
 		assertEquals(-12, deletion.reversalDelta)
 		assertEquals(
@@ -570,14 +498,12 @@ class EconomyAndPauseEngineTest {
 
 	@Test
 	fun safeDeletionRestoresMuscleMemoryBonusRemaining() {
-		// Given
 		val bonusSession =
 			listOf(
 				LedgerEntry("b1", 10, StampLedgerReason.BASE_WORKOUT, "s2"),
 				LedgerEntry("m2", 5, StampLedgerReason.MUSCLE_MEMORY_BONUS, "s2"),
 			)
 
-		// When
 		val restored =
 			engine.calculateSessionDeletion(
 				sessionLedgerEntries = bonusSession,
@@ -585,7 +511,6 @@ class EconomyAndPauseEngineTest {
 				currentReturnBonusRemaining = 1,
 			)
 
-		// Then
 		assertEquals(-15, restored.reversalDelta)
 		assertEquals(2, restored.updatedReturnBonusRemaining)
 		assertFalse(restored.shouldResetReturnBonus)
@@ -593,14 +518,12 @@ class EconomyAndPauseEngineTest {
 
 	@Test
 	fun safeDeletionCapsRestoredMuscleMemoryBonusAtTwo() {
-		// Given
 		val bonusSession =
 			listOf(
 				LedgerEntry("b1", 10, StampLedgerReason.BASE_WORKOUT, "s2"),
 				LedgerEntry("m2", 5, StampLedgerReason.MUSCLE_MEMORY_BONUS, "s2"),
 			)
 
-		// When
 		val cappedAtTwo =
 			engine.calculateSessionDeletion(
 				sessionLedgerEntries = bonusSession,
@@ -608,13 +531,11 @@ class EconomyAndPauseEngineTest {
 				currentReturnBonusRemaining = 2,
 			)
 
-		// Then
 		assertEquals(2, cappedAtTwo.updatedReturnBonusRemaining)
 	}
 
 	@Test
 	fun safeDeletionIsIdempotentWhenSessionAlreadyReversed() {
-		// Given
 		val alreadyReversed =
 			listOf(
 				LedgerEntry("b1", 10, StampLedgerReason.BASE_WORKOUT, "s2"),
@@ -623,7 +544,6 @@ class EconomyAndPauseEngineTest {
 				LedgerEntry("rm2", -5, StampLedgerReason.MUSCLE_MEMORY_REVERSAL, "s2"),
 			)
 
-		// When
 		val doubleDelete =
 			engine.calculateSessionDeletion(
 				sessionLedgerEntries = alreadyReversed,
@@ -631,7 +551,6 @@ class EconomyAndPauseEngineTest {
 				currentReturnBonusRemaining = 1,
 			)
 
-		// Then
 		assertEquals(0, doubleDelete.sessionTotalStamps)
 		assertEquals(0, doubleDelete.reversalDelta)
 		assertTrue(doubleDelete.reversalEntries.isEmpty())
@@ -640,10 +559,8 @@ class EconomyAndPauseEngineTest {
 
 	@Test
 	fun safeDeletionOfCappedDaySessionReversesZeroStamps() {
-		// Given
 		val sessionEntries = emptyList<LedgerEntry>()
 
-		// When
 		val deletion =
 			engine.calculateSessionDeletion(
 				sessionLedgerEntries = sessionEntries,
@@ -651,7 +568,6 @@ class EconomyAndPauseEngineTest {
 				currentReturnBonusRemaining = 0,
 			)
 
-		// Then
 		assertEquals(0, deletion.sessionTotalStamps)
 		assertEquals(0, deletion.reversalDelta)
 		assertTrue(deletion.reversalEntries.isEmpty())
