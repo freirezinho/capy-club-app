@@ -42,11 +42,7 @@ data class LedgerEntry(
 	val createdAtEpochMs: Long = 0L,
 )
 
-data class RestedBonusOutcome(
-	val ledgerId: String,
-	val weekKeyIso: String,
-	val bonusStamps: Int,
-)
+data class RestedBonusOutcome(val ledgerId: String, val weekKeyIso: String, val bonusStamps: Int)
 
 data class StampPayoutBreakdown(
 	val baseStamps: Int,
@@ -60,10 +56,7 @@ data class StampPayoutBreakdown(
 		get() = baseStamps + muscleMemoryStamps + (restedBonusOutcome?.bonusStamps ?: 0)
 }
 
-data class LedgerReversal(
-	val delta: Int,
-	val reason: StampLedgerReason,
-)
+data class LedgerReversal(val delta: Int, val reason: StampLedgerReason)
 
 data class SessionDeletionRecalculation(
 	val sessionTotalStamps: Int,
@@ -99,19 +92,13 @@ interface EconomyAndPauseEngine {
 		config: EconomyConfig = EconomyConfig(),
 	): RestedBonusOutcome?
 
-	fun evaluateMoodState(
-		nowEpochMs: Long,
-		lastWorkoutEpochMs: Long?,
-	): MoodState
+	fun evaluateMoodState(nowEpochMs: Long, lastWorkoutEpochMs: Long?): MoodState
 
 	fun calculateWeeklyBaseStampsEarned(entries: List<LedgerEntry>): Int
 
 	fun calculateBalance(entries: List<LedgerEntry>): Int
 
-	fun clampReversalDelta(
-		sessionTotalStamps: Int,
-		currentBalance: Int,
-	): Int
+	fun clampReversalDelta(sessionTotalStamps: Int, currentBalance: Int): Int
 
 	fun calculateSessionDeletion(
 		sessionLedgerEntries: List<LedgerEntry>,
@@ -217,10 +204,7 @@ class DefaultEconomyAndPauseEngine : EconomyAndPauseEngine {
 		)
 	}
 
-	override fun evaluateMoodState(
-		nowEpochMs: Long,
-		lastWorkoutEpochMs: Long?,
-	): MoodState {
+	override fun evaluateMoodState(nowEpochMs: Long, lastWorkoutEpochMs: Long?): MoodState {
 		if (lastWorkoutEpochMs == null) return MoodState.NORMAL
 		val elapsedMs = maxOf(0L, nowEpochMs - lastWorkoutEpochMs)
 		return when {
@@ -244,10 +228,8 @@ class DefaultEconomyAndPauseEngine : EconomyAndPauseEngine {
 
 	override fun calculateBalance(entries: List<LedgerEntry>): Int = maxOf(0, entries.sumOf { it.delta })
 
-	override fun clampReversalDelta(
-		sessionTotalStamps: Int,
-		currentBalance: Int,
-	): Int = -minOf(maxOf(0, sessionTotalStamps), maxOf(0, currentBalance))
+	override fun clampReversalDelta(sessionTotalStamps: Int, currentBalance: Int): Int =
+		-minOf(maxOf(0, sessionTotalStamps), maxOf(0, currentBalance))
 
 	override fun calculateSessionDeletion(
 		sessionLedgerEntries: List<LedgerEntry>,
