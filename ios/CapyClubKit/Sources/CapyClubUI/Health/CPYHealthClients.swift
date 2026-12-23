@@ -30,8 +30,10 @@ public protocol CPYPedometerClient: Sendable {
 #if canImport(HealthKit)
 import HealthKit
 
+// swiftlint:disable no_unchecked_sendable
 /// Live `HKHealthStore`-backed implementation of `CPYHealthStoreClient`.
 public final class CPYLiveHealthStoreClient: CPYHealthStoreClient, @unchecked Sendable {
+// swiftlint:enable no_unchecked_sendable
 	private let store: HKHealthStore
 
 	public init(store: HKHealthStore = HKHealthStore()) {
@@ -149,8 +151,10 @@ public final class CPYLiveHealthStoreClient: CPYHealthStoreClient, @unchecked Se
 #if canImport(CoreMotion)
 import CoreMotion
 
+// swiftlint:disable no_unchecked_sendable
 /// Live `CMPedometer`-backed implementation of `CPYPedometerClient`.
 public final class CPYLivePedometerClient: CPYPedometerClient, @unchecked Sendable {
+// swiftlint:enable no_unchecked_sendable
 	private let pedometer: CMPedometer
 
 	public init(pedometer: CMPedometer = CMPedometer()) {

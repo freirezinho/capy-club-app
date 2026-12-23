@@ -9,6 +9,7 @@ private enum CPYMockHealthError: Error {
 	case failed
 }
 
+// swiftlint:disable:next no_unchecked_sendable
 private final class CPYMockHealthStoreClient: CPYHealthStoreClient, @unchecked Sendable {
 	var isHealthDataAvailable = true
 	var authStatus: CPYHealthAuthState = .notDetermined
@@ -44,6 +45,7 @@ private final class CPYMockHealthStoreClient: CPYHealthStoreClient, @unchecked S
 	}
 }
 
+// swiftlint:disable:next no_unchecked_sendable
 private final class CPYMockPedometerClient: CPYPedometerClient, @unchecked Sendable {
 	var isStepCountingAvailable = true
 	var stepCountResult: Result<Int?, Error> = .success(nil)
