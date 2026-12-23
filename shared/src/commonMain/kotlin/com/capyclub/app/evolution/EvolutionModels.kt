@@ -51,51 +51,50 @@ data class EvolutionConfig(
 
 object EvolutionPresets {
 	/** Default v0.9 evolution tree: Stages 1, 2, 3A (Strength), and 3B (Agility). */
-	fun v09DefaultConfig(): EvolutionConfig =
-		EvolutionConfig(
-			rootNodeId = "1",
-			nodes =
-				mapOf(
-					"1" to
-						EvolutionNode(
-							nodeId = "1",
-							parentNodeId = null,
-							stageNumber = 1,
-							pathTag = null,
-							requiredWorkouts = 0,
-							childNodeIds = listOf("2"),
-						),
-					"2" to
-						EvolutionNode(
-							nodeId = "2",
-							parentNodeId = "1",
-							stageNumber = 2,
-							pathTag = null,
-							requiredWorkouts = 3,
-							childNodeIds = listOf("3A", "3B"),
-						),
-					"3A" to
-						EvolutionNode(
-							nodeId = "3A",
-							parentNodeId = "2",
-							stageNumber = 3,
-							pathTag = PathAffinity.STRENGTH.name,
-							requiredWorkouts = 12,
-							childNodeIds = emptyList(),
-						),
-					"3B" to
-						EvolutionNode(
-							nodeId = "3B",
-							parentNodeId = "2",
-							stageNumber = 3,
-							pathTag = PathAffinity.AGILITY.name,
-							requiredWorkouts = 12,
-							childNodeIds = emptyList(),
-						),
+	fun v09DefaultConfig(): EvolutionConfig = EvolutionConfig(
+		rootNodeId = "1",
+		nodes =
+		mapOf(
+			"1" to
+				EvolutionNode(
+					nodeId = "1",
+					parentNodeId = null,
+					stageNumber = 1,
+					pathTag = null,
+					requiredWorkouts = 0,
+					childNodeIds = listOf("2"),
 				),
-			artGuardWorkoutThreshold = 36,
-			artGuardMilestoneStage = EvolutionConfig.ART_GUARD_36_PLUS_STAGE,
-		)
+			"2" to
+				EvolutionNode(
+					nodeId = "2",
+					parentNodeId = "1",
+					stageNumber = 2,
+					pathTag = null,
+					requiredWorkouts = 3,
+					childNodeIds = listOf("3A", "3B"),
+				),
+			"3A" to
+				EvolutionNode(
+					nodeId = "3A",
+					parentNodeId = "2",
+					stageNumber = 3,
+					pathTag = PathAffinity.STRENGTH.name,
+					requiredWorkouts = 12,
+					childNodeIds = emptyList(),
+				),
+			"3B" to
+				EvolutionNode(
+					nodeId = "3B",
+					parentNodeId = "2",
+					stageNumber = 3,
+					pathTag = PathAffinity.AGILITY.name,
+					requiredWorkouts = 12,
+					childNodeIds = emptyList(),
+				),
+		),
+		artGuardWorkoutThreshold = 36,
+		artGuardMilestoneStage = EvolutionConfig.ART_GUARD_36_PLUS_STAGE,
+	)
 }
 
 data class SessionSummary(
@@ -125,11 +124,8 @@ data class StyleInferenceResult(
 sealed interface EvolutionOutcome {
 	data object NoChange : EvolutionOutcome
 
-	data class LinearEvolution(
-		val newNodeId: String,
-		val newStageNumber: Int,
-		val milestoneStage: String,
-	) : EvolutionOutcome
+	data class LinearEvolution(val newNodeId: String, val newStageNumber: Int, val milestoneStage: String) :
+		EvolutionOutcome
 
 	data class BranchEvolution(
 		val inference: StyleInferenceResult,
@@ -143,9 +139,7 @@ sealed interface EvolutionOutcome {
 	data object DeferredBranchPending : EvolutionOutcome
 
 	/** Returned once when crossing the v0.9 36-workout art guard while holding at 3A/3B. */
-	data class ArtGuardTriggered(
-		val milestoneStage: String = EvolutionConfig.ART_GUARD_36_PLUS_STAGE,
-	) : EvolutionOutcome
+	data class ArtGuardTriggered(val milestoneStage: String = EvolutionConfig.ART_GUARD_36_PLUS_STAGE) : EvolutionOutcome
 }
 
 sealed interface SwitchEligibility {

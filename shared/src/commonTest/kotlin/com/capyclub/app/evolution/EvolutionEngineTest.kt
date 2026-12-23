@@ -221,10 +221,10 @@ class EvolutionEngineTest {
 		val cyclicConfig =
 			EvolutionConfig(
 				nodes =
-					mapOf(
-						"A" to EvolutionNode("A", "B", 1, null, 0, listOf("B")),
-						"B" to EvolutionNode("B", "A", 2, null, 3, listOf("A")),
-					),
+				mapOf(
+					"A" to EvolutionNode("A", "B", 1, null, 0, listOf("B")),
+					"B" to EvolutionNode("B", "A", 2, null, 3, listOf("A")),
+				),
 			)
 		assertEquals(listOf("A", "B"), engine.lineageToRoot("A", cyclicConfig).map { it.nodeId })
 	}

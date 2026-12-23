@@ -15,11 +15,7 @@ interface EvolutionEngine {
 		config: EvolutionConfig,
 	): StyleInferenceResult
 
-	fun canSwitchPath(
-		currentState: UserProfileState,
-		tier: SubscriptionTier,
-		nowEpochMs: Long,
-	): SwitchEligibility
+	fun canSwitchPath(currentState: UserProfileState, tier: SubscriptionTier, nowEpochMs: Long): SwitchEligibility
 }
 
 class DefaultEvolutionEngine : EvolutionEngine {
@@ -126,10 +122,7 @@ class DefaultEvolutionEngine : EvolutionEngine {
 	}
 
 	/** Walks from [nodeId] back to the root following [EvolutionNode.parentNodeId] (cycle-safe). */
-	fun lineageToRoot(
-		nodeId: String,
-		config: EvolutionConfig,
-	): List<EvolutionNode> {
+	fun lineageToRoot(nodeId: String, config: EvolutionConfig): List<EvolutionNode> {
 		val visited = mutableSetOf<String>()
 		val chain = mutableListOf<EvolutionNode>()
 		var cursor = nodeId
