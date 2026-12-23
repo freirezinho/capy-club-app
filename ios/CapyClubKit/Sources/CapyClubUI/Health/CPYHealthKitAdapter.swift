@@ -42,7 +42,6 @@ public final class CPYHealthKitAdapter: Sendable {
 		guard healthStore.isHealthDataAvailable else { return .unavailable }
 		do {
 			try await healthStore.requestReadAuthorization()
-			// HealthKit hides read grant/denial; return honest prompt-completed state.
 			return .promptCompleted
 		} catch {
 			return .denied
@@ -85,7 +84,6 @@ public final class CPYHealthKitAdapter: Sendable {
 					return CPYHealthStepSummary(dateIso: dateIso, stepCount: 0, source: .healthKit)
 				}
 			} catch {
-				// Fall through to pedometer fallback when HealthKit step reads fail.
 			}
 		}
 

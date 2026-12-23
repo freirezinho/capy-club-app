@@ -1,6 +1,5 @@
 import Foundation
 
-/// Injectable HealthKit boundary so `CPYHealthKitAdapter` can be unit-tested without hardware or entitlements.
 public protocol CPYHealthStoreClient: Sendable {
 	var isHealthDataAvailable: Bool { get }
 	func requestReadAuthorization() async throws
@@ -9,7 +8,6 @@ public protocol CPYHealthStoreClient: Sendable {
 	func fetchStepCount(from start: Date, to end: Date) async throws -> Int?
 }
 
-/// Injectable CoreMotion pedometer boundary used as a fallback when HealthKit steps are unavailable or denied.
 public protocol CPYPedometerClient: Sendable {
 	var isStepCountingAvailable: Bool { get }
 	func queryStepCount(from start: Date, to end: Date) async throws -> Int?

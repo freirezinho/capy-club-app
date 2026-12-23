@@ -67,10 +67,6 @@ public enum CPYHealthSyncWindow {
 	public static let defaultLookbackDays = 7
 	private static let secondsPerDay: TimeInterval = 86_400
 
-	/// Computes the lower-bound date for a passive health workout fetch.
-	/// Uses `anchorSince` when provided, otherwise falls back to a rolling 7-day lookback
-	/// from `now`, always clamped to `>= onboardedAt` so Day 1 users are never flooded with
-	/// pre-install history.
 	public static func effectiveSinceDate(
 		now: Date,
 		onboardedAt: Date,
