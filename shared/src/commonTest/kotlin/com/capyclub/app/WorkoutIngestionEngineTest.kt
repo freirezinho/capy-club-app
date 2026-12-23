@@ -15,13 +15,10 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun syncTrainingSessionRejectsUnderTwoMinutes() {
-		// Given
 		val inputs = listOf(0L, 1L, 119L).map { timerInput(durationSeconds = it) }
 
-		// When
 		val results = inputs.map { engine.ingestSyncTrainingSession(it, historicalSessions = emptyList()) }
 
-		// Then
 		results.forEach { result ->
 			assertEquals(
 				IngestionResult.Rejected(RejectionReason.DURATION_UNDER_TWO_MINUTES),
@@ -32,13 +29,10 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun syncTrainingSessionAcceptsExactlyTwoMinutes() {
-		// Given
 		val input = timerInput(durationSeconds = 120L, activeSeconds = 100L, restSeconds = 20L)
 
-		// When
 		val result = engine.ingestSyncTrainingSession(input, historicalSessions = emptyList())
 
-		// Then
 		val accepted = assertIs<IngestionResult.Accepted>(result)
 		assertEquals(SessionSource.TIMER, accepted.session.source)
 		assertEquals(120L, accepted.session.durationSeconds)
@@ -49,7 +43,6 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun adaptiveCapDefaultsTo90MinutesWithFewerThanThreeUncappedSessions() {
-		// Given
 		val history =
 			listOf(
 				existingSession("s1", SessionSource.TIMER, 0L, 30L * 60L),
@@ -57,16 +50,13 @@ class WorkoutIngestionEngineTest {
 				existingSession("s3", SessionSource.TIMER, 2L, 180L * 60L, wasCappedOutlier = true),
 			)
 
-		// When
 		val capSeconds = engine.computeAdaptiveCapSeconds(history)
 
-		// Then
 		assertEquals(90L * 60L, capSeconds)
 	}
 
 	@Test
 	fun syncTrainingSessionCapsOutlierAtDefault90MinutesWhenHistoryHasFewerThanThreeUncappedSessions() {
-		// Given
 		val history =
 			listOf(
 				existingSession("s1", SessionSource.TIMER, 0L, 30L * 60L),
@@ -75,10 +65,8 @@ class WorkoutIngestionEngineTest {
 			)
 		val input = timerInput(durationSeconds = 120L * 60L, activeSeconds = 110L * 60L, restSeconds = 10L * 60L)
 
-		// When
 		val result = engine.ingestSyncTrainingSession(input, history)
 
-		// Then
 		val accepted = assertIs<IngestionResult.Accepted>(result)
 		assertEquals(OutlierCap.Capped(90L * 60L), accepted.session.outlierCap)
 		assertEquals(90L * 60L, accepted.session.durationSeconds)
@@ -89,52 +77,42 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun adaptiveCapDoublesMedianForOddUncappedHistory() {
-		// Given
 		val oddHistory =
 			listOf(40L, 50L, 60L).mapIndexed { i, mins ->
 				existingSession("o$i", SessionSource.TIMER, i * 100L, mins * 60L)
 			}
 
-		// When
 		val capSeconds = engine.computeAdaptiveCapSeconds(oddHistory)
 
-		// Then
 		assertEquals(100L * 60L, capSeconds)
 	}
 
 	@Test
 	fun adaptiveCapDoublesMedianForEvenUncappedHistory() {
-		// Given
 		val evenHistory =
 			listOf(40L, 50L, 60L, 70L).mapIndexed { i, mins ->
 				existingSession("e$i", SessionSource.TIMER, i * 100L, mins * 60L)
 			}
 
-		// When
 		val capSeconds = engine.computeAdaptiveCapSeconds(evenHistory)
 
-		// Then
 		assertEquals(110L * 60L, capSeconds)
 	}
 
 	@Test
 	fun adaptiveCapClampsLowerBoundTo60Minutes() {
-		// Given
 		val lowHistory =
 			listOf(10L, 15L, 20L).mapIndexed { i, mins ->
 				existingSession("l$i", SessionSource.TIMER, i * 100L, mins * 60L)
 			}
 
-		// When
 		val capSeconds = engine.computeAdaptiveCapSeconds(lowHistory)
 
-		// Then
 		assertEquals(60L * 60L, capSeconds)
 	}
 
 	@Test
 	fun adaptiveCapClampsUpperBoundTo180MinutesExcludingOutliers() {
-		// Given
 		val highWithOutliers =
 			listOf(
 				existingSession("h1", SessionSource.TIMER, 0L, 100L * 60L),
@@ -143,16 +121,13 @@ class WorkoutIngestionEngineTest {
 				existingSession("h4", SessionSource.TIMER, 3L, 500L * 60L, wasCappedOutlier = true),
 			)
 
-		// When
 		val capSeconds = engine.computeAdaptiveCapSeconds(highWithOutliers)
 
-		// Then
 		assertEquals(180L * 60L, capSeconds)
 	}
 
 	@Test
 	fun adaptiveCapExcludesOutliersFromMedian() {
-		// Given
 		val history =
 			listOf(
 				existingSession("u1", SessionSource.TIMER, 0L, 35L * 60L),
@@ -162,46 +137,35 @@ class WorkoutIngestionEngineTest {
 				existingSession("c2", SessionSource.TIMER, 4L, 180L * 60L, wasCappedOutlier = true),
 			)
 
-		// When
 		val capSeconds = engine.computeAdaptiveCapSeconds(history)
 
-		// Then
 		assertEquals(80L * 60L, capSeconds)
 	}
 
 	@Test
 	fun retroactiveTwoTapRejectsYesterday() {
-		// Given
 		val yesterdayIso = "2026-12-21"
 
-		// When
 		val result = engine.ingestRetroactiveTrainingSession("WEIGHTLIFTING", yesterdayIso, today, baseEpochMs)
 
-		// Then
 		assertEquals(IngestionResult.Rejected(RejectionReason.RETROACTIVE_OUTSIDE_TODAY), result)
 	}
 
 	@Test
 	fun retroactiveTwoTapRejectsTomorrow() {
-		// Given
 		val tomorrowIso = "2026-12-23"
 
-		// When
 		val result = engine.ingestRetroactiveTrainingSession("WEIGHTLIFTING", tomorrowIso, today, baseEpochMs)
 
-		// Then
 		assertEquals(IngestionResult.Rejected(RejectionReason.RETROACTIVE_OUTSIDE_TODAY), result)
 	}
 
 	@Test
 	fun retroactiveTwoTapAcceptsToday() {
-		// Given
 		val modality = "WEIGHTLIFTING"
 
-		// When
 		val result = engine.ingestRetroactiveTrainingSession(modality, today, today, baseEpochMs)
 
-		// Then
 		val accepted = assertIs<IngestionResult.Accepted>(result)
 		assertEquals(SessionSource.TWO_TAP, accepted.session.source)
 		assertEquals(baseEpochMs, accepted.session.startedAtEpochMs)
@@ -212,87 +176,67 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun minimumDayClassifiesTwoTapMobilityAsTrue() {
-		// Given
 		val modality = "MOBILITY"
 
-		// When
 		val result = engine.ingestRetroactiveTrainingSession(modality, today, today, baseEpochMs)
 
-		// Then
 		val accepted = assertIs<IngestionResult.Accepted>(result)
 		assertTrue(accepted.session.isMinimumDay)
 	}
 
 	@Test
 	fun minimumDayClassifiesTwoTapWalkAsFalse() {
-		// Given
 		val modality = "WALKING"
 
-		// When
 		val result = engine.ingestRetroactiveTrainingSession(modality, today, today, baseEpochMs)
 
-		// Then
 		val accepted = assertIs<IngestionResult.Accepted>(result)
 		assertFalse(accepted.session.isMinimumDay)
 	}
 
 	@Test
 	fun minimumDayClassifiesTimerWalkAt15MinutesAsTrue() {
-		// Given
 		val input = timerInput(modality = "WALKING", durationSeconds = 900L)
 
-		// When
 		val result = engine.ingestSyncTrainingSession(input, emptyList())
 
-		// Then
 		val accepted = assertIs<IngestionResult.Accepted>(result)
 		assertTrue(accepted.session.isMinimumDay)
 	}
 
 	@Test
 	fun minimumDayClassifiesTimerWalkOver15MinutesAsFalse() {
-		// Given
 		val input = timerInput(modality = "WALKING", durationSeconds = 901L)
 
-		// When
 		val result = engine.ingestSyncTrainingSession(input, emptyList())
 
-		// Then
 		val accepted = assertIs<IngestionResult.Accepted>(result)
 		assertFalse(accepted.session.isMinimumDay)
 	}
 
 	@Test
 	fun minimumDayClassifiesTimerMobilityAsTrue() {
-		// Given
 		val input = timerInput(modality = "MOBILITY", durationSeconds = 1_800L)
 
-		// When
 		val result = engine.ingestSyncTrainingSession(input, emptyList())
 
-		// Then
 		val accepted = assertIs<IngestionResult.Accepted>(result)
 		assertTrue(accepted.session.isMinimumDay)
 	}
 
 	@Test
 	fun stepsDismissalKeyFormatsDateWithPrefix() {
-		// Given
 		val dateIso = today
 
-		// When
 		val key = WorkoutIngestionEngine.stepsDismissalKey(dateIso)
 
-		// Then
 		assertEquals("STEPS:2026-12-22", key)
 	}
 
 	@Test
 	fun dailyStepsPrefersDismissedOverPendingSyncAndAlreadyLogged() {
-		// Given
 		val key = WorkoutIngestionEngine.stepsDismissalKey(today)
 
-		// When
 		val outcome =
 			engine.ingestDailySteps(
 				stepsCount = 5_000,
@@ -302,16 +246,13 @@ class WorkoutIngestionEngineTest {
 				dismissedUuids = setOf(key),
 			)
 
-		// Then
 		assertEquals(StepsIngestionOutcome.Dismissed(key), outcome)
 	}
 
 	@Test
 	fun dailyStepsSuppressesWhenHealthSyncPending() {
-		// Given
 		val stepsCount = 5_000
 
-		// When
 		val outcome =
 			engine.ingestDailySteps(
 				stepsCount = stepsCount,
@@ -321,16 +262,13 @@ class WorkoutIngestionEngineTest {
 				dismissedUuids = emptySet(),
 			)
 
-		// Then
 		assertEquals(StepsIngestionOutcome.SuppressedByPendingHealthSync, outcome)
 	}
 
 	@Test
 	fun dailyStepsSkipsWhenSessionAlreadyLoggedToday() {
-		// Given
 		val stepsCount = 5_000
 
-		// When
 		val outcome =
 			engine.ingestDailySteps(
 				stepsCount = stepsCount,
@@ -340,16 +278,13 @@ class WorkoutIngestionEngineTest {
 				dismissedUuids = emptySet(),
 			)
 
-		// Then
 		assertEquals(StepsIngestionOutcome.AlreadyLoggedToday, outcome)
 	}
 
 	@Test
 	fun dailyStepsReportsBelowThresholdAt2999() {
-		// Given
 		val stepsCount = 2_999
 
-		// When
 		val outcome =
 			engine.ingestDailySteps(
 				stepsCount = stepsCount,
@@ -359,16 +294,13 @@ class WorkoutIngestionEngineTest {
 				dismissedUuids = emptySet(),
 			)
 
-		// Then
 		assertEquals(StepsIngestionOutcome.BelowThreshold(stepsCount = 2_999, threshold = 3_000), outcome)
 	}
 
 	@Test
 	fun dailyStepsIsEligibleAt3000Threshold() {
-		// Given
 		val key = WorkoutIngestionEngine.stepsDismissalKey(today)
 
-		// When
 		val outcome =
 			engine.ingestDailySteps(
 				stepsCount = 3_000,
@@ -378,19 +310,15 @@ class WorkoutIngestionEngineTest {
 				dismissedUuids = emptySet(),
 			)
 
-		// Then
 		assertEquals(StepsIngestionOutcome.Eligible(stepsCount = 3_000, dismissalKey = key), outcome)
 	}
 
 	@Test
 	fun createStepsMinimumDaySessionSetsExpectedFields() {
-		// Given
 		val dateIso = today
 
-		// When
 		val session = engine.createStepsMinimumDaySession(dateIso, baseEpochMs)
 
-		// Then
 		assertEquals(SessionSource.STEPS_MIN_DAY, session.source)
 		assertNull(session.modality)
 		assertTrue(session.isMinimumDay)
@@ -400,7 +328,6 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun filterPendingExternalEnforcesDismissalImportedOnboardingAndAutoWalkRules() {
-		// Given
 		val existing =
 			listOf(
 				existingSession(
@@ -422,7 +349,6 @@ class WorkoutIngestionEngineTest {
 				external("auto-run-short", "RUNNING", 600L, 420L, isAutoDetected = true),
 			)
 
-		// When
 		val pending =
 			engine.filterPendingExternal(
 				samples = samples,
@@ -431,7 +357,6 @@ class WorkoutIngestionEngineTest {
 				onboardedAtEpochMs = baseEpochMs,
 			)
 
-		// Then
 		assertEquals(
 			listOf("auto-walk-10m", "manual-walk-short", "auto-run-short"),
 			pending.map { it.externalUuid },
@@ -440,7 +365,6 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun overlapDeduplicationUsesPlusMinus30mWindowOnlyAgainstTimedSessions() {
-		// Given
 		val existing =
 			listOf(
 				existingSession("timer-1", SessionSource.TIMER, 60L, 30L * 60L),
@@ -457,10 +381,8 @@ class WorkoutIngestionEngineTest {
 				external("over-steps", "YOGA", 295L, 20L * 60L),
 			)
 
-		// When
 		val pending = engine.filterPendingExternal(samples, existing, emptySet())
 
-		// Then
 		assertEquals(
 			listOf("clear-before-31m", "clear-after-31m", "over-two-tap", "over-steps"),
 			pending.map { it.externalUuid },
@@ -469,7 +391,6 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun batchClaimResolvesOverridesSkipsDuplicatesAndTracksMostRecentSession() {
-		// Given
 		val existing =
 			listOf(
 				existingSession("timer-1", SessionSource.TIMER, 0L, 30L * 60L),
@@ -490,7 +411,6 @@ class WorkoutIngestionEngineTest {
 				ExternalClaimItem(external("pre-install", "RUNNING", -100L, 20L * 60L)),
 			)
 
-		// When
 		val result =
 			engine.ingestExternalTrainingSessionBatch(
 				items = items,
@@ -499,7 +419,6 @@ class WorkoutIngestionEngineTest {
 				onboardedAtEpochMs = baseEpochMs,
 			)
 
-		// Then
 		assertEquals(listOf("older-claim", "newest-claim"), result.claimed.map { it.externalHealthUuid })
 		val newest = result.claimed.last()
 		assertEquals("WALKING", newest.modality)
