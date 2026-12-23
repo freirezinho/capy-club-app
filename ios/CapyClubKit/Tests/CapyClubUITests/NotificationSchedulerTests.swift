@@ -3,6 +3,7 @@ import Foundation
 import Testing
 import UserNotifications
 
+// swiftlint:disable:next no_unchecked_sendable
 private final class FakeNotificationCenterClient: CPYNotificationCenterClient, @unchecked Sendable {
 	var status: CPYNotificationPermissionStatus = .granted
 	var grantedOnRequest = true
