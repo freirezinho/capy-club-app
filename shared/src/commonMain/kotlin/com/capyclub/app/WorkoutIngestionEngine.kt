@@ -1,5 +1,8 @@
 package com.capyclub.app
 
+import com.capyclub.app.model.TimeConstants
+import com.capyclub.app.model.WorkoutModality
+
 /**
  * Domain engine responsible for validating, capping, classifying, and deduplicating workout sessions
  * across in-app live workout, retroactive log, daily steps, and external health-sync sources.
@@ -17,7 +20,7 @@ interface WorkoutIngestionEngine {
 	 * Validates a retroactive session log, accepting entries only for [todayIso].
 	 */
 	fun ingestRetroactiveTrainingSession(
-		modality: String,
+		modality: WorkoutModality,
 		dateIso: String,
 		todayIso: String,
 		loggedAtEpochMs: Long,
@@ -67,8 +70,6 @@ interface WorkoutIngestionEngine {
 
 	companion object {
 		const val DEFAULT_STEP_THRESHOLD: Int = 3_000
-		const val MODALITY_MOBILITY: String = "MOBILITY"
-		const val MODALITY_WALKING: String = "WALKING"
 
 		/** Builds the stable dismissal key for a steps minimum-day prompt on [dateIso]. */
 		fun stepsDismissalKey(dateIso: String): String = "STEPS:$dateIso"
@@ -89,7 +90,7 @@ class DefaultWorkoutIngestionEngine(private val config: IngestionConfig = Ingest
 		val wasCapped = input.durationSeconds > capSeconds
 		val recordedDuration = if (wasCapped) capSeconds else input.durationSeconds
 		val recordedEndEpochMs =
-			if (wasCapped) input.startedAtEpochMs + capSeconds * 1_000L else input.endedAtEpochMs
+			if (wasCapped) input.startedAtEpochMs + capSeconds * TimeConstants.MILLIS_PER_SECOND else input.endedAtEpochMs
 		val recordedActive = input.activeSeconds.coerceIn(0L, recordedDuration)
 		val recordedRest = input.restSeconds.coerceIn(0L, (recordedDuration - recordedActive).coerceAtLeast(0L))
 
@@ -116,7 +117,7 @@ class DefaultWorkoutIngestionEngine(private val config: IngestionConfig = Ingest
 	}
 
 	override fun ingestRetroactiveTrainingSession(
-		modality: String,
+		modality: WorkoutModality,
 		dateIso: String,
 		todayIso: String,
 		loggedAtEpochMs: Long,
@@ -322,7 +323,7 @@ class DefaultWorkoutIngestionEngine(private val config: IngestionConfig = Ingest
 		}
 		if (
 			sample.isAutoDetected &&
-			sample.modality == WorkoutIngestionEngine.MODALITY_WALKING &&
+			sample.modality == WorkoutModality.WALKING &&
 			sample.durationSeconds < config.minAutoWalkDurationSeconds
 		) {
 			return ExternalSkipReason.AUTO_WALK_UNDER_TEN_MINUTES
@@ -343,16 +344,17 @@ class DefaultWorkoutIngestionEngine(private val config: IngestionConfig = Ingest
 		return null
 	}
 
-	private fun isMinimumDay(source: SessionSource, modality: String, durationSeconds: Long): Boolean = when (source) {
-		SessionSource.STEPS_MIN_DAY -> true
-		SessionSource.RETROACTIVE_LOG -> modality == WorkoutIngestionEngine.MODALITY_MOBILITY
-		SessionSource.LIVE_WORKOUT, SessionSource.HEALTH_SYNC ->
-			modality == WorkoutIngestionEngine.MODALITY_MOBILITY ||
-				(
-					modality == WorkoutIngestionEngine.MODALITY_WALKING &&
-						durationSeconds <= config.walkingMinimumDayMaxSeconds
-					)
-	}
+	private fun isMinimumDay(source: SessionSource, modality: WorkoutModality, durationSeconds: Long): Boolean =
+		when (source) {
+			SessionSource.STEPS_MIN_DAY -> true
+			SessionSource.RETROACTIVE_LOG -> modality == WorkoutModality.MOBILITY
+			SessionSource.LIVE_WORKOUT, SessionSource.HEALTH_SYNC ->
+				modality == WorkoutModality.MOBILITY ||
+					(
+						modality == WorkoutModality.WALKING &&
+							durationSeconds <= config.walkingMinimumDayMaxSeconds
+						)
+		}
 
 	private fun SessionSource.isTimedForOverlap(): Boolean =
 		this == SessionSource.LIVE_WORKOUT || this == SessionSource.HEALTH_SYNC

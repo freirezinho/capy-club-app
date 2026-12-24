@@ -1,5 +1,6 @@
 package com.capyclub.app
 
+import com.capyclub.app.model.WorkoutModality
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -146,7 +147,7 @@ class WorkoutIngestionEngineTest {
 	fun retroactiveLogRejectsYesterday() {
 		val yesterdayIso = "2026-12-21"
 
-		val result = engine.ingestRetroactiveTrainingSession("WEIGHTLIFTING", yesterdayIso, today, baseEpochMs)
+		val result = engine.ingestRetroactiveTrainingSession(WorkoutModality.WEIGHTLIFTING, yesterdayIso, today, baseEpochMs)
 
 		assertEquals(IngestionResult.Rejected(RejectionReason.RETROACTIVE_OUTSIDE_TODAY), result)
 	}
@@ -155,14 +156,14 @@ class WorkoutIngestionEngineTest {
 	fun retroactiveLogRejectsTomorrow() {
 		val tomorrowIso = "2026-12-23"
 
-		val result = engine.ingestRetroactiveTrainingSession("WEIGHTLIFTING", tomorrowIso, today, baseEpochMs)
+		val result = engine.ingestRetroactiveTrainingSession(WorkoutModality.WEIGHTLIFTING, tomorrowIso, today, baseEpochMs)
 
 		assertEquals(IngestionResult.Rejected(RejectionReason.RETROACTIVE_OUTSIDE_TODAY), result)
 	}
 
 	@Test
 	fun retroactiveLogAcceptsToday() {
-		val modality = "WEIGHTLIFTING"
+		val modality = WorkoutModality.WEIGHTLIFTING
 
 		val result = engine.ingestRetroactiveTrainingSession(modality, today, today, baseEpochMs)
 
@@ -176,7 +177,7 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun minimumDayClassifiesRetroactiveLogMobilityAsTrue() {
-		val modality = "MOBILITY"
+		val modality = WorkoutModality.MOBILITY
 
 		val result = engine.ingestRetroactiveTrainingSession(modality, today, today, baseEpochMs)
 
@@ -186,7 +187,7 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun minimumDayClassifiesRetroactiveLogWalkAsFalse() {
-		val modality = "WALKING"
+		val modality = WorkoutModality.WALKING
 
 		val result = engine.ingestRetroactiveTrainingSession(modality, today, today, baseEpochMs)
 
@@ -196,7 +197,7 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun minimumDayClassifiesLiveWorkoutWalkAt15MinutesAsTrue() {
-		val input = liveWorkoutInput(modality = "WALKING", durationSeconds = 900L)
+		val input = liveWorkoutInput(modality = WorkoutModality.WALKING, durationSeconds = 900L)
 
 		val result = engine.ingestSyncTrainingSession(input, emptyList())
 
@@ -206,7 +207,7 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun minimumDayClassifiesLiveWorkoutWalkOver15MinutesAsFalse() {
-		val input = liveWorkoutInput(modality = "WALKING", durationSeconds = 901L)
+		val input = liveWorkoutInput(modality = WorkoutModality.WALKING, durationSeconds = 901L)
 
 		val result = engine.ingestSyncTrainingSession(input, emptyList())
 
@@ -216,7 +217,7 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun minimumDayClassifiesLiveWorkoutMobilityAsTrue() {
-		val input = liveWorkoutInput(modality = "MOBILITY", durationSeconds = 1_800L)
+		val input = liveWorkoutInput(modality = WorkoutModality.MOBILITY, durationSeconds = 1_800L)
 
 		val result = engine.ingestSyncTrainingSession(input, emptyList())
 
@@ -340,13 +341,13 @@ class WorkoutIngestionEngineTest {
 			)
 		val samples =
 			listOf(
-				external("dismissed-uuid", "RUNNING", 120L, 30L * 60L),
-				external("imported-uuid", "RUNNING", 200L, 30L * 60L),
-				external("before-onboarding", "RUNNING", -60L, 30L * 60L),
-				external("auto-walk-short", "WALKING", 300L, 599L, isAutoDetected = true),
-				external("auto-walk-10m", "WALKING", 400L, 600L, isAutoDetected = true),
-				external("manual-walk-short", "WALKING", 500L, 420L, isAutoDetected = false),
-				external("auto-run-short", "RUNNING", 600L, 420L, isAutoDetected = true),
+				external("dismissed-uuid", WorkoutModality.RUNNING, 120L, 30L * 60L),
+				external("imported-uuid", WorkoutModality.RUNNING, 200L, 30L * 60L),
+				external("before-onboarding", WorkoutModality.RUNNING, -60L, 30L * 60L),
+				external("auto-walk-short", WorkoutModality.WALKING, 300L, 599L, isAutoDetected = true),
+				external("auto-walk-10m", WorkoutModality.WALKING, 400L, 600L, isAutoDetected = true),
+				external("manual-walk-short", WorkoutModality.WALKING, 500L, 420L, isAutoDetected = false),
+				external("auto-run-short", WorkoutModality.RUNNING, 600L, 420L, isAutoDetected = true),
 			)
 
 		val pending =
@@ -373,12 +374,12 @@ class WorkoutIngestionEngineTest {
 			)
 		val samples =
 			listOf(
-				external("edge-before-30m", "RUNNING", 0L, 30L * 60L),
-				external("clear-before-31m", "RUNNING", -1L, 30L * 60L),
-				external("edge-after-30m", "RUNNING", 120L, 30L * 60L),
-				external("clear-after-31m", "RUNNING", 121L, 30L * 60L),
-				external("over-retroactive", "CYCLING", 195L, 20L * 60L),
-				external("over-steps", "YOGA", 295L, 20L * 60L),
+				external("edge-before-30m", WorkoutModality.RUNNING, 0L, 30L * 60L),
+				external("clear-before-31m", WorkoutModality.RUNNING, -1L, 30L * 60L),
+				external("edge-after-30m", WorkoutModality.RUNNING, 120L, 30L * 60L),
+				external("clear-after-31m", WorkoutModality.RUNNING, 121L, 30L * 60L),
+				external("over-retroactive", WorkoutModality.CYCLING, 195L, 20L * 60L),
+				external("over-steps", WorkoutModality.YOGA, 295L, 20L * 60L),
 			)
 
 		val pending = engine.filterPendingExternal(samples, existing, emptySet())
@@ -398,17 +399,17 @@ class WorkoutIngestionEngineTest {
 			)
 		val items =
 			listOf(
-				ExternalClaimItem(external("dup-live", "RUNNING", 50L, 20L * 60L)),
-				ExternalClaimItem(external("dismissed", "RUNNING", 120L, 20L * 60L)),
-				ExternalClaimItem(external("already-in-db", "RUNNING", 500L, 30L * 60L)),
-				ExternalClaimItem(external("short-auto-walk", "WALKING", 200L, 300L, isAutoDetected = true)),
-				ExternalClaimItem(external("older-claim", "WEIGHTLIFTING", 150L, 45L * 60L)),
-				ExternalClaimItem(external("batch-dup", "RUNNING", 160L, 30L * 60L)),
+				ExternalClaimItem(external("dup-live", WorkoutModality.RUNNING, 50L, 20L * 60L)),
+				ExternalClaimItem(external("dismissed", WorkoutModality.RUNNING, 120L, 20L * 60L)),
+				ExternalClaimItem(external("already-in-db", WorkoutModality.RUNNING, 500L, 30L * 60L)),
+				ExternalClaimItem(external("short-auto-walk", WorkoutModality.WALKING, 200L, 300L, isAutoDetected = true)),
+				ExternalClaimItem(external("older-claim", WorkoutModality.WEIGHTLIFTING, 150L, 45L * 60L)),
+				ExternalClaimItem(external("batch-dup", WorkoutModality.RUNNING, 160L, 30L * 60L)),
 				ExternalClaimItem(
-					sample = external("newest-claim", "OTHER", 300L, 12L * 60L),
-					modalityOverride = "WALKING",
+					sample = external("newest-claim", WorkoutModality.OTHER, 300L, 12L * 60L),
+					modalityOverride = WorkoutModality.WALKING,
 				),
-				ExternalClaimItem(external("pre-install", "RUNNING", -100L, 20L * 60L)),
+				ExternalClaimItem(external("pre-install", WorkoutModality.RUNNING, -100L, 20L * 60L)),
 			)
 
 		val result =
@@ -421,7 +422,7 @@ class WorkoutIngestionEngineTest {
 
 		assertEquals(listOf("older-claim", "newest-claim"), result.claimed.map { it.externalHealthUuid })
 		val newest = result.claimed.last()
-		assertEquals("WALKING", newest.modality)
+		assertEquals(WorkoutModality.WALKING, newest.modality)
 		assertTrue(newest.isMinimumDay)
 		assertEquals(newest, result.mostRecentClaimedSession)
 
@@ -439,7 +440,7 @@ class WorkoutIngestionEngineTest {
 	}
 
 	private fun liveWorkoutInput(
-		modality: String = "WEIGHTLIFTING",
+		modality: WorkoutModality = WorkoutModality.WEIGHTLIFTING,
 		durationSeconds: Long,
 		activeSeconds: Long = durationSeconds,
 		restSeconds: Long = 0L,
@@ -476,7 +477,7 @@ class WorkoutIngestionEngineTest {
 
 	private fun external(
 		uuid: String,
-		modality: String,
+		modality: WorkoutModality,
 		startOffsetMinutes: Long,
 		durationSeconds: Long,
 		isAutoDetected: Boolean = false,

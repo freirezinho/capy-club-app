@@ -1,30 +1,8 @@
 package com.capyclub.app.evolution
 
-/** Training path affinity used to classify workout modalities and evolution branches. */
-enum class PathAffinity {
-	STRENGTH,
-	AGILITY,
-	NEUTRAL,
-}
-
-/**
- * Supported workout modalities and their default affinity for branch inference.
- *
- * @property inferredAffinity Path affinity contributed by a full session of this modality.
- */
-enum class WorkoutModality(val inferredAffinity: PathAffinity) {
-	WEIGHTLIFTING(PathAffinity.STRENGTH),
-	CALISTHENICS(PathAffinity.STRENGTH),
-	CROSS_TRAINING(PathAffinity.STRENGTH),
-	RUNNING(PathAffinity.AGILITY),
-	WALKING(PathAffinity.AGILITY),
-	CYCLING(PathAffinity.AGILITY),
-	SWIMMING(PathAffinity.AGILITY),
-	YOGA(PathAffinity.AGILITY),
-	PILATES(PathAffinity.AGILITY),
-	MOBILITY(PathAffinity.NEUTRAL),
-	OTHER(PathAffinity.NEUTRAL),
-}
+import com.capyclub.app.model.PathAffinity
+import com.capyclub.app.model.TimeConstants
+import com.capyclub.app.model.WorkoutModality
 
 /**
  * A single node in the evolution tree.
@@ -81,8 +59,8 @@ data class EvolutionConfig(
 ) {
 	companion object {
 		const val ART_GUARD_36_PLUS_STAGE: String = "36_plus_guard"
-		const val COURTESY_SWITCH_WINDOW_MS: Long = 24L * 60L * 60L * 1000L
-		const val FREE_SWITCH_COOLDOWN_MS: Long = 60L * 24L * 60L * 60L * 1000L
+		const val COURTESY_SWITCH_WINDOW_MS: Long = TimeConstants.DAY_MS
+		const val FREE_SWITCH_COOLDOWN_MS: Long = 60L * TimeConstants.DAY_MS
 	}
 }
 

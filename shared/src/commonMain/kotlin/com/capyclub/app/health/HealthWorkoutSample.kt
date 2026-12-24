@@ -1,5 +1,7 @@
 package com.capyclub.app.health
 
+import com.capyclub.app.model.WorkoutModality
+
 /**
  * Normalized workout sample imported from a platform health store.
  *
@@ -7,7 +9,7 @@ package com.capyclub.app.health
  * @property startedAtEpochMs Workout start timestamp in Unix epoch milliseconds.
  * @property endedAtEpochMs Workout end timestamp in Unix epoch milliseconds.
  * @property durationSeconds Non-negative workout duration in whole seconds.
- * @property rawActivityType Normalized modality identifier (e.g., `RUNNING`, `WEIGHTLIFTING`, `OTHER`).
+ * @property modality Normalized workout modality mapped from the platform activity type.
  * @property sourceName Optional display name of the app or device that recorded the workout.
  */
 data class HealthWorkoutSample(
@@ -15,6 +17,6 @@ data class HealthWorkoutSample(
 	val startedAtEpochMs: Long,
 	val endedAtEpochMs: Long,
 	val durationSeconds: Int,
-	val rawActivityType: String,
+	val modality: WorkoutModality,
 	val sourceName: String? = null,
 )

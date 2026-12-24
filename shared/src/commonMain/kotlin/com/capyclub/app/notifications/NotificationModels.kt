@@ -1,5 +1,7 @@
 package com.capyclub.app.notifications
 
+import com.capyclub.app.model.TimeConstants
+
 /** Current notification permission state reported by the platform. */
 enum class NotificationPermissionStatus {
 	NOT_DETERMINED,
@@ -62,8 +64,8 @@ data class NotificationPolicyConfig(
 	}
 
 	companion object {
-		const val MS_PER_HOUR: Long = 60L * 60L * 1_000L
-		const val MS_PER_DAY: Long = 24L * MS_PER_HOUR
+		const val MS_PER_HOUR: Long = TimeConstants.MILLIS_PER_HOUR
+		const val MS_PER_DAY: Long = TimeConstants.DAY_MS
 		const val DEFAULT_TRIAL_REMINDER_LEAD_TIME_MS: Long = 2L * MS_PER_DAY
 		const val DEFAULT_RESPECTFUL_SILENCE_MIN_DAYS: Int = 5
 		const val DEFAULT_RESPECTFUL_SILENCE_MAX_DAYS: Int = 7
