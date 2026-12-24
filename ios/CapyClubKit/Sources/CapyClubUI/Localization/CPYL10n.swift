@@ -22,6 +22,20 @@ public enum CPYL10n {
 		public static let notificationTrialTitle = "notification.trial.title"
 		/// Trial expiration reminder notification body copy.
 		public static let notificationTrialBody = "notification.trial.body"
+		/// Format string for plural workout counts displayed on a shareable card.
+		public static let shareCardWorkoutsCountFormat = "shareCard.workoutsCount"
+		/// Singular workout count label displayed on a shareable card.
+		public static let shareCardSingleWorkout = "shareCard.singleWorkout"
+		/// Discrete CapyClub watermark caption shown at the bottom of a shareable card.
+		public static let shareCardWatermark = "shareCard.watermark"
+		/// Default shareable card title for evolution stage 1.
+		public static let shareCardStage1Title = "shareCard.stage.1"
+		/// Default shareable card title for evolution stage 2.
+		public static let shareCardStage2Title = "shareCard.stage.2"
+		/// Default shareable card title for evolution stage 3A (Strength).
+		public static let shareCardStage3ATitle = "shareCard.stage.3A"
+		/// Default shareable card title for evolution stage 3B (Agility).
+		public static let shareCardStage3BTitle = "shareCard.stage.3B"
 	}
 
 	/// Looks up a localized string for `key` in `bundle`, optionally pinned to a specific `locale`.
