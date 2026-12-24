@@ -103,11 +103,11 @@ object AnalyticsGuardrailMapper {
 					if (!isHealthKitBackedSteps) {
 						when (val source = clean.source) {
 							is WorkoutLoggedSource.LiveWorkout -> {
-								put("modality", source.modality)
+								put("modality", source.modality.name)
 								put("is_minimum_day", source.isMinimumDay.toString())
 							}
 							is WorkoutLoggedSource.RetroactiveLog -> {
-								put("modality", source.modality)
+								put("modality", source.modality.name)
 								put("is_minimum_day", source.isMinimumDay.toString())
 							}
 							WorkoutLoggedSource.PassiveClaim -> Unit

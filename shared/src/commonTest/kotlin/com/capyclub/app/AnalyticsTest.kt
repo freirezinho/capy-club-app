@@ -10,6 +10,7 @@ import com.capyclub.app.analytics.WidgetRenderingMode
 import com.capyclub.app.analytics.WorkoutLoggedSource
 import com.capyclub.app.analytics.eventName
 import com.capyclub.app.model.SubscriptionTier
+import com.capyclub.app.model.WorkoutModality
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -28,7 +29,7 @@ class AnalyticsTest {
 			AnalyticsEvent.OnboardingCompleted(false, 3, "prompt_completed") to "onboarding_completed",
 			AnalyticsEvent.HealthFirstSyncObserved("ios") to "health_first_sync_observed",
 			AnalyticsEvent.WorkoutLogged(
-				source = WorkoutLoggedSource.LiveWorkout(modality = "WEIGHTLIFTING", isMinimumDay = false),
+				source = WorkoutLoggedSource.LiveWorkout(modality = WorkoutModality.WEIGHTLIFTING, isMinimumDay = false),
 				muscleMemoryBonusApplied = false,
 			) to "workout_logged",
 			AnalyticsEvent.WeeklyGoalMet(3, true) to "weekly_goal_met",
@@ -89,7 +90,7 @@ class AnalyticsTest {
 	@Test
 	fun healthKitBackedStepsStripAttributesRegardlessOfSource() {
 		val event = AnalyticsEvent.WorkoutLogged(
-			source = WorkoutLoggedSource.RetroactiveLog(modality = "WALKING", isMinimumDay = true),
+			source = WorkoutLoggedSource.RetroactiveLog(modality = WorkoutModality.WALKING, isMinimumDay = true),
 			muscleMemoryBonusApplied = false,
 		)
 
@@ -107,7 +108,7 @@ class AnalyticsTest {
 	@Test
 	fun liveWorkoutSourcePreservesModalityWhenNotHealthKitDerived() {
 		val event = AnalyticsEvent.WorkoutLogged(
-			source = WorkoutLoggedSource.LiveWorkout(modality = "WEIGHTLIFTING", isMinimumDay = false),
+			source = WorkoutLoggedSource.LiveWorkout(modality = WorkoutModality.WEIGHTLIFTING, isMinimumDay = false),
 			muscleMemoryBonusApplied = true,
 		)
 
@@ -122,7 +123,7 @@ class AnalyticsTest {
 	@Test
 	fun retroactiveLogSourcePreservesModalityWhenNotHealthKitDerived() {
 		val event = AnalyticsEvent.WorkoutLogged(
-			source = WorkoutLoggedSource.RetroactiveLog(modality = "YOGA", isMinimumDay = true),
+			source = WorkoutLoggedSource.RetroactiveLog(modality = WorkoutModality.YOGA, isMinimumDay = true),
 			muscleMemoryBonusApplied = false,
 		)
 
@@ -249,7 +250,7 @@ class AnalyticsTest {
 		)
 		adapter.track(
 			event = AnalyticsEvent.WorkoutLogged(
-				source = WorkoutLoggedSource.RetroactiveLog(modality = "WALKING", isMinimumDay = true),
+				source = WorkoutLoggedSource.RetroactiveLog(modality = WorkoutModality.WALKING, isMinimumDay = true),
 				muscleMemoryBonusApplied = false,
 			),
 			isHealthKitBackedSteps = true,

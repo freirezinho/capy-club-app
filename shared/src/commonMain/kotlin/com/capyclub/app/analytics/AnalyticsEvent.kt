@@ -1,6 +1,7 @@
 package com.capyclub.app.analytics
 
 import com.capyclub.app.model.SubscriptionTier
+import com.capyclub.app.model.WorkoutModality
 
 /**
  * Widget rendering mode reported by the host OS.
@@ -32,20 +33,20 @@ sealed interface WorkoutLoggedSource {
 	/**
 	 * Workout completed via a live in-app workout session.
 	 *
-	 * @property modality Workout modality identifier; stripped when backed by HealthKit steps.
+	 * @property modality Workout modality; stripped when backed by HealthKit steps.
 	 * @property isMinimumDay Whether the session counted as a minimum-day check-in; stripped when backed by HealthKit steps.
 	 */
-	data class LiveWorkout(val modality: String, val isMinimumDay: Boolean) : WorkoutLoggedSource {
+	data class LiveWorkout(val modality: WorkoutModality, val isMinimumDay: Boolean) : WorkoutLoggedSource {
 		override val wireName: String = "live_workout"
 	}
 
 	/**
 	 * Workout logged retroactively after completing a session.
 	 *
-	 * @property modality Workout modality identifier; stripped when backed by HealthKit steps.
+	 * @property modality Workout modality; stripped when backed by HealthKit steps.
 	 * @property isMinimumDay Whether the session counted as a minimum-day check-in; stripped when backed by HealthKit steps.
 	 */
-	data class RetroactiveLog(val modality: String, val isMinimumDay: Boolean) : WorkoutLoggedSource {
+	data class RetroactiveLog(val modality: WorkoutModality, val isMinimumDay: Boolean) : WorkoutLoggedSource {
 		override val wireName: String = "retroactive_log"
 	}
 

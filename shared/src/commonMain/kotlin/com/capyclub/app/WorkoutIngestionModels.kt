@@ -1,5 +1,8 @@
 package com.capyclub.app
 
+import com.capyclub.app.model.TimeConstants
+import com.capyclub.app.model.WorkoutModality
+
 enum class SessionSource {
 	LIVE_WORKOUT,
 	RETROACTIVE_LOG,
@@ -45,7 +48,7 @@ data class IngestionConfig(
 	val defaultDailyStepThreshold: Int = 3_000,
 	val minAutoWalkDurationSeconds: Long = 10L * 60L,
 	val walkingMinimumDayMaxSeconds: Long = 15L * 60L,
-	val dedupWindowMillis: Long = 30L * 60L * 1_000L,
+	val dedupWindowMillis: Long = 30L * TimeConstants.MILLIS_PER_MINUTE,
 )
 
 /**
@@ -74,7 +77,7 @@ data class ExistingSessionRecord(
 /**
  * Raw payload produced by an in-app live workout before validation and adaptive capping.
  *
- * @property modality Workout modality identifier (for example `WALKING` or `MOBILITY`).
+ * @property modality Workout modality selected for the session.
  * @property startedAtEpochMs Workout start timestamp in epoch milliseconds.
  * @property endedAtEpochMs Workout end timestamp in epoch milliseconds.
  * @property durationSeconds Total elapsed workout duration in seconds.
@@ -83,7 +86,7 @@ data class ExistingSessionRecord(
  * @property calendarDateIso Local calendar date in ISO-8601 format (`YYYY-MM-DD`).
  */
 data class SyncTrainingSessionInput(
-	val modality: String,
+	val modality: WorkoutModality,
 	val startedAtEpochMs: Long,
 	val endedAtEpochMs: Long,
 	val durationSeconds: Long,
@@ -96,7 +99,7 @@ data class SyncTrainingSessionInput(
  * External workout sample read from a platform health provider prior to filtering and import.
  *
  * @property externalUuid Provider-assigned unique workout identifier.
- * @property modality Provider-mapped workout modality identifier.
+ * @property modality Provider-mapped workout modality.
  * @property startedAtEpochMs Workout start timestamp in epoch milliseconds.
  * @property endedAtEpochMs Workout end timestamp in epoch milliseconds.
  * @property durationSeconds Workout duration in seconds.
@@ -105,7 +108,7 @@ data class SyncTrainingSessionInput(
  */
 data class ExternalWorkout(
 	val externalUuid: String,
-	val modality: String,
+	val modality: WorkoutModality,
 	val startedAtEpochMs: Long,
 	val endedAtEpochMs: Long,
 	val durationSeconds: Long,
@@ -117,9 +120,9 @@ data class ExternalWorkout(
  * External workout paired with an optional user-selected modality override for batch claiming.
  *
  * @property sample External health-provider workout candidate to evaluate and claim.
- * @property modalityOverride Replacement modality identifier to persist instead of [sample]'s modality, or `null` to keep the original.
+ * @property modalityOverride Replacement modality to persist instead of [sample]'s modality, or `null` to keep the original.
  */
-data class ExternalClaimItem(val sample: ExternalWorkout, val modalityOverride: String? = null)
+data class ExternalClaimItem(val sample: ExternalWorkout, val modalityOverride: WorkoutModality? = null)
 
 /**
  * Indicates whether a validated session's duration was clamped by the adaptive outlier cap.
@@ -153,7 +156,7 @@ sealed interface OutlierCap {
  */
 data class ValidatedSession(
 	val source: SessionSource,
-	val modality: String?,
+	val modality: WorkoutModality?,
 	val isMinimumDay: Boolean,
 	val startedAtEpochMs: Long,
 	val endedAtEpochMs: Long,

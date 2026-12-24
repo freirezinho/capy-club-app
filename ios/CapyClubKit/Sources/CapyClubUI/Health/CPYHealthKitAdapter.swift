@@ -50,10 +50,12 @@ public final class CPYHealthKitAdapter: Sendable {
 		}
 	}
 
-	/// Fetches workouts clamped to the later of `onboardedAt` and `now - lookbackDays`, preserving `anchorData` when unavailable.
+	/// Fetches workouts clamped to the later of `onboardedAt` and `anchorSince` (or `now - lookbackDays`),
+	/// preserving `anchorData` when unavailable.
 	public func fetchWorkouts(
 		onboardedAt: Date,
 		anchorData: Data? = nil,
+		anchorSince: Date? = nil,
 		lookbackDays: Int = CPYHealthSyncWindow.defaultLookbackDays
 	) async throws -> CPYHealthWorkoutBatch {
 		guard healthStore.isHealthDataAvailable else {
@@ -62,7 +64,7 @@ public final class CPYHealthKitAdapter: Sendable {
 		let since = CPYHealthSyncWindow.effectiveSinceDate(
 			now: now(),
 			onboardedAt: onboardedAt,
-			anchorSince: nil,
+			anchorSince: anchorSince,
 			lookbackDays: lookbackDays
 		)
 		let batch = try await healthStore.executeAnchoredWorkoutQuery(since: since, anchorData: anchorData)
