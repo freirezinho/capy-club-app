@@ -70,5 +70,10 @@ custom_rules:
     regex: '@unchecked\s+Sendable'
     message: "Avoid @unchecked Sendable; use proper isolation or value semantics."
     severity: warning
+  prefer_swift_testing:
+    name: "Use Swift Testing instead of XCTest"
+    regex: '^\s*import\s+XCTest\b'
+    message: "Use `import Testing` (Swift Testing) for unit tests. Reserve `XCTest` for XCUITest targets."
+    severity: error
 
 reporter: "xcode"
