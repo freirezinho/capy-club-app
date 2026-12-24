@@ -1,5 +1,26 @@
 package com.capyclub.app.analytics
 
+import com.capyclub.app.model.SubscriptionTier
+
+/**
+ * Widget rendering mode reported by the host OS.
+ *
+ * @property wireName Stable wire identifier emitted under the `rendering_mode` analytics parameter.
+ */
+enum class WidgetRenderingMode(val wireName: String) {
+	/** Standard full-color widget rendering. */
+	FULL_COLOR("full_color"),
+
+	/** Tinted or accented widget rendering. */
+	ACCENTED("accented"),
+
+	/** Vibrant lock-screen or translucent widget rendering. */
+	VIBRANT("vibrant"),
+
+	/** Unrecognized or unavailable rendering mode. */
+	UNKNOWN("unknown"),
+}
+
 /**
  * Origin of a logged workout event, encoded as a closed sum type so passive claims cannot carry
  * modality or minimum-day metadata.
@@ -44,10 +65,11 @@ sealed interface AnalyticsEvent {
 	 * Fired when the app enters the foreground.
 	 *
 	 * @property daysSinceInstall Whole calendar days elapsed since initial install.
-	 * @property currentStage Current mascot evolution stage identifier.
-	 * @property isPro Whether the user has an active Pro entitlement.
+	 * @property currentStageId Current mascot evolution stage identifier.
+	 * @property subscriptionTier Active subscription entitlement tier.
 	 */
-	data class AppOpened(val daysSinceInstall: Int, val currentStage: String, val isPro: Boolean) : AnalyticsEvent
+	data class AppOpened(val daysSinceInstall: Int, val currentStageId: String, val subscriptionTier: SubscriptionTier) :
+		AnalyticsEvent
 
 	/**
 	 * Fired when a user resumes activity after an extended break.
@@ -64,8 +86,11 @@ sealed interface AnalyticsEvent {
 	 * @property widgetSize Widget size family identifier.
 	 * @property renderingMode Rendering mode reported by the host OS.
 	 */
-	data class WidgetStatusSynced(val hasWidget: Boolean, val widgetSize: String, val renderingMode: String) :
-		AnalyticsEvent
+	data class WidgetStatusSynced(
+		val hasWidget: Boolean,
+		val widgetSize: String,
+		val renderingMode: WidgetRenderingMode,
+	) : AnalyticsEvent
 
 	/**
 	 * Fired when the user launches the app from a widget deep link.
@@ -155,9 +180,10 @@ sealed interface AnalyticsEvent {
 	 *
 	 * @property tab Storefront tab containing the previewed item.
 	 * @property itemId Stable catalog identifier of the item.
-	 * @property isProItem Whether the item requires a Pro entitlement.
+	 * @property requiredTier Subscription tier required to unlock the item, or `null` if not tier-gated.
 	 */
-	data class StorefrontItemPreviewed(val tab: String, val itemId: String, val isProItem: Boolean) : AnalyticsEvent
+	data class StorefrontItemPreviewed(val tab: String, val itemId: String, val requiredTier: SubscriptionTier?) :
+		AnalyticsEvent
 
 	/**
 	 * Fired when a user redeems a storefront item with stamps.

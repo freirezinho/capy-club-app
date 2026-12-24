@@ -71,8 +71,8 @@ object AnalyticsGuardrailMapper {
 			when (clean) {
 				is AnalyticsEvent.AppOpened -> {
 					put("days_since_install", clean.daysSinceInstall.toString())
-					put("current_stage", clean.currentStage)
-					put("is_pro", clean.isPro.toString())
+					put("current_stage_id", clean.currentStageId)
+					put("subscription_tier", clean.subscriptionTier.name)
 				}
 				is AnalyticsEvent.ReturnedAfterPause -> {
 					put("pause_tier", clean.pauseTier)
@@ -81,7 +81,7 @@ object AnalyticsGuardrailMapper {
 				is AnalyticsEvent.WidgetStatusSynced -> {
 					put("has_widget", clean.hasWidget.toString())
 					put("widget_size", clean.widgetSize)
-					put("rendering_mode", clean.renderingMode)
+					put("rendering_mode", clean.renderingMode.wireName)
 				}
 				is AnalyticsEvent.WidgetDeeplinkOpened -> {
 					put("days_since_last_app_open", clean.daysSinceLastAppOpen.toString())
@@ -140,7 +140,7 @@ object AnalyticsGuardrailMapper {
 				is AnalyticsEvent.StorefrontItemPreviewed -> {
 					put("tab", clean.tab)
 					put("item_id", clean.itemId)
-					put("is_pro_item", clean.isProItem.toString())
+					clean.requiredTier?.let { put("required_tier", it.name) }
 				}
 				is AnalyticsEvent.StampItemRedeemed -> {
 					put("item_id", clean.itemId)

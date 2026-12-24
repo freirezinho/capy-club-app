@@ -3,38 +3,39 @@ package com.capyclub.app.analytics
 import kotlin.random.Random
 
 /**
- * Wire signal dispatched to a [TelemetryDeckTransport].
+ * Wire event dispatched to a [GA4Transport].
  *
- * @property type Event name sent as the TelemetryDeck signal type.
- * @property clientUser Anonymous client identifier for the current session scope.
- * @property payload Merged user properties and sanitized event parameters.
+ * @property name Event name sent as the GA4 event identifier.
+ * @property appInstanceId Anonymous app instance identifier for the current session scope.
+ * @property params Merged user properties and sanitized event parameters.
  */
-data class TelemetryDeckSignal(val type: String, val clientUser: String, val payload: Map<String, String>)
+data class GA4Event(val name: String, val appInstanceId: String, val params: Map<String, String>)
 
 /**
- * Transport boundary for sending sanitized [TelemetryDeckSignal] instances.
+ * Transport boundary for sending sanitized [GA4Event] instances.
  */
-fun interface TelemetryDeckTransport {
+fun interface GA4Transport {
 	/**
-	 * Dispatches a single [signal] to the underlying TelemetryDeck backend or fake.
+	 * Dispatches a single [event] to the underlying GA4 backend or fake.
 	 */
-	fun send(signal: TelemetryDeckSignal)
+	fun send(event: GA4Event)
 }
 
 /**
- * [AnalyticsProvider] adapter that gates every signal sent to [transport] through [AnalyticsGuardrailMapper]
- * for App Store Guideline 5.1.3 privacy stripping.
+ * [AnalyticsProvider] adapter that gates every event sent to [transport] through [AnalyticsGuardrailMapper]
+ * for App Store Guideline 5.1.3 privacy stripping. Assumes host apps disable ATT, ad personalization,
+ * and Google Signals.
  */
-class TelemetryDeckAdapter(
-	private val transport: TelemetryDeckTransport,
+class GA4Adapter(
+	private val transport: GA4Transport,
 	private val isIos: Boolean = true,
 	private val anonymousIdGenerator: () -> String = ::generateRandomUuidV4,
 ) : AnalyticsProvider {
-	private var anonymousId: String = anonymousIdGenerator()
+	private var appInstanceId: String = anonymousIdGenerator()
 	private val userProperties: MutableMap<String, String> = linkedMapOf()
 
-	val currentAnonymousId: String
-		get() = anonymousId
+	val currentAppInstanceId: String
+		get() = appInstanceId
 
 	override fun track(event: AnalyticsEvent) {
 		track(event = event, isHealthKitBackedSteps = false)
@@ -46,15 +47,15 @@ class TelemetryDeckAdapter(
 			isHealthKitBackedSteps = isHealthKitBackedSteps,
 			isIos = isIos,
 		)
-		val mergedPayload = buildMap {
+		val mergedParams = buildMap {
 			putAll(userProperties)
 			putAll(payload.parameters)
 		}
 		transport.send(
-			TelemetryDeckSignal(
-				type = payload.name,
-				clientUser = anonymousId,
-				payload = mergedPayload,
+			GA4Event(
+				name = payload.name,
+				appInstanceId = appInstanceId,
+				params = mergedParams,
 			),
 		)
 	}
@@ -67,7 +68,7 @@ class TelemetryDeckAdapter(
 	}
 
 	override fun resetAnonymousId() {
-		anonymousId = anonymousIdGenerator()
+		appInstanceId = anonymousIdGenerator()
 		userProperties.clear()
 	}
 

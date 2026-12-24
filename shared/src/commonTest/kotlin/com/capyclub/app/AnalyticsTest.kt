@@ -3,11 +3,13 @@ package com.capyclub.app
 import com.capyclub.app.analytics.AnalyticsEvent
 import com.capyclub.app.analytics.AnalyticsGuardrailMapper
 import com.capyclub.app.analytics.AnalyticsValue
+import com.capyclub.app.analytics.GA4Adapter
+import com.capyclub.app.analytics.GA4Event
 import com.capyclub.app.analytics.NoOpAnalyticsAdapter
-import com.capyclub.app.analytics.TelemetryDeckAdapter
-import com.capyclub.app.analytics.TelemetryDeckSignal
+import com.capyclub.app.analytics.WidgetRenderingMode
 import com.capyclub.app.analytics.WorkoutLoggedSource
 import com.capyclub.app.analytics.eventName
+import com.capyclub.app.model.SubscriptionTier
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -18,9 +20,9 @@ class AnalyticsTest {
 	@Test
 	fun allEventNamesMatchCatalog() {
 		val eventsToNames = listOf(
-			AnalyticsEvent.AppOpened(3, "2", false) to "app_opened",
+			AnalyticsEvent.AppOpened(3, "2", SubscriptionTier.FREE) to "app_opened",
 			AnalyticsEvent.ReturnedAfterPause("cozy", 16) to "returned_after_pause",
-			AnalyticsEvent.WidgetStatusSynced(true, "medium", "accented") to "widget_status_synced",
+			AnalyticsEvent.WidgetStatusSynced(true, "medium", WidgetRenderingMode.ACCENTED) to "widget_status_synced",
 			AnalyticsEvent.WidgetDeeplinkOpened(2, "normal") to "widget_deeplink_opened",
 			AnalyticsEvent.OnboardingStepViewed(1) to "onboarding_step_viewed",
 			AnalyticsEvent.OnboardingCompleted(false, 3, "prompt_completed") to "onboarding_completed",
@@ -34,7 +36,8 @@ class AnalyticsTest {
 			AnalyticsEvent.Stage3InferenceOutcome("STRENGTH", "accepted") to "stage3_inference_outcome",
 			AnalyticsEvent.StylePathSwitched("courtesy_24h", "STRENGTH", "AGILITY") to "style_path_switched",
 			AnalyticsEvent.ShareCardExported("club_receipt", true, "instagram") to "share_card_exported",
-			AnalyticsEvent.StorefrontItemPreviewed("HEAD", "cap_01", true) to "storefront_item_previewed",
+			AnalyticsEvent.StorefrontItemPreviewed("HEAD", "cap_01", SubscriptionTier.PRO) to
+				"storefront_item_previewed",
 			AnalyticsEvent.StampItemRedeemed("scene_01", "FREE", 50) to "stamp_item_redeemed",
 			AnalyticsEvent.PaywallViewed("storefront", "HEAD", "cap_01", true, false) to "paywall_viewed",
 			AnalyticsEvent.PaywallDismissed(false, 12) to "paywall_dismissed",
@@ -207,11 +210,11 @@ class AnalyticsTest {
 	}
 
 	@Test
-	fun telemetryDeckAdapterEmitsSanitizedSignals() {
-		val sent = mutableListOf<TelemetryDeckSignal>()
+	fun ga4AdapterEmitsSanitizedEvents() {
+		val sent = mutableListOf<GA4Event>()
 		val ids = ArrayDeque(listOf("anon-1", "anon-2"))
-		val adapter = TelemetryDeckAdapter(
-			transport = { signal -> sent.add(signal) },
+		val adapter = GA4Adapter(
+			transport = { event -> sent.add(event) },
 			isIos = true,
 			anonymousIdGenerator = { ids.removeFirst() },
 		)
@@ -222,10 +225,20 @@ class AnalyticsTest {
 			),
 		)
 
-		adapter.track(AnalyticsEvent.AppOpened(daysSinceInstall = 5, currentStage = "2", isPro = false))
+		adapter.track(
+			AnalyticsEvent.AppOpened(
+				daysSinceInstall = 5,
+				currentStageId = "2",
+				subscriptionTier = SubscriptionTier.FREE,
+			),
+		)
 		adapter.track(AnalyticsEvent.ReturnedAfterPause(pauseTier = "chilling", daysAbsent = 6))
 		adapter.track(
-			AnalyticsEvent.WidgetStatusSynced(hasWidget = true, widgetSize = "small", renderingMode = "fullColor"),
+			AnalyticsEvent.WidgetStatusSynced(
+				hasWidget = true,
+				widgetSize = "small",
+				renderingMode = WidgetRenderingMode.FULL_COLOR,
+			),
 		)
 		adapter.track(AnalyticsEvent.WidgetDeeplinkOpened(daysSinceLastAppOpen = 4, capyState = "chilling"))
 		adapter.track(
@@ -243,32 +256,75 @@ class AnalyticsTest {
 		)
 
 		assertEquals(6, sent.size)
-		assertEquals("app_opened", sent[0].type)
-		assertEquals("anon-1", sent[0].clientUser)
-		assertEquals("FREE", sent[0].payload["tier"])
-		assertFalse(sent[0].payload.containsKey("healthkit_steps"))
+		assertEquals("app_opened", sent[0].name)
+		assertEquals("anon-1", sent[0].appInstanceId)
+		assertEquals("2", sent[0].params["current_stage_id"])
+		assertEquals("FREE", sent[0].params["subscription_tier"])
+		assertEquals("FREE", sent[0].params["tier"])
+		assertFalse(sent[0].params.containsKey("healthkit_steps"))
 
-		assertEquals("returned_after_pause", sent[1].type)
-		assertEquals("widget_status_synced", sent[2].type)
-		assertEquals("fullColor", sent[2].payload["rendering_mode"])
-		assertEquals("widget_deeplink_opened", sent[3].type)
-		assertEquals("chilling", sent[3].payload["capy_state"])
+		assertEquals("returned_after_pause", sent[1].name)
+		assertEquals("widget_status_synced", sent[2].name)
+		assertEquals("full_color", sent[2].params["rendering_mode"])
+		assertEquals("widget_deeplink_opened", sent[3].name)
+		assertEquals("chilling", sent[3].params["capy_state"])
 
-		assertEquals("workout_logged", sent[4].type)
-		assertFalse(sent[4].payload.containsKey("modality"))
-		assertFalse(sent[4].payload.containsKey("is_minimum_day"))
+		assertEquals("workout_logged", sent[4].name)
+		assertFalse(sent[4].params.containsKey("modality"))
+		assertFalse(sent[4].params.containsKey("is_minimum_day"))
 
-		assertEquals("workout_logged", sent[5].type)
-		assertFalse(sent[5].payload.containsKey("modality"))
-		assertFalse(sent[5].payload.containsKey("is_minimum_day"))
+		assertEquals("workout_logged", sent[5].name)
+		assertFalse(sent[5].params.containsKey("modality"))
+		assertFalse(sent[5].params.containsKey("is_minimum_day"))
 	}
 
 	@Test
-	fun telemetryDeckAdapterResetsAnonymousIdAndClearsUserProperties() {
-		val sent = mutableListOf<TelemetryDeckSignal>()
+	fun storefrontItemPreviewedOmitsNullRequiredTierAndEmitsProTier() {
+		val freeItem = AnalyticsEvent.StorefrontItemPreviewed(
+			tab = "HEAD",
+			itemId = "cap_free",
+			requiredTier = null,
+		)
+		val proItem = AnalyticsEvent.StorefrontItemPreviewed(
+			tab = "HEAD",
+			itemId = "cap_pro",
+			requiredTier = SubscriptionTier.PRO,
+		)
+
+		val freePayload = AnalyticsGuardrailMapper.toPayload(freeItem)
+		val proPayload = AnalyticsGuardrailMapper.toPayload(proItem)
+
+		assertFalse(freePayload.parameters.containsKey("required_tier"))
+		assertEquals("PRO", proPayload.parameters["required_tier"])
+	}
+
+	@Test
+	fun widgetRenderingModeEmitsExpectedWireValues() {
+		val modes = listOf(
+			WidgetRenderingMode.FULL_COLOR,
+			WidgetRenderingMode.ACCENTED,
+			WidgetRenderingMode.VIBRANT,
+			WidgetRenderingMode.UNKNOWN,
+		)
+
+		val wireValues = modes.map { mode ->
+			val event = AnalyticsEvent.WidgetStatusSynced(
+				hasWidget = true,
+				widgetSize = "medium",
+				renderingMode = mode,
+			)
+			AnalyticsGuardrailMapper.toPayload(event).parameters["rendering_mode"]
+		}
+
+		assertEquals(listOf("full_color", "accented", "vibrant", "unknown"), wireValues)
+	}
+
+	@Test
+	fun ga4AdapterResetsAppInstanceIdAndClearsUserProperties() {
+		val sent = mutableListOf<GA4Event>()
 		val ids = ArrayDeque(listOf("anon-1", "anon-2"))
-		val adapter = TelemetryDeckAdapter(
-			transport = { signal -> sent.add(signal) },
+		val adapter = GA4Adapter(
+			transport = { event -> sent.add(event) },
 			isIos = true,
 			anonymousIdGenerator = { ids.removeFirst() },
 		)
@@ -279,18 +335,18 @@ class AnalyticsTest {
 		adapter.resetAnonymousId()
 		adapter.track(AnalyticsEvent.ProExpiredBannerSeen)
 
-		assertEquals("anon-2", adapter.currentAnonymousId)
+		assertEquals("anon-2", adapter.currentAppInstanceId)
 		assertEquals(1, sent.size)
-		assertEquals("anon-2", sent[0].clientUser)
-		assertFalse(sent[0].payload.containsKey("tier"))
+		assertEquals("anon-2", sent[0].appInstanceId)
+		assertFalse(sent[0].params.containsKey("tier"))
 	}
 
 	@Test
 	fun generatedUuidV4HasValidFormatAndChanges() {
 		val uuidRegex = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
 
-		val first = TelemetryDeckAdapter.generateRandomUuidV4()
-		val second = TelemetryDeckAdapter.generateRandomUuidV4()
+		val first = GA4Adapter.generateRandomUuidV4()
+		val second = GA4Adapter.generateRandomUuidV4()
 
 		assertTrue(uuidRegex.matches(first))
 		assertTrue(uuidRegex.matches(second))
