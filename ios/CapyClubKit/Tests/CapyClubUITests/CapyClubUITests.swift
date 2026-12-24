@@ -89,7 +89,9 @@ struct TokensTests {
 struct L10nTests {
 	private static let keys = [
 		CPYL10n.Key.appName, CPYL10n.Key.sceneSampleTitle, CPYL10n.Key.sceneSampleSubtitle,
-		CPYL10n.Key.sceneSampleCta
+		CPYL10n.Key.sceneSampleCta,
+		CPYL10n.Key.notificationDailyTitle, CPYL10n.Key.notificationDailyBody,
+		CPYL10n.Key.notificationTrialTitle, CPYL10n.Key.notificationTrialBody
 	]
 
 	@Test(arguments: keys)

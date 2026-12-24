@@ -14,6 +14,14 @@ public enum CPYL10n {
 		public static let sceneSampleCta = "scene.sample.cta"
 		/// Format string for weekly progress summary copy.
 		public static let weeklyProgressFormat = "scene.sample.weeklyProgress"
+		/// Daily gentle reminder notification title.
+		public static let notificationDailyTitle = "notification.daily.title"
+		/// Daily gentle reminder notification body copy.
+		public static let notificationDailyBody = "notification.daily.body"
+		/// Trial expiration reminder notification title.
+		public static let notificationTrialTitle = "notification.trial.title"
+		/// Trial expiration reminder notification body copy.
+		public static let notificationTrialBody = "notification.trial.body"
 	}
 
 	/// Looks up a localized string for `key` in `bundle`, optionally pinned to a specific `locale`.

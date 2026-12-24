@@ -31,6 +31,30 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "%d of %d workouts this week" } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%d de %d treinos nesta semana" } }
       }
+    },
+    "notification.daily.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Whenever you're ready" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Quando você estiver pronto" } }
+      }
+    },
+    "notification.daily.body" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A gentle check-in from your capybara. Even a short move counts." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Um lembrete leve da sua capivara. Até um movimento curto conta." } }
+      }
+    },
+    "notification.trial.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your free trial ends in 2 days" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Seu teste grátis termina em 2 dias" } }
+      }
+    },
+    "notification.trial.body" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep Pro Pass if you're enjoying it, or manage your subscription anytime in Settings." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Continue com o Passe Pro se estiver curtindo ou gerencie sua assinatura quando quiser nos Ajustes." } }
+      }
     }
   }
 }
