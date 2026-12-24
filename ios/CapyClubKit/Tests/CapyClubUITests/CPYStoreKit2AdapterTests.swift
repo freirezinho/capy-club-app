@@ -1,5 +1,6 @@
-import XCTest
 @testable import CapyClubUI
+import Foundation
+import Testing
 
 private struct MockStoreError: LocalizedError {
 	let message: String
@@ -88,7 +89,8 @@ private actor MockStoreKitClient: CPYStoreKitClient {
 	}
 }
 
-final class CPYStoreKit2AdapterTests: XCTestCase {
+@Suite("CPYStoreKit2Adapter")
+struct CPYStoreKit2AdapterTests {
 	private let monthlyId = "com.capyclub.pro.monthly"
 	private let annualId = "com.capyclub.pro.annual"
 	private let lifetimeId = "com.capyclub.pro.lifetime"
@@ -104,34 +106,34 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 		)
 	}
 
-	func testResolverEmptyRecordsResolveToFree() {
+	@Test func resolverEmptyRecordsResolveToFree() {
 		let records: [CPYEntitlementRecord] = []
 
 		let state = CPYEntitlementResolver.resolve(records: records, now: now)
 
-		XCTAssertEqual(state, .free)
+		#expect(state == .free)
 	}
 
-	func testResolverMonthlyRecordResolvesToMonthlyPro() {
+	@Test func resolverMonthlyRecordResolvesToMonthlyPro() {
 		let future = now.addingTimeInterval(3600)
 		let monthly = CPYEntitlementRecord(productId: monthlyId, planType: .monthly, expirationDate: future)
 
 		let state = CPYEntitlementResolver.resolve(records: [monthly], now: now)
 
-		XCTAssertEqual(state, .pro(plan: .monthly, expirationDate: future))
+		#expect(state == .pro(plan: .monthly, expirationDate: future))
 	}
 
-	func testResolverAnnualPrecedesMonthly() {
+	@Test func resolverAnnualPrecedesMonthly() {
 		let future = now.addingTimeInterval(3600)
 		let monthly = CPYEntitlementRecord(productId: monthlyId, planType: .monthly, expirationDate: future)
 		let annual = CPYEntitlementRecord(productId: annualId, planType: .annual, expirationDate: future)
 
 		let state = CPYEntitlementResolver.resolve(records: [monthly, annual], now: now)
 
-		XCTAssertEqual(state, .pro(plan: .annual, expirationDate: future))
+		#expect(state == .pro(plan: .annual, expirationDate: future))
 	}
 
-	func testResolverLifetimePrecedesAnnualAndMonthly() {
+	@Test func resolverLifetimePrecedesAnnualAndMonthly() {
 		let future = now.addingTimeInterval(3600)
 		let monthly = CPYEntitlementRecord(productId: monthlyId, planType: .monthly, expirationDate: future)
 		let annual = CPYEntitlementRecord(productId: annualId, planType: .annual, expirationDate: future)
@@ -139,10 +141,10 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 
 		let state = CPYEntitlementResolver.resolve(records: [monthly, annual, lifetime], now: now)
 
-		XCTAssertEqual(state, .pro(plan: .lifetime, expirationDate: nil))
+		#expect(state == .pro(plan: .lifetime, expirationDate: nil))
 	}
 
-	func testResolverGracePeriodRetainsProAccess() {
+	@Test func resolverGracePeriodRetainsProAccess() {
 		let past = now.addingTimeInterval(-3600)
 		let grace = CPYEntitlementRecord(
 			productId: annualId,
@@ -153,12 +155,12 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 
 		let graceState = CPYEntitlementResolver.resolve(records: [grace], now: now)
 
-		XCTAssertEqual(graceState, .pro(plan: .annual, expirationDate: past))
-		XCTAssertEqual(graceState.tier, .pro)
-		XCTAssertTrue(graceState.hasProAccess)
+		#expect(graceState == .pro(plan: .annual, expirationDate: past))
+		#expect(graceState.tier == .pro)
+		#expect(graceState.hasProAccess)
 	}
 
-	func testResolverRevokedLifetimeAloneResolvesToFree() {
+	@Test func resolverRevokedLifetimeAloneResolvesToFree() {
 		let past = now.addingTimeInterval(-3600)
 		let revokedLifetime = CPYEntitlementRecord(
 			productId: lifetimeId,
@@ -168,10 +170,10 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 
 		let state = CPYEntitlementResolver.resolve(records: [revokedLifetime], now: now)
 
-		XCTAssertEqual(state, .free)
+		#expect(state == .free)
 	}
 
-	func testResolverRevokedLifetimeFallsBackToActiveAnnual() {
+	@Test func resolverRevokedLifetimeFallsBackToActiveAnnual() {
 		let past = now.addingTimeInterval(-3600)
 		let future = now.addingTimeInterval(3600)
 		let revokedLifetime = CPYEntitlementRecord(
@@ -187,40 +189,40 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 
 		let state = CPYEntitlementResolver.resolve(records: [revokedLifetime, activeAnnual], now: now)
 
-		XCTAssertEqual(state, .pro(plan: .annual, expirationDate: future))
+		#expect(state == .pro(plan: .annual, expirationDate: future))
 	}
 
-	func testPurchaseUserCancelledReturnsCancelled() async {
+	@Test func purchaseUserCancelledReturnsCancelled() async {
 		let client = MockStoreKitClient()
 		let adapter = CPYStoreKit2Adapter(catalog: catalog, client: client, now: { [now] in now })
 		await client.setPurchaseResult(.userCancelled)
 
 		let cancelled = await adapter.purchase(productId: annualId)
 
-		XCTAssertEqual(cancelled, .cancelled)
+		#expect(cancelled == .cancelled)
 	}
 
-	func testPurchasePendingReturnsPendingApproval() async {
+	@Test func purchasePendingReturnsPendingApproval() async {
 		let client = MockStoreKitClient()
 		let adapter = CPYStoreKit2Adapter(catalog: catalog, client: client, now: { [now] in now })
 		await client.setPurchaseResult(.pending)
 
 		let pending = await adapter.purchase(productId: annualId)
 
-		XCTAssertEqual(pending, .pendingApproval)
+		#expect(pending == .pendingApproval)
 	}
 
-	func testPurchaseUnverifiedReturnsFailure() async {
+	@Test func purchaseUnverifiedReturnsFailure() async {
 		let client = MockStoreKitClient()
 		let adapter = CPYStoreKit2Adapter(catalog: catalog, client: client, now: { [now] in now })
 		await client.setPurchaseResult(.unverified("bad signature"))
 
 		let failed = await adapter.purchase(productId: annualId)
 
-		XCTAssertEqual(failed, .failure("bad signature"))
+		#expect(failed == .failure("bad signature"))
 	}
 
-	func testPurchaseVerifiedReturnsSuccessWithoutSync() async {
+	@Test func purchaseVerifiedReturnsSuccessWithoutSync() async {
 		let client = MockStoreKitClient()
 		let adapter = CPYStoreKit2Adapter(catalog: catalog, client: client, now: { [now] in now })
 		let future = now.addingTimeInterval(86_400)
@@ -231,12 +233,12 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 
 		let success = await adapter.purchase(productId: annualId)
 
-		XCTAssertEqual(success, .success(.pro(plan: .annual, expirationDate: future)))
+		#expect(success == .success(.pro(plan: .annual, expirationDate: future)))
 		let syncCount = await client.syncCallCount
-		XCTAssertEqual(syncCount, 0)
+		#expect(syncCount == 0)
 	}
 
-	func testRestorePurchasesSyncsOnceAndReturnsEntitlement() async {
+	@Test func restorePurchasesSyncsOnceAndReturnsEntitlement() async {
 		let client = MockStoreKitClient()
 		let adapter = CPYStoreKit2Adapter(catalog: catalog, client: client, now: { [now] in now })
 		await client.setEntitlementRecords([
@@ -245,22 +247,22 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 
 		let result = await adapter.restorePurchases()
 
-		XCTAssertEqual(result, .success(.pro(plan: .lifetime, expirationDate: nil)))
+		#expect(result == .success(.pro(plan: .lifetime, expirationDate: nil)))
 		let syncCount = await client.syncCallCount
-		XCTAssertEqual(syncCount, 1)
+		#expect(syncCount == 1)
 	}
 
-	func testRestorePurchasesReturnsFailureWhenSyncThrows() async {
+	@Test func restorePurchasesReturnsFailureWhenSyncThrows() async {
 		let client = MockStoreKitClient()
 		let adapter = CPYStoreKit2Adapter(catalog: catalog, client: client, now: { [now] in now })
 		await client.setSyncError(MockStoreError(message: "sync failed"))
 
 		let errorResult = await adapter.restorePurchases()
 
-		XCTAssertEqual(errorResult, .failure("sync failed"))
+		#expect(errorResult == .failure("sync failed"))
 	}
 
-	func testFetchOfferingsSortsByPlanType() async {
+	@Test func fetchOfferingsSortsByPlanType() async {
 		let client = MockStoreKitClient()
 		let adapter = CPYStoreKit2Adapter(catalog: catalog, client: client, now: { [now] in now })
 		await client.setOfferings([
@@ -283,33 +285,33 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 		let offerings = await adapter.fetchOfferings()
 
 		if case let .success(items) = offerings {
-			XCTAssertEqual(items.map(\.planType), [.monthly, .lifetime])
+			#expect(items.map(\.planType) == [.monthly, .lifetime])
 		} else {
-			XCTFail("Expected offerings success")
+			Issue.record("Expected offerings success")
 		}
 	}
 
-	func testIntroEligibilityReturnsClientResult() async {
+	@Test func introEligibilityReturnsClientResult() async {
 		let client = MockStoreKitClient()
 		let adapter = CPYStoreKit2Adapter(catalog: catalog, client: client, now: { [now] in now })
 		await client.setIntroEligibility([annualId: true])
 
 		let eligible = await adapter.isEligibleForIntroOffer(productId: annualId)
 
-		XCTAssertTrue(eligible)
+		#expect(eligible)
 	}
 
-	func testIntroEligibilityErrorFallsBackToFalse() async {
+	@Test func introEligibilityErrorFallsBackToFalse() async {
 		let client = MockStoreKitClient()
 		let adapter = CPYStoreKit2Adapter(catalog: catalog, client: client, now: { [now] in now })
 		await client.setIntroEligibility([:], error: MockStoreError(message: "unavailable"))
 
 		let fallback = await adapter.isEligibleForIntroOffer(productId: annualId)
 
-		XCTAssertFalse(fallback)
+		#expect(!fallback)
 	}
 
-	func testObserveEntitlementsEmitsInitialFreeState() async {
+	@Test func observeEntitlementsEmitsInitialFreeState() async {
 		let client = MockStoreKitClient()
 		let adapter = CPYStoreKit2Adapter(catalog: catalog, client: client, now: { [now] in now })
 		let stream = adapter.observeEntitlements()
@@ -317,10 +319,10 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 
 		let initial = await iterator.next()
 
-		XCTAssertEqual(initial, .free)
+		#expect(initial == .free)
 	}
 
-	func testObserveEntitlementsEmitsUpdatedEntitlementOnTransactionUpdate() async {
+	@Test func observeEntitlementsEmitsUpdatedEntitlementOnTransactionUpdate() async {
 		let client = MockStoreKitClient()
 		let adapter = CPYStoreKit2Adapter(catalog: catalog, client: client, now: { [now] in now })
 		let stream = adapter.observeEntitlements()
@@ -333,10 +335,10 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 		await client.emitTransactionUpdate()
 		let updated = await iterator.next()
 
-		XCTAssertEqual(updated, .pro(plan: .lifetime, expirationDate: nil))
+		#expect(updated == .pro(plan: .lifetime, expirationDate: nil))
 	}
 
-	func testObserveEntitlementsEmitsFreeAfterRevocationUpdate() async {
+	@Test func observeEntitlementsEmitsFreeAfterRevocationUpdate() async {
 		let client = MockStoreKitClient()
 		let adapter = CPYStoreKit2Adapter(catalog: catalog, client: client, now: { [now] in now })
 		let stream = adapter.observeEntitlements()
@@ -354,6 +356,6 @@ final class CPYStoreKit2AdapterTests: XCTestCase {
 		await client.emitTransactionUpdate()
 		let revoked = await iterator.next()
 
-		XCTAssertEqual(revoked, .free)
+		#expect(revoked == .free)
 	}
 }
