@@ -160,6 +160,25 @@ jobs:
         if: steps.files.outputs.has_kotlin == 'false'
         run: echo "No Kotlin files under shared/ or android/ yet — ktlint will run automatically starting in PR 1."
 
+  detekt:
+    name: Detekt
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Detekt
+        run: ./gradlew detekt --no-daemon
+
   kmp-jvm-test:
     name: KMP JVM Unit Tests
     runs-on: ubuntu-latest
