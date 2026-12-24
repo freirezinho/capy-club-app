@@ -1,0 +1,67 @@
+build:
+  maxIssues: 0
+
+style:
+  ForbiddenComment:
+    active: true
+    comments:
+      - reason: 'TODO comments must reference an open issue, e.g. TODO(#123).'
+        value: '\bTODO\b(?!\s*\(#\d+\))'
+      - reason: 'Remove TDD/PRD section references from comments; make the code self-documenting.'
+        value: '(TDD|PRD)\s*§'
+      - reason: 'Forbidden FIXME marker in comment.'
+        value: '\bFIXME\b'
+      - reason: 'Forbidden STOPSHIP marker in comment.'
+        value: '\bSTOPSHIP\b'
+    allowedPatterns: ''
+  LoopWithTooManyJumpStatements:
+    active: true
+    maxJumpCount: 3
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: true
+    maxLineLength: 120
+    excludePackageStatements: true
+    excludeImportStatements: true
+    excludeCommentStatements: true
+    excludeRawStrings: true
+  ReturnCount:
+    active: false
+
+complexity:
+  ComplexCondition:
+    active: true
+    threshold: 6
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 30
+    ignoreSingleWhenExpression: true
+  LongMethod:
+    active: true
+    threshold: 120
+  LongParameterList:
+    active: true
+    functionThreshold: 10
+    constructorThreshold: 7
+    ignoreDefaultParameters: true
+    ignoreDataClasses: true
+    ignoreAnnotatedParameter: []
+  StringLiteralDuplication:
+    active: true
+    excludes:
+      - '**/test/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/iosTest/**'
+    threshold: 3
+    ignoreAnnotation: true
+    excludeStringsWithLessThan5Characters: true
+    ignoreStringsRegex: '$^'
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 15
+    thresholdInClasses: 15
+    thresholdInInterfaces: 15
+    thresholdInObjects: 15
+    thresholdInEnums: 15

@@ -15,12 +15,13 @@ data class AnalyticsPayload(val name: String, val parameters: Map<String, String
 object AnalyticsGuardrailMapper {
 	const val HEALTH_STATUS_PROMPT_COMPLETED = "prompt_completed"
 	const val HEALTH_STATUS_SKIPPED = "skipped"
+	private const val PARAM_MODALITY = "modality"
 
 	private val blockedPropertyKeys = setOf(
 		"steps",
 		"step_count",
 		"daily_steps",
-		"modality",
+		PARAM_MODALITY,
 		"workout_notes",
 		"notes",
 		"photo",
@@ -103,11 +104,11 @@ object AnalyticsGuardrailMapper {
 					if (!isHealthKitBackedSteps) {
 						when (val source = clean.source) {
 							is WorkoutLoggedSource.LiveWorkout -> {
-								put("modality", source.modality)
+								put(PARAM_MODALITY, source.modality)
 								put("is_minimum_day", source.isMinimumDay.toString())
 							}
 							is WorkoutLoggedSource.RetroactiveLog -> {
-								put("modality", source.modality)
+								put(PARAM_MODALITY, source.modality)
 								put("is_minimum_day", source.isMinimumDay.toString())
 							}
 							WorkoutLoggedSource.PassiveClaim -> Unit

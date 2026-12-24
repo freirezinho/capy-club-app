@@ -1,9 +1,11 @@
+import io.gitlab.arturbosch.detekt.Detekt
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 
 plugins {
 	alias(libs.plugins.kotlin.multiplatform)
 	alias(libs.plugins.sqldelight)
 	alias(libs.plugins.skie)
+	alias(libs.plugins.detekt)
 }
 
 kotlin {
@@ -36,8 +38,23 @@ kotlin {
 		}
 		jvmTest.dependencies {
 			implementation(libs.kotlin.test)
+			implementation(libs.konsist)
 		}
 	}
+}
+
+detekt {
+	buildUponDefaultConfig = true
+	config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+	source.setFrom(
+		"src/commonMain/kotlin",
+		"src/jvmMain/kotlin",
+		"src/iosMain/kotlin",
+	)
+}
+
+tasks.withType<Detekt>().configureEach {
+	exclude("**/build/**")
 }
 
 sqldelight {
