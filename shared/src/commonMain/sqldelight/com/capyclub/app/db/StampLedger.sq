@@ -21,3 +21,17 @@ SELECT MAX(0, COALESCE(SUM(delta), 0)) FROM stamp_ledger;
 
 selectLedgerForSession:
 SELECT * FROM stamp_ledger WHERE reference_session_id = ? ORDER BY created_at_epoch_ms;
+
+selectLedgerForWeek:
+SELECT * FROM stamp_ledger WHERE week_key_iso = ? ORDER BY created_at_epoch_ms ASC;
+
+selectEntryById:
+SELECT * FROM stamp_ledger WHERE id = ?;
+
+selectBaseLedgerEntriesForDate:
+SELECT stamp_ledger.*
+FROM stamp_ledger
+INNER JOIN sessions ON stamp_ledger.reference_session_id = sessions.id
+WHERE sessions.calendar_date_iso = :calendarDateIso
+  AND stamp_ledger.reason IN ('BASE_WORKOUT', 'BASE_WORKOUT_REVERSAL')
+ORDER BY stamp_ledger.created_at_epoch_ms ASC;
