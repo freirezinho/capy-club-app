@@ -9,23 +9,23 @@ sealed interface WorkoutLoggedSource {
 	val wireName: String
 
 	/**
-	 * Workout completed via the in-app session timer.
+	 * Workout completed via a live in-app workout session.
 	 *
 	 * @property modality Workout modality identifier; stripped when backed by HealthKit steps.
 	 * @property isMinimumDay Whether the session counted as a minimum-day check-in; stripped when backed by HealthKit steps.
 	 */
-	data class Timer(val modality: String, val isMinimumDay: Boolean) : WorkoutLoggedSource {
-		override val wireName: String = "timer"
+	data class LiveWorkout(val modality: String, val isMinimumDay: Boolean) : WorkoutLoggedSource {
+		override val wireName: String = "live_workout"
 	}
 
 	/**
-	 * Workout logged retroactively through the two-tap quick-log flow.
+	 * Workout logged retroactively after completing a session.
 	 *
 	 * @property modality Workout modality identifier; stripped when backed by HealthKit steps.
 	 * @property isMinimumDay Whether the session counted as a minimum-day check-in; stripped when backed by HealthKit steps.
 	 */
-	data class TwoTapRetro(val modality: String, val isMinimumDay: Boolean) : WorkoutLoggedSource {
-		override val wireName: String = "2_tap_retro"
+	data class RetroactiveLog(val modality: String, val isMinimumDay: Boolean) : WorkoutLoggedSource {
+		override val wireName: String = "retroactive_log"
 	}
 
 	/**

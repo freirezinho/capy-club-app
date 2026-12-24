@@ -26,7 +26,7 @@ class AnalyticsTest {
 			AnalyticsEvent.OnboardingCompleted(false, 3, "prompt_completed") to "onboarding_completed",
 			AnalyticsEvent.HealthFirstSyncObserved("ios") to "health_first_sync_observed",
 			AnalyticsEvent.WorkoutLogged(
-				source = WorkoutLoggedSource.Timer(modality = "WEIGHTLIFTING", isMinimumDay = false),
+				source = WorkoutLoggedSource.LiveWorkout(modality = "WEIGHTLIFTING", isMinimumDay = false),
 				muscleMemoryBonusApplied = false,
 			) to "workout_logged",
 			AnalyticsEvent.WeeklyGoalMet(3, true) to "weekly_goal_met",
@@ -86,7 +86,7 @@ class AnalyticsTest {
 	@Test
 	fun healthKitBackedStepsStripAttributesRegardlessOfSource() {
 		val event = AnalyticsEvent.WorkoutLogged(
-			source = WorkoutLoggedSource.TwoTapRetro(modality = "WALKING", isMinimumDay = true),
+			source = WorkoutLoggedSource.RetroactiveLog(modality = "WALKING", isMinimumDay = true),
 			muscleMemoryBonusApplied = false,
 		)
 
@@ -95,37 +95,37 @@ class AnalyticsTest {
 			isHealthKitBackedSteps = true,
 		)
 
-		assertEquals("2_tap_retro", payload.parameters["source"])
+		assertEquals("retroactive_log", payload.parameters["source"])
 		assertEquals("false", payload.parameters["muscle_memory_bonus_applied"])
 		assertFalse(payload.parameters.containsKey("modality"))
 		assertFalse(payload.parameters.containsKey("is_minimum_day"))
 	}
 
 	@Test
-	fun timerSourcePreservesModalityWhenNotHealthKitDerived() {
+	fun liveWorkoutSourcePreservesModalityWhenNotHealthKitDerived() {
 		val event = AnalyticsEvent.WorkoutLogged(
-			source = WorkoutLoggedSource.Timer(modality = "WEIGHTLIFTING", isMinimumDay = false),
+			source = WorkoutLoggedSource.LiveWorkout(modality = "WEIGHTLIFTING", isMinimumDay = false),
 			muscleMemoryBonusApplied = true,
 		)
 
-		val timerPayload = AnalyticsGuardrailMapper.toPayload(event)
+		val liveWorkoutPayload = AnalyticsGuardrailMapper.toPayload(event)
 
-		assertEquals("timer", timerPayload.parameters["source"])
-		assertEquals("WEIGHTLIFTING", timerPayload.parameters["modality"])
-		assertEquals("false", timerPayload.parameters["is_minimum_day"])
-		assertEquals("true", timerPayload.parameters["muscle_memory_bonus_applied"])
+		assertEquals("live_workout", liveWorkoutPayload.parameters["source"])
+		assertEquals("WEIGHTLIFTING", liveWorkoutPayload.parameters["modality"])
+		assertEquals("false", liveWorkoutPayload.parameters["is_minimum_day"])
+		assertEquals("true", liveWorkoutPayload.parameters["muscle_memory_bonus_applied"])
 	}
 
 	@Test
-	fun twoTapRetroSourcePreservesModalityWhenNotHealthKitDerived() {
+	fun retroactiveLogSourcePreservesModalityWhenNotHealthKitDerived() {
 		val event = AnalyticsEvent.WorkoutLogged(
-			source = WorkoutLoggedSource.TwoTapRetro(modality = "YOGA", isMinimumDay = true),
+			source = WorkoutLoggedSource.RetroactiveLog(modality = "YOGA", isMinimumDay = true),
 			muscleMemoryBonusApplied = false,
 		)
 
 		val retroPayload = AnalyticsGuardrailMapper.toPayload(event)
 
-		assertEquals("2_tap_retro", retroPayload.parameters["source"])
+		assertEquals("retroactive_log", retroPayload.parameters["source"])
 		assertEquals("YOGA", retroPayload.parameters["modality"])
 		assertEquals("true", retroPayload.parameters["is_minimum_day"])
 		assertEquals("false", retroPayload.parameters["muscle_memory_bonus_applied"])
@@ -236,7 +236,7 @@ class AnalyticsTest {
 		)
 		adapter.track(
 			event = AnalyticsEvent.WorkoutLogged(
-				source = WorkoutLoggedSource.TwoTapRetro(modality = "WALKING", isMinimumDay = true),
+				source = WorkoutLoggedSource.RetroactiveLog(modality = "WALKING", isMinimumDay = true),
 				muscleMemoryBonusApplied = false,
 			),
 			isHealthKitBackedSteps = true,

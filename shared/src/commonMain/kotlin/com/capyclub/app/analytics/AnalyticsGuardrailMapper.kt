@@ -102,11 +102,11 @@ object AnalyticsGuardrailMapper {
 					put("source", clean.source.wireName)
 					if (!isHealthKitBackedSteps) {
 						when (val source = clean.source) {
-							is WorkoutLoggedSource.Timer -> {
+							is WorkoutLoggedSource.LiveWorkout -> {
 								put("modality", source.modality)
 								put("is_minimum_day", source.isMinimumDay.toString())
 							}
-							is WorkoutLoggedSource.TwoTapRetro -> {
+							is WorkoutLoggedSource.RetroactiveLog -> {
 								put("modality", source.modality)
 								put("is_minimum_day", source.isMinimumDay.toString())
 							}
