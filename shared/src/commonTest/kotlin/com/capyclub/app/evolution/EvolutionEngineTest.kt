@@ -1,6 +1,8 @@
 package com.capyclub.app.evolution
 
+import com.capyclub.app.model.PathAffinity
 import com.capyclub.app.model.SubscriptionTier
+import com.capyclub.app.model.WorkoutModality
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

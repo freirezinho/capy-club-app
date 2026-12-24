@@ -1,5 +1,7 @@
 package com.capyclub.app
 
+import com.capyclub.app.model.TimeConstants
+
 enum class StampLedgerReason {
 	BASE_WORKOUT,
 	BASE_WORKOUT_REVERSAL,
@@ -183,8 +185,8 @@ interface EconomyAndPauseEngine {
 	): SessionDeletionRecalculation
 
 	companion object {
-		const val TWO_HOURS_MS: Long = 2L * 60L * 60L * 1000L
-		const val DAY_MS: Long = 24L * 60L * 60L * 1000L
+		const val TWO_HOURS_MS: Long = 2L * TimeConstants.MILLIS_PER_HOUR
+		const val DAY_MS: Long = TimeConstants.DAY_MS
 		const val CHILLING_THRESHOLD_DAYS: Long = 4L
 		const val COZY_THRESHOLD_DAYS: Long = 14L
 

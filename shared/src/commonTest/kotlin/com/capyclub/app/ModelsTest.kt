@@ -8,6 +8,8 @@ import com.capyclub.app.model.CosmeticItem
 import com.capyclub.app.model.CosmeticUnlockRequirement
 import com.capyclub.app.model.StageAnchor
 import com.capyclub.app.model.SubscriptionTier
+import com.capyclub.app.model.TimeConstants
+import com.capyclub.app.model.WorkoutModality
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -69,5 +71,37 @@ class ModelsTest {
 		val actualPragmas = DatabaseConfig.pragmaStatements
 
 		assertEquals(expectedPragmas, actualPragmas)
+	}
+
+	@Test
+	fun workoutModalityFromWireNameParsesValidAndFallsBackToOther() {
+		val inputs = listOf("running", " WEIGHTLIFTING ", "YOGA", "unknown_sport", "")
+
+		val parsed = inputs.map(WorkoutModality::fromWireName)
+
+		assertEquals(
+			listOf(
+				WorkoutModality.RUNNING,
+				WorkoutModality.WEIGHTLIFTING,
+				WorkoutModality.YOGA,
+				WorkoutModality.OTHER,
+				WorkoutModality.OTHER,
+			),
+			parsed,
+		)
+	}
+
+	@Test
+	fun timeConstantsMatchExpectedMillis() {
+		val expected = listOf(1_000L, 60_000L, 3_600_000L, 86_400_000L)
+
+		val actual = listOf(
+			TimeConstants.MILLIS_PER_SECOND,
+			TimeConstants.MILLIS_PER_MINUTE,
+			TimeConstants.MILLIS_PER_HOUR,
+			TimeConstants.DAY_MS,
+		)
+
+		assertEquals(expected, actual)
 	}
 }

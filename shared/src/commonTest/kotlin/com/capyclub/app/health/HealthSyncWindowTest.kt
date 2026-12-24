@@ -1,5 +1,6 @@
 package com.capyclub.app.health
 
+import com.capyclub.app.model.WorkoutModality
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -106,7 +107,7 @@ class HealthSyncWindowTest {
 				startedAtEpochMs = startedAt,
 				endedAtEpochMs = now,
 				durationSeconds = 1_800,
-				rawActivityType = "RUNNING",
+				modality = WorkoutModality.RUNNING,
 			)
 
 		assertNull(sample.sourceName)
@@ -120,7 +121,7 @@ class HealthSyncWindowTest {
 				startedAtEpochMs = now - 1_800_000L,
 				endedAtEpochMs = now,
 				durationSeconds = 1_800,
-				rawActivityType = "RUNNING",
+				modality = WorkoutModality.RUNNING,
 			)
 		val steps = HealthStepSummary(dateIso = "2026-12-22", stepCount = 4_200, source = StepSource.HEALTH_KIT)
 		val fakeSource =

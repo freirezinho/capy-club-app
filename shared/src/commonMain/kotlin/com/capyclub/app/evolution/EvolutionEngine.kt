@@ -1,5 +1,6 @@
 package com.capyclub.app.evolution
 
+import com.capyclub.app.model.PathAffinity
 import com.capyclub.app.model.SubscriptionTier
 
 /** Pure domain engine for evolution progression, branch inference, and path-switch eligibility. */

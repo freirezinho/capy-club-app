@@ -182,6 +182,52 @@ struct CPYHealthKitAdapterTests {
 		#expect(result.anchorData == outputAnchor)
 	}
 
+	@Test func fetchWorkouts_passesThroughAnchorSinceWhenAfterOnboardedAt() async throws {
+		let store = CPYMockHealthStoreClient()
+		let onboarded = Self.now.addingTimeInterval(-30 * Self.day)
+		let anchorSince = Self.now.addingTimeInterval(-Self.day)
+		let beforeAnchor = CPYHealthWorkoutSample(
+			externalUUID: "before-anchor",
+			startedAt: Self.now.addingTimeInterval(-3 * Self.day),
+			endedAt: Self.now.addingTimeInterval(-2 * Self.day),
+			durationSeconds: 1_800,
+			rawActivityType: "RUNNING"
+		)
+		let afterAnchor = CPYHealthWorkoutSample(
+			externalUUID: "after-anchor",
+			startedAt: Self.now.addingTimeInterval(-3_600),
+			endedAt: Self.now,
+			durationSeconds: 3_600,
+			rawActivityType: "CYCLING"
+		)
+		store.workoutBatch = CPYHealthWorkoutBatch(samples: [beforeAnchor, afterAnchor], anchorData: nil)
+		let adapter = makeAdapter(store: store, pedometer: CPYMockPedometerClient())
+
+		let result = try await adapter.fetchWorkouts(
+			onboardedAt: onboarded,
+			anchorData: nil,
+			anchorSince: anchorSince
+		)
+
+		#expect(store.lastSinceDate == anchorSince)
+		#expect(result.samples == [afterAnchor])
+	}
+
+	@Test func fetchWorkouts_clampsAnchorSinceBeforeOnboardedAt() async throws {
+		let store = CPYMockHealthStoreClient()
+		let onboarded = Self.now.addingTimeInterval(-2 * Self.day)
+		let anchorSince = Self.now.addingTimeInterval(-10 * Self.day)
+		let adapter = makeAdapter(store: store, pedometer: CPYMockPedometerClient())
+
+		_ = try await adapter.fetchWorkouts(
+			onboardedAt: onboarded,
+			anchorData: nil,
+			anchorSince: anchorSince
+		)
+
+		#expect(store.lastSinceDate == onboarded)
+	}
+
 	@Test func fetchWorkouts_returnsEmptyWhenUnavailable() async throws {
 		let store = CPYMockHealthStoreClient()
 		store.isHealthDataAvailable = false
