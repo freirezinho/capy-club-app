@@ -2,11 +2,11 @@ package com.capyclub.app
 
 /**
  * Domain engine responsible for validating, capping, classifying, and deduplicating workout sessions
- * across in-app timer, retroactive two-tap, daily steps, and external health-sync sources.
+ * across in-app active workout, retroactive log, daily steps, and external health-sync sources.
  */
 interface WorkoutIngestionEngine {
 	/**
-	 * Validates a synchronous in-app timer session and applies the adaptive outlier duration cap.
+	 * Validates a synchronous in-app active workout session and applies the adaptive outlier duration cap.
 	 */
 	fun ingestSyncTrainingSession(
 		input: SyncTrainingSessionInput,
@@ -14,7 +14,7 @@ interface WorkoutIngestionEngine {
 	): IngestionResult
 
 	/**
-	 * Validates a retroactive two-tap session log, accepting entries only for [todayIso].
+	 * Validates a retroactive session log, accepting entries only for [todayIso].
 	 */
 	fun ingestRetroactiveTrainingSession(
 		modality: String,
@@ -81,7 +81,7 @@ class DefaultWorkoutIngestionEngine(private val config: IngestionConfig = Ingest
 		input: SyncTrainingSessionInput,
 		historicalSessions: List<ExistingSessionRecord>,
 	): IngestionResult {
-		if (input.durationSeconds < config.minTimerDurationSeconds) {
+		if (input.durationSeconds < config.minActiveWorkoutDurationSeconds) {
 			return IngestionResult.Rejected(RejectionReason.DURATION_UNDER_TWO_MINUTES)
 		}
 
@@ -95,11 +95,11 @@ class DefaultWorkoutIngestionEngine(private val config: IngestionConfig = Ingest
 
 		val session =
 			ValidatedSession(
-				source = SessionSource.TIMER,
+				source = SessionSource.ACTIVE_WORKOUT,
 				modality = input.modality,
 				isMinimumDay =
 				isMinimumDay(
-					source = SessionSource.TIMER,
+					source = SessionSource.ACTIVE_WORKOUT,
 					modality = input.modality,
 					durationSeconds = recordedDuration,
 				),
@@ -127,11 +127,11 @@ class DefaultWorkoutIngestionEngine(private val config: IngestionConfig = Ingest
 
 		return IngestionResult.Accepted(
 			ValidatedSession(
-				source = SessionSource.TWO_TAP,
+				source = SessionSource.RETROACTIVE_LOG,
 				modality = modality,
 				isMinimumDay =
 				isMinimumDay(
-					source = SessionSource.TWO_TAP,
+					source = SessionSource.RETROACTIVE_LOG,
 					modality = modality,
 					durationSeconds = 0L,
 				),
@@ -345,8 +345,8 @@ class DefaultWorkoutIngestionEngine(private val config: IngestionConfig = Ingest
 
 	private fun isMinimumDay(source: SessionSource, modality: String, durationSeconds: Long): Boolean = when (source) {
 		SessionSource.STEPS_MIN_DAY -> true
-		SessionSource.TWO_TAP -> modality == WorkoutIngestionEngine.MODALITY_MOBILITY
-		SessionSource.TIMER, SessionSource.HEALTH_SYNC ->
+		SessionSource.RETROACTIVE_LOG -> modality == WorkoutIngestionEngine.MODALITY_MOBILITY
+		SessionSource.ACTIVE_WORKOUT, SessionSource.HEALTH_SYNC ->
 			modality == WorkoutIngestionEngine.MODALITY_MOBILITY ||
 				(
 					modality == WorkoutIngestionEngine.MODALITY_WALKING &&
@@ -355,7 +355,7 @@ class DefaultWorkoutIngestionEngine(private val config: IngestionConfig = Ingest
 	}
 
 	private fun SessionSource.isTimedForOverlap(): Boolean =
-		this == SessionSource.TIMER || this == SessionSource.HEALTH_SYNC
+		this == SessionSource.ACTIVE_WORKOUT || this == SessionSource.HEALTH_SYNC
 
 	private fun overlapsWithinWindow(startA: Long, endA: Long, startB: Long, endB: Long, windowMs: Long): Boolean =
 		startA <= endB + windowMs && endA >= startB - windowMs
