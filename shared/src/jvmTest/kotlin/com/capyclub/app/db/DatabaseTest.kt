@@ -14,7 +14,7 @@ class DatabaseTest {
 
 	private fun insertSession(db: CapyClubDatabase, id: String, ended: Long = 1000, uuid: String? = null) =
 		db.sessionsQueries.insertSession(
-			id, "TIMER", "STRENGTH", 0, ended - 600, ended, 600, 500, 100, uuid, "2026-01-01", ended,
+			id, "LIVE_WORKOUT", "STRENGTH", 0, ended - 600, ended, 600, 500, 100, uuid, "2026-01-01", ended,
 		)
 
 	@Test

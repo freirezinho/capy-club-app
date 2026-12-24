@@ -15,7 +15,7 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun syncTrainingSessionRejectsUnderTwoMinutes() {
-		val inputs = listOf(0L, 1L, 119L).map { activeWorkoutInput(durationSeconds = it) }
+		val inputs = listOf(0L, 1L, 119L).map { liveWorkoutInput(durationSeconds = it) }
 
 		val results = inputs.map { engine.ingestSyncTrainingSession(it, historicalSessions = emptyList()) }
 
@@ -29,12 +29,12 @@ class WorkoutIngestionEngineTest {
 
 	@Test
 	fun syncTrainingSessionAcceptsExactlyTwoMinutes() {
-		val input = activeWorkoutInput(durationSeconds = 120L, activeSeconds = 100L, restSeconds = 20L)
+		val input = liveWorkoutInput(durationSeconds = 120L, activeSeconds = 100L, restSeconds = 20L)
 
 		val result = engine.ingestSyncTrainingSession(input, historicalSessions = emptyList())
 
 		val accepted = assertIs<IngestionResult.Accepted>(result)
-		assertEquals(SessionSource.ACTIVE_WORKOUT, accepted.session.source)
+		assertEquals(SessionSource.LIVE_WORKOUT, accepted.session.source)
 		assertEquals(120L, accepted.session.durationSeconds)
 		assertEquals(100L, accepted.session.activeSeconds)
 		assertEquals(20L, accepted.session.restSeconds)
@@ -45,9 +45,9 @@ class WorkoutIngestionEngineTest {
 	fun adaptiveCapDefaultsTo90MinutesWithFewerThanThreeUncappedSessions() {
 		val history =
 			listOf(
-				existingSession("s1", SessionSource.ACTIVE_WORKOUT, 0L, 30L * 60L),
-				existingSession("s2", SessionSource.ACTIVE_WORKOUT, 1L, 45L * 60L),
-				existingSession("s3", SessionSource.ACTIVE_WORKOUT, 2L, 180L * 60L, wasCappedOutlier = true),
+				existingSession("s1", SessionSource.LIVE_WORKOUT, 0L, 30L * 60L),
+				existingSession("s2", SessionSource.LIVE_WORKOUT, 1L, 45L * 60L),
+				existingSession("s3", SessionSource.LIVE_WORKOUT, 2L, 180L * 60L, wasCappedOutlier = true),
 			)
 
 		val capSeconds = engine.computeAdaptiveCapSeconds(history)
@@ -59,11 +59,11 @@ class WorkoutIngestionEngineTest {
 	fun syncTrainingSessionCapsOutlierAtDefault90MinutesWhenHistoryHasFewerThanThreeUncappedSessions() {
 		val history =
 			listOf(
-				existingSession("s1", SessionSource.ACTIVE_WORKOUT, 0L, 30L * 60L),
-				existingSession("s2", SessionSource.ACTIVE_WORKOUT, 1L, 45L * 60L),
-				existingSession("s3", SessionSource.ACTIVE_WORKOUT, 2L, 180L * 60L, wasCappedOutlier = true),
+				existingSession("s1", SessionSource.LIVE_WORKOUT, 0L, 30L * 60L),
+				existingSession("s2", SessionSource.LIVE_WORKOUT, 1L, 45L * 60L),
+				existingSession("s3", SessionSource.LIVE_WORKOUT, 2L, 180L * 60L, wasCappedOutlier = true),
 			)
-		val input = activeWorkoutInput(durationSeconds = 120L * 60L, activeSeconds = 110L * 60L, restSeconds = 10L * 60L)
+		val input = liveWorkoutInput(durationSeconds = 120L * 60L, activeSeconds = 110L * 60L, restSeconds = 10L * 60L)
 
 		val result = engine.ingestSyncTrainingSession(input, history)
 
@@ -79,7 +79,7 @@ class WorkoutIngestionEngineTest {
 	fun adaptiveCapDoublesMedianForOddUncappedHistory() {
 		val oddHistory =
 			listOf(40L, 50L, 60L).mapIndexed { i, mins ->
-				existingSession("o$i", SessionSource.ACTIVE_WORKOUT, i * 100L, mins * 60L)
+				existingSession("o$i", SessionSource.LIVE_WORKOUT, i * 100L, mins * 60L)
 			}
 
 		val capSeconds = engine.computeAdaptiveCapSeconds(oddHistory)
@@ -91,7 +91,7 @@ class WorkoutIngestionEngineTest {
 	fun adaptiveCapDoublesMedianForEvenUncappedHistory() {
 		val evenHistory =
 			listOf(40L, 50L, 60L, 70L).mapIndexed { i, mins ->
-				existingSession("e$i", SessionSource.ACTIVE_WORKOUT, i * 100L, mins * 60L)
+				existingSession("e$i", SessionSource.LIVE_WORKOUT, i * 100L, mins * 60L)
 			}
 
 		val capSeconds = engine.computeAdaptiveCapSeconds(evenHistory)
@@ -103,7 +103,7 @@ class WorkoutIngestionEngineTest {
 	fun adaptiveCapClampsLowerBoundTo60Minutes() {
 		val lowHistory =
 			listOf(10L, 15L, 20L).mapIndexed { i, mins ->
-				existingSession("l$i", SessionSource.ACTIVE_WORKOUT, i * 100L, mins * 60L)
+				existingSession("l$i", SessionSource.LIVE_WORKOUT, i * 100L, mins * 60L)
 			}
 
 		val capSeconds = engine.computeAdaptiveCapSeconds(lowHistory)
@@ -115,10 +115,10 @@ class WorkoutIngestionEngineTest {
 	fun adaptiveCapClampsUpperBoundTo180MinutesExcludingOutliers() {
 		val highWithOutliers =
 			listOf(
-				existingSession("h1", SessionSource.ACTIVE_WORKOUT, 0L, 100L * 60L),
-				existingSession("h2", SessionSource.ACTIVE_WORKOUT, 1L, 110L * 60L),
-				existingSession("h3", SessionSource.ACTIVE_WORKOUT, 2L, 120L * 60L),
-				existingSession("h4", SessionSource.ACTIVE_WORKOUT, 3L, 500L * 60L, wasCappedOutlier = true),
+				existingSession("h1", SessionSource.LIVE_WORKOUT, 0L, 100L * 60L),
+				existingSession("h2", SessionSource.LIVE_WORKOUT, 1L, 110L * 60L),
+				existingSession("h3", SessionSource.LIVE_WORKOUT, 2L, 120L * 60L),
+				existingSession("h4", SessionSource.LIVE_WORKOUT, 3L, 500L * 60L, wasCappedOutlier = true),
 			)
 
 		val capSeconds = engine.computeAdaptiveCapSeconds(highWithOutliers)
@@ -130,11 +130,11 @@ class WorkoutIngestionEngineTest {
 	fun adaptiveCapExcludesOutliersFromMedian() {
 		val history =
 			listOf(
-				existingSession("u1", SessionSource.ACTIVE_WORKOUT, 0L, 35L * 60L),
-				existingSession("u2", SessionSource.ACTIVE_WORKOUT, 1L, 40L * 60L),
-				existingSession("u3", SessionSource.ACTIVE_WORKOUT, 2L, 45L * 60L),
-				existingSession("c1", SessionSource.ACTIVE_WORKOUT, 3L, 180L * 60L, wasCappedOutlier = true),
-				existingSession("c2", SessionSource.ACTIVE_WORKOUT, 4L, 180L * 60L, wasCappedOutlier = true),
+				existingSession("u1", SessionSource.LIVE_WORKOUT, 0L, 35L * 60L),
+				existingSession("u2", SessionSource.LIVE_WORKOUT, 1L, 40L * 60L),
+				existingSession("u3", SessionSource.LIVE_WORKOUT, 2L, 45L * 60L),
+				existingSession("c1", SessionSource.LIVE_WORKOUT, 3L, 180L * 60L, wasCappedOutlier = true),
+				existingSession("c2", SessionSource.LIVE_WORKOUT, 4L, 180L * 60L, wasCappedOutlier = true),
 			)
 
 		val capSeconds = engine.computeAdaptiveCapSeconds(history)
@@ -195,8 +195,8 @@ class WorkoutIngestionEngineTest {
 	}
 
 	@Test
-	fun minimumDayClassifiesActiveWorkoutWalkAt15MinutesAsTrue() {
-		val input = activeWorkoutInput(modality = "WALKING", durationSeconds = 900L)
+	fun minimumDayClassifiesLiveWorkoutWalkAt15MinutesAsTrue() {
+		val input = liveWorkoutInput(modality = "WALKING", durationSeconds = 900L)
 
 		val result = engine.ingestSyncTrainingSession(input, emptyList())
 
@@ -205,8 +205,8 @@ class WorkoutIngestionEngineTest {
 	}
 
 	@Test
-	fun minimumDayClassifiesActiveWorkoutWalkOver15MinutesAsFalse() {
-		val input = activeWorkoutInput(modality = "WALKING", durationSeconds = 901L)
+	fun minimumDayClassifiesLiveWorkoutWalkOver15MinutesAsFalse() {
+		val input = liveWorkoutInput(modality = "WALKING", durationSeconds = 901L)
 
 		val result = engine.ingestSyncTrainingSession(input, emptyList())
 
@@ -215,8 +215,8 @@ class WorkoutIngestionEngineTest {
 	}
 
 	@Test
-	fun minimumDayClassifiesActiveWorkoutMobilityAsTrue() {
-		val input = activeWorkoutInput(modality = "MOBILITY", durationSeconds = 1_800L)
+	fun minimumDayClassifiesLiveWorkoutMobilityAsTrue() {
+		val input = liveWorkoutInput(modality = "MOBILITY", durationSeconds = 1_800L)
 
 		val result = engine.ingestSyncTrainingSession(input, emptyList())
 
@@ -367,7 +367,7 @@ class WorkoutIngestionEngineTest {
 	fun overlapDeduplicationUsesPlusMinus30mWindowOnlyAgainstTimedSessions() {
 		val existing =
 			listOf(
-				existingSession("active-1", SessionSource.ACTIVE_WORKOUT, 60L, 30L * 60L),
+				existingSession("live-1", SessionSource.LIVE_WORKOUT, 60L, 30L * 60L),
 				existingSession("retroactive-1", SessionSource.RETROACTIVE_LOG, 200L, 0L),
 				existingSession("steps-1", SessionSource.STEPS_MIN_DAY, 300L, 0L),
 			)
@@ -393,12 +393,12 @@ class WorkoutIngestionEngineTest {
 	fun batchClaimResolvesOverridesSkipsDuplicatesAndTracksMostRecentSession() {
 		val existing =
 			listOf(
-				existingSession("active-1", SessionSource.ACTIVE_WORKOUT, 0L, 30L * 60L),
+				existingSession("live-1", SessionSource.LIVE_WORKOUT, 0L, 30L * 60L),
 				existingSession("imp-1", SessionSource.HEALTH_SYNC, 500L, 30L * 60L, externalHealthUuid = "already-in-db"),
 			)
 		val items =
 			listOf(
-				ExternalClaimItem(external("dup-active", "RUNNING", 50L, 20L * 60L)),
+				ExternalClaimItem(external("dup-live", "RUNNING", 50L, 20L * 60L)),
 				ExternalClaimItem(external("dismissed", "RUNNING", 120L, 20L * 60L)),
 				ExternalClaimItem(external("already-in-db", "RUNNING", 500L, 30L * 60L)),
 				ExternalClaimItem(external("short-auto-walk", "WALKING", 200L, 300L, isAutoDetected = true)),
@@ -427,7 +427,7 @@ class WorkoutIngestionEngineTest {
 
 		assertEquals(
 			listOf(
-				SkippedExternalItem("dup-active", ExternalSkipReason.DUPLICATE_WITHIN_WINDOW),
+				SkippedExternalItem("dup-live", ExternalSkipReason.DUPLICATE_WITHIN_WINDOW),
 				SkippedExternalItem("dismissed", ExternalSkipReason.DISMISSED),
 				SkippedExternalItem("already-in-db", ExternalSkipReason.ALREADY_IMPORTED),
 				SkippedExternalItem("short-auto-walk", ExternalSkipReason.AUTO_WALK_UNDER_TEN_MINUTES),
@@ -438,7 +438,7 @@ class WorkoutIngestionEngineTest {
 		)
 	}
 
-	private fun activeWorkoutInput(
+	private fun liveWorkoutInput(
 		modality: String = "WEIGHTLIFTING",
 		durationSeconds: Long,
 		activeSeconds: Long = durationSeconds,

@@ -1,7 +1,7 @@
 package com.capyclub.app
 
 enum class SessionSource {
-	ACTIVE_WORKOUT,
+	LIVE_WORKOUT,
 	RETROACTIVE_LOG,
 	HEALTH_SYNC,
 	STEPS_MIN_DAY,
@@ -24,7 +24,7 @@ enum class ExternalSkipReason {
 /**
  * Thresholds and guardrails governing workout session validation, adaptive capping, and deduplication.
  *
- * @property minActiveWorkoutDurationSeconds Minimum duration in seconds required for an active workout session to be accepted.
+ * @property minLiveWorkoutDurationSeconds Minimum duration in seconds required for a live workout session to be accepted.
  * @property adaptiveCapMinSeconds Lower bound in seconds for the adaptive outlier duration cap.
  * @property adaptiveCapMaxSeconds Upper bound in seconds for the adaptive outlier duration cap.
  * @property adaptiveCapDefaultSeconds Fallback cap in seconds used when fewer than [adaptiveCapMinHistoryCount] uncapped sessions exist.
@@ -36,7 +36,7 @@ enum class ExternalSkipReason {
  * @property dedupWindowMillis Tolerance window in milliseconds around timed session boundaries used for overlap deduplication.
  */
 data class IngestionConfig(
-	val minActiveWorkoutDurationSeconds: Long = 120L,
+	val minLiveWorkoutDurationSeconds: Long = 120L,
 	val adaptiveCapMinSeconds: Long = 60L * 60L,
 	val adaptiveCapMaxSeconds: Long = 180L * 60L,
 	val adaptiveCapDefaultSeconds: Long = 90L * 60L,
@@ -72,7 +72,7 @@ data class ExistingSessionRecord(
 )
 
 /**
- * Raw payload produced by an in-app active workout before validation and adaptive capping.
+ * Raw payload produced by an in-app live workout before validation and adaptive capping.
  *
  * @property modality Workout modality identifier (for example `WALKING` or `MOBILITY`).
  * @property startedAtEpochMs Workout start timestamp in epoch milliseconds.
