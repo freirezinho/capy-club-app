@@ -80,9 +80,9 @@ struct CapyClubSharedSmokeTests {
 		let optionalInt: Int? = 42
 		let optionalInt64: Int64? = 99_999
 
-		let roundTrippedDate = Date(cpyEpochMs: originalDate.cpyEpochMs)
-		let roundTrippedInt = optionalInt.cpyKotlinInt.cpySwiftInt
-		let roundTrippedInt64 = optionalInt64.cpyKotlinLong.cpySwiftInt64
+		let roundTrippedDate = Date.cpy.from(epochMs: originalDate.cpy.epochMs)
+		let roundTrippedInt = optionalInt.cpy.kotlinInt.cpy.swiftInt
+		let roundTrippedInt64 = optionalInt64.cpy.kotlinLong.cpy.swiftInt64
 
 		#expect(abs(roundTrippedDate.timeIntervalSince1970 - originalDate.timeIntervalSince1970) < 0.001)
 		#expect(roundTrippedInt == 42)
