@@ -15,9 +15,9 @@ enum CPYColor {
 		static let activeFillOnDark: UInt32 = 0xF08A68
 	}
 
-	static let activeFill = UIColor(hex: Hex.activeFill)
-	static let minimumDayRing = UIColor(hex: Hex.minimumDayRing)
-	static let onActiveFill = UIColor(hex: Hex.onActiveFill)
+	static let activeFill = UIColor.cpy.color(hex: Hex.activeFill)
+	static let minimumDayRing = UIColor.cpy.color(hex: Hex.minimumDayRing)
+	static let onActiveFill = UIColor.cpy.color(hex: Hex.onActiveFill)
 
 	static let background = dynamic(light: Hex.background, dark: Hex.backgroundDark)
 	static let textPrimary = dynamic(light: Hex.textPrimary, dark: Hex.textPrimaryDark)
@@ -26,20 +26,8 @@ enum CPYColor {
 
 	private static func dynamic(light: UInt32, dark: UInt32) -> UIColor {
 		UIColor { traits in
-			UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
+			UIColor.cpy.color(hex: traits.userInterfaceStyle == .dark ? dark : light)
 		}
-	}
-}
-
-public extension UIColor {
-	/// Creates a color from a 24-bit RGB hex literal (`0xRRGGBB`) and optional alpha (`0...1`).
-	convenience init(hex: UInt32, alpha: CGFloat = 1) {
-		self.init(
-			red: CGFloat((hex >> 16) & 0xFF) / 255,
-			green: CGFloat((hex >> 8) & 0xFF) / 255,
-			blue: CGFloat(hex & 0xFF) / 255,
-			alpha: alpha
-		)
 	}
 }
 
