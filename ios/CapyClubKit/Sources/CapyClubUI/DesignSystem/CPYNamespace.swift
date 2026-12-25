@@ -38,4 +38,14 @@ public extension CPYNamespace where Base == UIColor.Type {
 	var textSecondary: UIColor { CPYColor.textSecondary }
 	/// Adaptive accent text color tuned for contrast on `background`.
 	var accentText: UIColor { CPYColor.accentText }
+
+	/// Creates a color from a 24-bit RGB hex literal (`0xRRGGBB`) and optional alpha (`0...1`).
+	func color(hex: UInt32, alpha: CGFloat = 1) -> UIColor {
+		UIColor(
+			red: CGFloat((hex >> 16) & 0xFF) / 255,
+			green: CGFloat((hex >> 8) & 0xFF) / 255,
+			blue: CGFloat(hex & 0xFF) / 255,
+			alpha: alpha
+		)
+	}
 }

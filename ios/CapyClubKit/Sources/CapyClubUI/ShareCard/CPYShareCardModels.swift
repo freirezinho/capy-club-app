@@ -102,25 +102,25 @@ public struct CPYShareCardPalette: Equatable, Sendable {
 	}
 
 	/// Primary card canvas background color.
-	public var background: UIColor { UIColor(hex: backgroundHex) }
+	public var background: UIColor { UIColor.cpy.color(hex: backgroundHex) }
 	/// Secondary elevated surface color.
-	public var surface: UIColor { UIColor(hex: surfaceHex) }
+	public var surface: UIColor { UIColor.cpy.color(hex: surfaceHex) }
 	/// Primary headline and mascot name color.
-	public var foreground: UIColor { UIColor(hex: foregroundHex) }
+	public var foreground: UIColor { UIColor.cpy.color(hex: foregroundHex) }
 	/// Secondary caption and stage badge text color.
-	public var secondaryForeground: UIColor { UIColor(hex: secondaryForegroundHex) }
+	public var secondaryForeground: UIColor { UIColor.cpy.color(hex: secondaryForegroundHex) }
 	/// Accent pill fill and highlight color.
-	public var accent: UIColor { UIColor(hex: accentHex) }
+	public var accent: UIColor { UIColor.cpy.color(hex: accentHex) }
 	/// Foreground text color rendered on top of ``accent``.
-	public var onAccent: UIColor { UIColor(hex: onAccentHex) }
+	public var onAccent: UIColor { UIColor.cpy.color(hex: onAccentHex) }
 	/// Discrete bottom watermark text color.
-	public var watermark: UIColor { UIColor(hex: watermarkHex) }
+	public var watermark: UIColor { UIColor.cpy.color(hex: watermarkHex) }
 	/// Soft backdrop halo behind the mascot stage.
-	public var stageHalo: UIColor { UIColor(hex: stageHaloHex) }
+	public var stageHalo: UIColor { UIColor.cpy.color(hex: stageHaloHex) }
 	/// Mascot silhouette body fill color.
-	public var mascotBody: UIColor { UIColor(hex: mascotBodyHex) }
+	public var mascotBody: UIColor { UIColor.cpy.color(hex: mascotBodyHex) }
 	/// Mascot silhouette facial and outline detail color.
-	public var mascotDetail: UIColor { UIColor(hex: mascotDetailHex) }
+	public var mascotDetail: UIColor { UIColor.cpy.color(hex: mascotDetailHex) }
 }
 
 /// Visual theme options for an offline 9:16 shareable card.
