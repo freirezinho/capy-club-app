@@ -1,6 +1,8 @@
+import CapyClubShared
 import Foundation
 
-/// Platform-native async HealthKit adapter with 7-day lookback clamping and `CMPedometer` fallback.
+/// Platform-native async HealthKit adapter delegating sync lower-bound clamping to KMP
+/// ``CPYHealthSyncWindow``, with `CMPedometer` fallback for daily steps.
 public final class CPYHealthKitAdapter: Sendable {
 	private let healthStore: CPYHealthStoreClient
 	private let pedometer: CPYPedometerClient
@@ -61,14 +63,15 @@ public final class CPYHealthKitAdapter: Sendable {
 		guard healthStore.isHealthDataAvailable else {
 			return CPYHealthWorkoutBatch(samples: [], anchorData: anchorData)
 		}
-		let since = CPYHealthSyncWindow.effectiveSinceDate(
-			now: now(),
-			onboardedAt: onboardedAt,
-			anchorSince: anchorSince,
-			lookbackDays: lookbackDays
+		let sinceMs = CPYHealthSyncWindow.shared.effectiveSinceEpochMs(
+			nowEpochMs: now().cpy.epochMs,
+			onboardedAtEpochMs: onboardedAt.cpy.epochMs,
+			anchorSinceEpochMs: anchorSince.cpy.epochMsKotlinLong,
+			lookbackDays: Int64(lookbackDays)
 		)
+		let since = Date.cpy.from(epochMs: sinceMs)
 		let batch = try await healthStore.executeAnchoredWorkoutQuery(since: since, anchorData: anchorData)
-		let clampedSamples = batch.samples.filter { $0.endedAt >= since }
+		let clampedSamples = batch.samples.filter { $0.endedAtEpochMs >= sinceMs }
 		return CPYHealthWorkoutBatch(samples: clampedSamples, anchorData: batch.anchorData)
 	}
 
@@ -82,10 +85,14 @@ public final class CPYHealthKitAdapter: Sendable {
 			do {
 				if let hkSteps = try await healthStore.fetchStepCount(from: bounds.start, to: bounds.end) {
 					if hkSteps > 0 {
-						return CPYHealthStepSummary(dateIso: dateIso, stepCount: hkSteps, source: .healthKit)
+						return CPYHealthStepSummary(dateIso: dateIso, stepCount: Int32(hkSteps), source: .healthKit)
 					}
 					if let fallback = await queryPedometerSteps(from: bounds.start, to: bounds.end), fallback > 0 {
-						return CPYHealthStepSummary(dateIso: dateIso, stepCount: fallback, source: .pedometerFallback)
+						return CPYHealthStepSummary(
+							dateIso: dateIso,
+							stepCount: Int32(fallback),
+							source: .pedometerFallback
+						)
 					}
 					return CPYHealthStepSummary(dateIso: dateIso, stepCount: 0, source: .healthKit)
 				}
@@ -94,7 +101,7 @@ public final class CPYHealthKitAdapter: Sendable {
 		}
 
 		if let fallback = await queryPedometerSteps(from: bounds.start, to: bounds.end) {
-			return CPYHealthStepSummary(dateIso: dateIso, stepCount: fallback, source: .pedometerFallback)
+			return CPYHealthStepSummary(dateIso: dateIso, stepCount: Int32(fallback), source: .pedometerFallback)
 		}
 		return CPYHealthStepSummary(dateIso: dateIso, stepCount: 0, source: .unavailable)
 	}

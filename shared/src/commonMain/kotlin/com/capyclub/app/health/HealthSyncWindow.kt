@@ -18,10 +18,9 @@ object HealthSyncWindow {
 	/**
 	 * Returns the effective lower-bound sync timestamp in Unix epoch milliseconds.
 	 *
-	 * Uses [anchorSinceEpochMs] when available, otherwise `nowEpochMs - lookbackDays * MILLIS_PER_DAY`,
+	 * Uses [anchorSinceEpochMs] when available, otherwise `nowEpochMs - max(0, lookbackDays) * MILLIS_PER_DAY`,
 	 * and clamps the result so workouts ending before [onboardedAtEpochMs] are never synced.
-	 *
-	 * @throws IllegalArgumentException if [lookbackDays] is negative.
+	 * Negative [lookbackDays] values are safely clamped to `0`.
 	 */
 	fun effectiveSinceEpochMs(
 		nowEpochMs: Long,
@@ -29,8 +28,8 @@ object HealthSyncWindow {
 		anchorSinceEpochMs: Long? = null,
 		lookbackDays: Long = DEFAULT_LOOKBACK_DAYS,
 	): Long {
-		require(lookbackDays >= 0L) { "lookbackDays must be non-negative" }
-		val candidate = anchorSinceEpochMs ?: (nowEpochMs - lookbackDays * MILLIS_PER_DAY)
+		val safeLookbackDays = lookbackDays.coerceAtLeast(0L)
+		val candidate = anchorSinceEpochMs ?: (nowEpochMs - safeLookbackDays * MILLIS_PER_DAY)
 		return maxOf(candidate, onboardedAtEpochMs)
 	}
 }

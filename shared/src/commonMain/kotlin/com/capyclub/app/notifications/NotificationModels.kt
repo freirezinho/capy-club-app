@@ -74,6 +74,39 @@ data class NotificationPolicyConfig(
 		const val DEFAULT_TRIAL_REMINDER_LEAD_TIME_MS: Long = 2L * MS_PER_DAY
 		const val DEFAULT_RESPECTFUL_SILENCE_MIN_DAYS: Int = 5
 		const val DEFAULT_RESPECTFUL_SILENCE_MAX_DAYS: Int = 7
+
+		/**
+		 * Returns a valid [NotificationPolicyConfig] by safely clamping out-of-range inputs
+		 * without throwing, ensuring identical non-crashing behavior across Android and iOS.
+		 */
+		fun clamped(
+			trialReminderLeadTimeMs: Long = DEFAULT_TRIAL_REMINDER_LEAD_TIME_MS,
+			respectfulSilenceMinDays: Int = DEFAULT_RESPECTFUL_SILENCE_MIN_DAYS,
+			respectfulSilenceMaxDays: Int = DEFAULT_RESPECTFUL_SILENCE_MAX_DAYS,
+			dailyReminderWindowDays: Int = DEFAULT_RESPECTFUL_SILENCE_MIN_DAYS,
+		): NotificationPolicyConfig {
+			val safeMin = respectfulSilenceMinDays.coerceIn(
+				DEFAULT_RESPECTFUL_SILENCE_MIN_DAYS,
+				DEFAULT_RESPECTFUL_SILENCE_MAX_DAYS,
+			)
+			val safeMax = respectfulSilenceMaxDays.coerceIn(
+				safeMin,
+				DEFAULT_RESPECTFUL_SILENCE_MAX_DAYS,
+			)
+			val safeWindow = dailyReminderWindowDays.coerceIn(safeMin, safeMax)
+			val safeLeadTime =
+				if (trialReminderLeadTimeMs <= 0L) {
+					DEFAULT_TRIAL_REMINDER_LEAD_TIME_MS
+				} else {
+					trialReminderLeadTimeMs
+				}
+			return NotificationPolicyConfig(
+				trialReminderLeadTimeMs = safeLeadTime,
+				respectfulSilenceMinDays = safeMin,
+				respectfulSilenceMaxDays = safeMax,
+				dailyReminderWindowDays = safeWindow,
+			)
+		}
 	}
 }
 

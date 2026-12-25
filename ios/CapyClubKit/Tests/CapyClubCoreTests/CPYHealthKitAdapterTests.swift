@@ -1,4 +1,5 @@
-@testable import CapyClubUI
+@testable import CapyClubCore
+import CapyClubShared
 import Foundation
 import Testing
 #if canImport(HealthKit)
@@ -59,41 +60,74 @@ private final class CPYMockPedometerClient: CPYPedometerClient, @unchecked Senda
 
 @Suite("HealthKit sync window")
 struct CPYHealthSyncWindowTests {
-	private static let day: TimeInterval = 86_400
-	private static let now = Date(timeIntervalSince1970: 1_700_000_000)
+	private static let dayMs: Int64 = CPYHealthSyncWindow.shared.MILLIS_PER_DAY
+	private static let nowMs: Int64 = 1_700_000_000_000
 
 	@Test func usesSevenDayLookbackWhenOnboardedLongAgo() {
-		let onboarded = Self.now.addingTimeInterval(-30 * Self.day)
+		let onboardedMs = Self.nowMs - 30 * Self.dayMs
 
-		let since = CPYHealthSyncWindow.effectiveSinceDate(now: Self.now, onboardedAt: onboarded)
+		let sinceMs = CPYHealthSyncWindow.shared.effectiveSinceEpochMs(
+			nowEpochMs: Self.nowMs,
+			onboardedAtEpochMs: onboardedMs,
+			anchorSinceEpochMs: nil,
+			lookbackDays: 7
+		)
 
-		#expect(since == Self.now.addingTimeInterval(-7 * Self.day))
+		#expect(sinceMs == Self.nowMs - 7 * Self.dayMs)
 	}
 
 	@Test func clampsSevenDayLookbackToOnboardedAtForNewUser() {
-		let onboarded = Self.now.addingTimeInterval(-2 * Self.day)
+		let onboardedMs = Self.nowMs - 2 * Self.dayMs
 
-		let since = CPYHealthSyncWindow.effectiveSinceDate(now: Self.now, onboardedAt: onboarded)
+		let sinceMs = CPYHealthSyncWindow.shared.effectiveSinceEpochMs(
+			nowEpochMs: Self.nowMs,
+			onboardedAtEpochMs: onboardedMs,
+			anchorSinceEpochMs: nil,
+			lookbackDays: 7
+		)
 
-		#expect(since == onboarded)
+		#expect(sinceMs == onboardedMs)
 	}
 
 	@Test func prefersAnchorWhenAfterOnboardedAt() {
-		let onboarded = Self.now.addingTimeInterval(-30 * Self.day)
-		let anchor = Self.now.addingTimeInterval(-Self.day)
+		let onboardedMs = Self.nowMs - 30 * Self.dayMs
+		let anchorMs = Self.nowMs - Self.dayMs
 
-		let since = CPYHealthSyncWindow.effectiveSinceDate(now: Self.now, onboardedAt: onboarded, anchorSince: anchor)
+		let sinceMs = CPYHealthSyncWindow.shared.effectiveSinceEpochMs(
+			nowEpochMs: Self.nowMs,
+			onboardedAtEpochMs: onboardedMs,
+			anchorSinceEpochMs: KotlinLong(longLong: anchorMs),
+			lookbackDays: 7
+		)
 
-		#expect(since == anchor)
+		#expect(sinceMs == anchorMs)
 	}
 
 	@Test func clampsOldAnchorToOnboardedAt() {
-		let onboarded = Self.now.addingTimeInterval(-2 * Self.day)
-		let anchor = Self.now.addingTimeInterval(-10 * Self.day)
+		let onboardedMs = Self.nowMs - 2 * Self.dayMs
+		let anchorMs = Self.nowMs - 10 * Self.dayMs
 
-		let since = CPYHealthSyncWindow.effectiveSinceDate(now: Self.now, onboardedAt: onboarded, anchorSince: anchor)
+		let sinceMs = CPYHealthSyncWindow.shared.effectiveSinceEpochMs(
+			nowEpochMs: Self.nowMs,
+			onboardedAtEpochMs: onboardedMs,
+			anchorSinceEpochMs: KotlinLong(longLong: anchorMs),
+			lookbackDays: 7
+		)
 
-		#expect(since == onboarded)
+		#expect(sinceMs == onboardedMs)
+	}
+
+	@Test func clampsNegativeLookbackDaysToZero() {
+		let onboardedMs = Self.nowMs - Self.dayMs
+
+		let sinceMs = CPYHealthSyncWindow.shared.effectiveSinceEpochMs(
+			nowEpochMs: Self.nowMs,
+			onboardedAtEpochMs: onboardedMs,
+			anchorSinceEpochMs: nil,
+			lookbackDays: -3
+		)
+
+		#expect(sinceMs == Self.nowMs)
 	}
 }
 
@@ -117,6 +151,24 @@ struct CPYHealthKitAdapterTests {
 			pedometer: pedometer,
 			calendar: Self.utcCalendar,
 			now: { Self.now }
+		)
+	}
+
+	private func makeSample(
+		uuid: String,
+		startedAt: Date,
+		endedAt: Date,
+		durationSeconds: Int32,
+		modality: CPYWorkoutModality,
+		sourceName: String? = nil
+	) -> CPYHealthWorkoutSample {
+		CPYHealthWorkoutSample(
+			externalUuid: uuid,
+			startedAtEpochMs: startedAt.cpy.epochMs,
+			endedAtEpochMs: endedAt.cpy.epochMs,
+			durationSeconds: durationSeconds,
+			modality: modality,
+			sourceName: sourceName
 		)
 	}
 
@@ -154,19 +206,19 @@ struct CPYHealthKitAdapterTests {
 	@Test func fetchWorkouts_clampsLookbackAndFiltersPreOnboardingSamples() async throws {
 		let store = CPYMockHealthStoreClient()
 		let onboarded = Self.now.addingTimeInterval(-2 * Self.day)
-		let oldWorkout = CPYHealthWorkoutSample(
-			externalUUID: "old",
+		let oldWorkout = makeSample(
+			uuid: "old",
 			startedAt: Self.now.addingTimeInterval(-4 * Self.day),
 			endedAt: Self.now.addingTimeInterval(-3 * Self.day),
 			durationSeconds: 3_600,
-			rawActivityType: "RUNNING"
+			modality: .running
 		)
-		let validWorkout = CPYHealthWorkoutSample(
-			externalUUID: "valid",
+		let validWorkout = makeSample(
+			uuid: "valid",
 			startedAt: Self.now.addingTimeInterval(-3_600),
 			endedAt: Self.now,
 			durationSeconds: 3_600,
-			rawActivityType: "WEIGHTLIFTING",
+			modality: .weightlifting,
 			sourceName: "Apple Watch"
 		)
 		let inputAnchor = Data([0x01, 0x02])
@@ -186,19 +238,19 @@ struct CPYHealthKitAdapterTests {
 		let store = CPYMockHealthStoreClient()
 		let onboarded = Self.now.addingTimeInterval(-30 * Self.day)
 		let anchorSince = Self.now.addingTimeInterval(-Self.day)
-		let beforeAnchor = CPYHealthWorkoutSample(
-			externalUUID: "before-anchor",
+		let beforeAnchor = makeSample(
+			uuid: "before-anchor",
 			startedAt: Self.now.addingTimeInterval(-3 * Self.day),
 			endedAt: Self.now.addingTimeInterval(-2 * Self.day),
 			durationSeconds: 1_800,
-			rawActivityType: "RUNNING"
+			modality: .running
 		)
-		let afterAnchor = CPYHealthWorkoutSample(
-			externalUUID: "after-anchor",
+		let afterAnchor = makeSample(
+			uuid: "after-anchor",
 			startedAt: Self.now.addingTimeInterval(-3_600),
 			endedAt: Self.now,
 			durationSeconds: 3_600,
-			rawActivityType: "CYCLING"
+			modality: .cycling
 		)
 		store.workoutBatch = CPYHealthWorkoutBatch(samples: [beforeAnchor, afterAnchor], anchorData: nil)
 		let adapter = makeAdapter(store: store, pedometer: CPYMockPedometerClient())
@@ -234,7 +286,10 @@ struct CPYHealthKitAdapterTests {
 		let anchor = Data([0xAA])
 		let adapter = makeAdapter(store: store, pedometer: CPYMockPedometerClient())
 
-		let result = try await adapter.fetchWorkouts(onboardedAt: Self.now.addingTimeInterval(-Self.day), anchorData: anchor)
+		let result = try await adapter.fetchWorkouts(
+			onboardedAt: Self.now.addingTimeInterval(-Self.day),
+			anchorData: anchor
+		)
 
 		#expect(result.samples.isEmpty)
 		#expect(result.anchorData == anchor)
@@ -248,7 +303,9 @@ struct CPYHealthKitAdapterTests {
 
 		let summary = await adapter.fetchDailySteps(for: "2026-12-22")
 
-		#expect(summary == CPYHealthStepSummary(dateIso: "2026-12-22", stepCount: 5_400, source: .healthKit))
+		#expect(summary.dateIso == "2026-12-22")
+		#expect(summary.stepCount == 5_400)
+		#expect(summary.source == .healthKit)
 		#expect(pedometer.queryCallCount == 0)
 	}
 
@@ -261,7 +318,9 @@ struct CPYHealthKitAdapterTests {
 
 		let summary = await adapter.fetchDailySteps(for: "2026-12-22")
 
-		#expect(summary == CPYHealthStepSummary(dateIso: "2026-12-22", stepCount: 3_250, source: .pedometerFallback))
+		#expect(summary.dateIso == "2026-12-22")
+		#expect(summary.stepCount == 3_250)
+		#expect(summary.source == .pedometerFallback)
 		#expect(pedometer.queryCallCount == 1)
 	}
 
@@ -274,7 +333,9 @@ struct CPYHealthKitAdapterTests {
 
 		let summary = await adapter.fetchDailySteps(for: "2026-12-22")
 
-		#expect(summary == CPYHealthStepSummary(dateIso: "2026-12-22", stepCount: 4_100, source: .pedometerFallback))
+		#expect(summary.dateIso == "2026-12-22")
+		#expect(summary.stepCount == 4_100)
+		#expect(summary.source == .pedometerFallback)
 	}
 
 	@Test func fetchDailySteps_returnsUnavailableOnInvalidDate() async {
@@ -282,7 +343,9 @@ struct CPYHealthKitAdapterTests {
 
 		let summary = await adapter.fetchDailySteps(for: "not-a-date")
 
-		#expect(summary == CPYHealthStepSummary(dateIso: "not-a-date", stepCount: 0, source: .unavailable))
+		#expect(summary.dateIso == "not-a-date")
+		#expect(summary.stepCount == 0)
+		#expect(summary.source == .unavailable)
 	}
 
 	@Test func fetchDailySteps_returnsUnavailableWhenBothFail() async {
@@ -294,7 +357,9 @@ struct CPYHealthKitAdapterTests {
 
 		let summary = await adapter.fetchDailySteps(for: "2026-12-22")
 
-		#expect(summary == CPYHealthStepSummary(dateIso: "2026-12-22", stepCount: 0, source: .unavailable))
+		#expect(summary.dateIso == "2026-12-22")
+		#expect(summary.stepCount == 0)
+		#expect(summary.source == .unavailable)
 	}
 
 	#if canImport(HealthKit)
@@ -308,7 +373,7 @@ struct CPYHealthKitAdapterTests {
 			(.yoga, "YOGA"),
 			(.pilates, "PILATES"),
 			(.mindAndBody, "MOBILITY"),
-			(.other, "OTHER"),
+			(.other, "OTHER")
 		]
 
 		let mapped = cases.map { CPYHealthWorkoutMapper.modalityName(for: $0.0) }
