@@ -21,3 +21,6 @@ INSERT OR REPLACE INTO active_session_checkpoint(
 
 deleteCheckpoint:
 DELETE FROM active_session_checkpoint WHERE session_id = ?;
+
+deleteAllCheckpoints:
+DELETE FROM active_session_checkpoint;

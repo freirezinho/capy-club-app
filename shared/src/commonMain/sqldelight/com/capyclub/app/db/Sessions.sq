@@ -39,3 +39,13 @@ SELECT MAX(ended_at_epoch_ms) FROM sessions WHERE deleted_at IS NULL;
 
 softDeleteSession:
 UPDATE sessions SET deleted_at = :deletedAt, updated_at = :deletedAt WHERE id = :id;
+
+selectAllActiveSessions:
+SELECT * FROM sessions WHERE deleted_at IS NULL ORDER BY ended_at_epoch_ms ASC;
+
+selectSessionsInDateRange:
+SELECT * FROM sessions
+WHERE calendar_date_iso >= :startDateIso
+  AND calendar_date_iso <= :endDateIso
+  AND deleted_at IS NULL
+ORDER BY ended_at_epoch_ms ASC;
