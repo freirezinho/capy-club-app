@@ -55,6 +55,48 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep Pro Pass if you're enjoying it, or manage your subscription anytime in Settings." } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Continue com o Passe Pro se estiver curtindo ou gerencie sua assinatura quando quiser nos Ajustes." } }
       }
+    },
+    "shareCard.workoutsCount" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d workouts logged" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%d treinos registrados" } }
+      }
+    },
+    "shareCard.singleWorkout" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "1 workout logged" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "1 treino registrado" } }
+      }
+    },
+    "shareCard.watermark" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "CapyClub · Move at your pace" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "CapyClub · No seu ritmo" } }
+      }
+    },
+    "shareCard.stage.1" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stage 1 · Loaf" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Estágio 1 · Batatinha" } }
+      }
+    },
+    "shareCard.stage.2" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stage 2 · Strider" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Estágio 2 · Explorador" } }
+      }
+    },
+    "shareCard.stage.3A" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stage 3A · Mighty" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Estágio 3A · Forte" } }
+      }
+    },
+    "shareCard.stage.3B" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stage 3B · Agile" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Estágio 3B · Ágil" } }
+      }
     }
   }
 }
