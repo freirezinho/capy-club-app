@@ -1,8 +1,11 @@
 package com.capyclub.app.model
 
+import kotlin.native.ObjCName
+
 /**
  * Storage location for a cosmetic item's visual asset.
  */
+@ObjCName(name = "CPYCosmeticAssetSource", swiftName = "CPYCosmeticAssetSource", exact = true)
 sealed interface CosmeticAssetSource {
 	/**
 	 * Asset packaged inside the app bundle.
@@ -26,6 +29,7 @@ sealed interface CosmeticAssetSource {
  * @property source Where the asset file is loaded from.
  * @property anchorsByStageId Placement overrides keyed by evolution stage identifier.
  */
+@ObjCName(name = "CPYCosmeticAssetRef", swiftName = "CPYCosmeticAssetRef", exact = true)
 data class CosmeticAssetRef(
 	val itemId: String,
 	val source: CosmeticAssetSource,

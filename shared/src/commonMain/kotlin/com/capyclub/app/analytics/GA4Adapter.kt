@@ -1,5 +1,6 @@
 package com.capyclub.app.analytics
 
+import kotlin.native.ObjCName
 import kotlin.random.Random
 
 /**
@@ -9,11 +10,13 @@ import kotlin.random.Random
  * @property appInstanceId Anonymous app instance identifier for the current session scope.
  * @property params Merged user properties and sanitized event parameters.
  */
+@ObjCName(name = "CPYGA4Event", swiftName = "CPYGA4Event", exact = true)
 data class GA4Event(val name: String, val appInstanceId: String, val params: Map<String, String>)
 
 /**
  * Transport boundary for sending sanitized [GA4Event] instances.
  */
+@ObjCName(name = "CPYGA4Transport", swiftName = "CPYGA4Transport", exact = true)
 fun interface GA4Transport {
 	/**
 	 * Dispatches a single [event] to the underlying GA4 backend or fake.
@@ -26,6 +29,7 @@ fun interface GA4Transport {
  * for App Store Guideline 5.1.3 privacy stripping. Assumes host apps disable ATT, ad personalization,
  * and Google Signals.
  */
+@ObjCName(name = "CPYGA4Adapter", swiftName = "CPYGA4Adapter", exact = true)
 class GA4Adapter(
 	private val transport: GA4Transport,
 	private val isIos: Boolean = true,

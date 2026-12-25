@@ -1,6 +1,9 @@
 package com.capyclub.app.model
 
+import kotlin.native.ObjCName
+
 /** Training path affinity used to classify workout modalities and evolution branches. */
+@ObjCName(name = "CPYPathAffinity", swiftName = "CPYPathAffinity", exact = true)
 enum class PathAffinity {
 	STRENGTH,
 	AGILITY,
@@ -12,6 +15,7 @@ enum class PathAffinity {
  *
  * @property inferredAffinity Path affinity contributed by a full session of this modality.
  */
+@ObjCName(name = "CPYWorkoutModality", swiftName = "CPYWorkoutModality", exact = true)
 enum class WorkoutModality(val inferredAffinity: PathAffinity) {
 	WEIGHTLIFTING(PathAffinity.STRENGTH),
 	CALISTHENICS(PathAffinity.STRENGTH),

@@ -1,8 +1,11 @@
 package com.capyclub.app.analytics
 
+import kotlin.native.ObjCName
+
 /**
  * Typed analytics user property value that serializes to a wire-format string.
  */
+@ObjCName(name = "CPYAnalyticsValue", swiftName = "CPYAnalyticsValue", exact = true)
 sealed interface AnalyticsValue {
 	/**
 	 * String-valued user property.

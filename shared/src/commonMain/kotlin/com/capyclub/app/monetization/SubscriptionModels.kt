@@ -1,12 +1,14 @@
 package com.capyclub.app.monetization
 
 import com.capyclub.app.model.SubscriptionTier
+import kotlin.native.ObjCName
 
 /**
  * Billing plan tiers ordered by ascending entitlement priority.
  *
  * @property precedence Numeric tie-break weight; higher values win when multiple entitlements are active.
  */
+@ObjCName(name = "CPYPlanType", swiftName = "CPYPlanType", exact = true)
 enum class PlanType(val precedence: Int) {
 	/** Monthly auto-renewing subscription. */
 	MONTHLY(precedence = 1),
@@ -28,6 +30,7 @@ enum class PlanType(val precedence: Int) {
  * @property currencyCode ISO 4217 currency code for [priceDecimal].
  * @property introOfferDays Length of an eligible free trial in days, or `null` when unavailable.
  */
+@ObjCName(name = "CPYSubscriptionOffering", swiftName = "CPYSubscriptionOffering", exact = true)
 data class SubscriptionOffering(
 	val productId: String,
 	val planType: PlanType,
@@ -38,6 +41,7 @@ data class SubscriptionOffering(
 )
 
 /** Resolved subscription entitlement exposed to the domain and UI layers. */
+@ObjCName(name = "CPYEntitlementState", swiftName = "CPYEntitlementState", exact = true)
 sealed interface EntitlementState {
 	/** Subscription tier corresponding to this state. */
 	val tier: SubscriptionTier
@@ -71,6 +75,7 @@ sealed interface EntitlementState {
  * @property revocationEpochMs Revocation/refund timestamp in Unix epoch milliseconds; non-null invalidates the record.
  * @property isInGracePeriod Whether the subscription remains active under a billing grace period.
  */
+@ObjCName(name = "CPYEntitlementRecord", swiftName = "CPYEntitlementRecord", exact = true)
 data class EntitlementRecord(
 	val productId: String,
 	val planType: PlanType,
@@ -80,6 +85,7 @@ data class EntitlementRecord(
 )
 
 /** Result of fetching storefront offerings. */
+@ObjCName(name = "CPYOfferingsResult", swiftName = "CPYOfferingsResult", exact = true)
 sealed interface OfferingsResult {
 	/**
 	 * Offerings loaded successfully.
@@ -97,6 +103,7 @@ sealed interface OfferingsResult {
 }
 
 /** Result of an explicit purchase restoration request. */
+@ObjCName(name = "CPYRestoreResult", swiftName = "CPYRestoreResult", exact = true)
 sealed interface RestoreResult {
 	/**
 	 * Restoration completed.
@@ -114,6 +121,7 @@ sealed interface RestoreResult {
 }
 
 /** Outcome of initiating a purchase flow. */
+@ObjCName(name = "CPYPurchaseOutcome", swiftName = "CPYPurchaseOutcome", exact = true)
 sealed interface PurchaseOutcome {
 	/**
 	 * Purchase verified and entitlements refreshed.

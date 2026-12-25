@@ -67,11 +67,18 @@ jobs:
 
   test-ios:
     name: iOS Package Tests
+    needs: [kmp-ios-framework]
     runs-on: macos-15
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Download CapyClubShared XCFramework
+        uses: actions/download-artifact@v4
+        with:
+          name: capyclubshared-xcframework
+          path: ios/CapyClubKit/Frameworks/CapyClubShared.xcframework
 
       - name: Select Xcode 16.3 (iOS 18.4 Simulator)
         uses: maxim-lobanov/setup-xcode@v1
@@ -99,7 +106,7 @@ jobs:
         run: |
           rm -rf .build/TestResults.xcresult .build/snapshot-diffs
           xcodebuild test \
-            -scheme CapyClubKit \
+            -scheme CapyClubKit-Package \
             -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=18.4' \
             -clonedSourcePackagesDirPath .build/SourcePackages \
             -derivedDataPath .build/DerivedData \
@@ -222,5 +229,12 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Link iOS Simulator framework
-        run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 --no-daemon
+      - name: Build and sync iOS Simulator XCFramework
+        run: ./gradlew :shared:syncIosSimulatorXCFramework --no-daemon
+
+      - name: Upload CapyClubShared XCFramework
+        uses: actions/upload-artifact@v4
+        with:
+          name: capyclubshared-xcframework
+          path: ios/CapyClubKit/Frameworks/CapyClubShared.xcframework
+          retention-days: 1

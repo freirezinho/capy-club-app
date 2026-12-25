@@ -1,7 +1,9 @@
 package com.capyclub.app
 
 import com.capyclub.app.model.TimeConstants
+import kotlin.native.ObjCName
 
+@ObjCName(name = "CPYStampLedgerReason", swiftName = "CPYStampLedgerReason", exact = true)
 enum class StampLedgerReason {
 	BASE_WORKOUT,
 	BASE_WORKOUT_REVERSAL,
@@ -12,6 +14,7 @@ enum class StampLedgerReason {
 	COSMETIC_PURCHASE,
 }
 
+@ObjCName(name = "CPYMoodState", swiftName = "CPYMoodState", exact = true)
 enum class MoodState {
 	ACTIVE_GLOW,
 	NORMAL,
@@ -20,6 +23,7 @@ enum class MoodState {
 }
 
 /** Tunable rules governing workout stamp payouts, weekly bonuses, and Muscle Memory windows. */
+@ObjCName(name = "CPYEconomyConfig", swiftName = "CPYEconomyConfig", exact = true)
 data class EconomyConfig(
 	/** Base stamps awarded per eligible workout before reaching [dailyBaseCap]. */
 	val baseWorkoutStamps: Int = 10,
@@ -36,6 +40,7 @@ data class EconomyConfig(
 )
 
 /** Immutable entry recording a single signed change in a user's stamp ledger. */
+@ObjCName(name = "CPYLedgerEntry", swiftName = "CPYLedgerEntry", exact = true)
 data class LedgerEntry(
 	/** Unique identifier for this ledger entry. */
 	val id: String,
@@ -52,6 +57,7 @@ data class LedgerEntry(
 )
 
 /** Weekly rested rhythm bonus award to persist in the stamp ledger. */
+@ObjCName(name = "CPYRestedBonusOutcome", swiftName = "CPYRestedBonusOutcome", exact = true)
 data class RestedBonusOutcome(
 	/** Deterministic ledger ID ensuring at most one rested rhythm bonus per ISO week. */
 	val ledgerId: String,
@@ -62,6 +68,7 @@ data class RestedBonusOutcome(
 )
 
 /** Outcome of evaluating the Muscle Memory return bonus for a workout session. */
+@ObjCName(name = "CPYMuscleMemoryPayout", swiftName = "CPYMuscleMemoryPayout", exact = true)
 sealed interface MuscleMemoryPayout {
 	/** Bonus stamps granted by this Muscle Memory outcome; `0` when inactive. */
 	val stamps: Int
@@ -79,6 +86,7 @@ sealed interface MuscleMemoryPayout {
 }
 
 /** Calculated stamp breakdown and updated bonus state for a newly logged workout. */
+@ObjCName(name = "CPYStampPayoutBreakdown", swiftName = "CPYStampPayoutBreakdown", exact = true)
 data class StampPayoutBreakdown(
 	/** Base stamps earned for this workout (`0` when [dailyCapReached] is `true`). */
 	val baseStamps: Int,
@@ -97,6 +105,7 @@ data class StampPayoutBreakdown(
 }
 
 /** Single negative ledger adjustment reversing previously awarded session stamps. */
+@ObjCName(name = "CPYLedgerReversal", swiftName = "CPYLedgerReversal", exact = true)
 data class LedgerReversal(
 	/** Negative stamp delta deducted from the balance. */
 	val delta: Int,
@@ -105,6 +114,7 @@ data class LedgerReversal(
 )
 
 /** Recalculated ledger reversals and Muscle Memory state when deleting a workout session. */
+@ObjCName(name = "CPYSessionDeletionRecalculation", swiftName = "CPYSessionDeletionRecalculation", exact = true)
 data class SessionDeletionRecalculation(
 	/** Net non-negative base and Muscle Memory stamps previously awarded to the session. */
 	val sessionTotalStamps: Int,
@@ -119,6 +129,7 @@ data class SessionDeletionRecalculation(
 )
 
 /** Pure domain engine computing workout stamp payouts, weekly bonuses, mood states, and reversals. */
+@ObjCName(name = "CPYEconomyAndPauseEngine", swiftName = "CPYEconomyAndPauseEngine", exact = true)
 interface EconomyAndPauseEngine {
 	/**
 	 * Calculates the stamp payout and updated Muscle Memory counter for a newly logged workout.
@@ -195,6 +206,7 @@ interface EconomyAndPauseEngine {
 	}
 }
 
+@ObjCName(name = "CPYDefaultEconomyAndPauseEngine", swiftName = "CPYDefaultEconomyAndPauseEngine", exact = true)
 class DefaultEconomyAndPauseEngine : EconomyAndPauseEngine {
 	override fun calculateWorkoutPayout(
 		netActiveBasePayoutsOnSessionDate: Int,

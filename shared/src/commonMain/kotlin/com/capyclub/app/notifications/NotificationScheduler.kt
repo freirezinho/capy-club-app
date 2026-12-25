@@ -1,6 +1,9 @@
 package com.capyclub.app.notifications
 
+import kotlin.native.ObjCName
+
 /** Platform boundary for querying permission state and managing scheduled local notifications. */
+@ObjCName(name = "CPYNotificationScheduler", swiftName = "CPYNotificationScheduler", exact = true)
 interface NotificationScheduler {
 	fun permissionStatus(): NotificationPermissionStatus
 
@@ -20,6 +23,7 @@ interface NotificationScheduler {
  *
  * @property status Permission status returned by [permissionStatus]; defaults to [NotificationPermissionStatus.NOT_DETERMINED].
  */
+@ObjCName(name = "CPYNoOpNotificationScheduler", swiftName = "CPYNoOpNotificationScheduler", exact = true)
 class NoOpNotificationScheduler(
 	private val status: NotificationPermissionStatus = NotificationPermissionStatus.NOT_DETERMINED,
 ) : NotificationScheduler {

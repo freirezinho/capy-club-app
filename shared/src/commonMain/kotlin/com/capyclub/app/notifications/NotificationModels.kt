@@ -1,8 +1,10 @@
 package com.capyclub.app.notifications
 
 import com.capyclub.app.model.TimeConstants
+import kotlin.native.ObjCName
 
 /** Current notification permission state reported by the platform. */
+@ObjCName(name = "CPYNotificationPermissionStatus", swiftName = "CPYNotificationPermissionStatus", exact = true)
 enum class NotificationPermissionStatus {
 	NOT_DETERMINED,
 	GRANTED,
@@ -10,6 +12,7 @@ enum class NotificationPermissionStatus {
 }
 
 /** Category of local notification scheduled by the app. */
+@ObjCName(name = "CPYNotificationKind", swiftName = "CPYNotificationKind", exact = true)
 enum class NotificationKind {
 	DAILY_GENTLE_REMINDER,
 	TRIAL_ENDING_REMINDER,
@@ -25,6 +28,7 @@ enum class NotificationKind {
  * @property titleKey Localization key for the notification title.
  * @property bodyKey Localization key for the notification body text.
  */
+@ObjCName(name = "CPYNotificationRequest", swiftName = "CPYNotificationRequest", exact = true)
 data class NotificationRequest(
 	val id: String,
 	val kind: NotificationKind,
@@ -41,6 +45,7 @@ data class NotificationRequest(
  * @property respectfulSilenceMaxDays Maximum consecutive inactive days allowed for the silence threshold (5..7, >= min).
  * @property dailyReminderWindowDays Consecutive inactive days before daily reminders stop; must fall within min..max.
  */
+@ObjCName(name = "CPYNotificationPolicyConfig", swiftName = "CPYNotificationPolicyConfig", exact = true)
 data class NotificationPolicyConfig(
 	val trialReminderLeadTimeMs: Long = DEFAULT_TRIAL_REMINDER_LEAD_TIME_MS,
 	val respectfulSilenceMinDays: Int = DEFAULT_RESPECTFUL_SILENCE_MIN_DAYS,
@@ -73,6 +78,7 @@ data class NotificationPolicyConfig(
 }
 
 /** Outcome of evaluating or submitting a notification schedule request. */
+@ObjCName(name = "CPYNotificationScheduleResult", swiftName = "CPYNotificationScheduleResult", exact = true)
 sealed interface NotificationScheduleResult {
 	/**
 	 * The notification request was accepted and scheduled.

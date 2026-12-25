@@ -6,6 +6,7 @@ excluded:
   - ios/DerivedData
   - ios/build
   - ios/Carthage
+  - ios/CapyClubKit/Frameworks
   - "**/*.generated.swift"
   - "**/Generated/**"
 
