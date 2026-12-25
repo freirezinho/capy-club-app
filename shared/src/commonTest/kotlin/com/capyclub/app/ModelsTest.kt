@@ -104,4 +104,18 @@ class ModelsTest {
 
 		assertEquals(expected, actual)
 	}
+
+	@Test
+	fun subscriptionTierSatisfiesRespectsRankOrdering() {
+		val pairs = listOf(
+			SubscriptionTier.FREE to SubscriptionTier.FREE,
+			SubscriptionTier.FREE to SubscriptionTier.PRO,
+			SubscriptionTier.PRO to SubscriptionTier.FREE,
+			SubscriptionTier.PRO to SubscriptionTier.PRO,
+		)
+
+		val results = pairs.map { (actual, required) -> actual.satisfies(required) }
+
+		assertEquals(listOf(true, false, true, true), results)
+	}
 }

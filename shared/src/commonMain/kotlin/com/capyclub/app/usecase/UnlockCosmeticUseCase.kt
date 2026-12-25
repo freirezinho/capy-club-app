@@ -178,7 +178,7 @@ class UnlockCosmeticUseCase(
 					requirement.cost to UNLOCK_SOURCE_STAMPS
 				}
 				is CosmeticUnlockRequirement.Tier -> {
-					if (!tierSatisfies(request.tier, requirement.tier)) {
+					if (!request.tier.satisfies(requirement.tier)) {
 						return UnlockCosmeticResult.Rejected(
 							UnlockCosmeticRejection.RequiresSubscriptionTier(requirement.tier),
 						)
@@ -186,7 +186,7 @@ class UnlockCosmeticUseCase(
 					return UnlockCosmeticResult.Rejected(UnlockCosmeticRejection.TierManagedItem)
 				}
 				is CosmeticUnlockRequirement.TierAndStamps -> {
-					if (!tierSatisfies(request.tier, requirement.tier)) {
+					if (!request.tier.satisfies(requirement.tier)) {
 						return UnlockCosmeticResult.Rejected(
 							UnlockCosmeticRejection.RequiresSubscriptionTier(requirement.tier),
 						)
@@ -245,9 +245,6 @@ class UnlockCosmeticUseCase(
 			updated_at = maxOf(nowEpochMs, existingUpdatedAt),
 		)
 	}
-
-	private fun tierSatisfies(actual: SubscriptionTier, required: SubscriptionTier): Boolean =
-		required == SubscriptionTier.FREE || actual == SubscriptionTier.PRO
 
 	private companion object {
 		const val UNLOCK_SOURCE_DEFAULT: String = "DEFAULT"
