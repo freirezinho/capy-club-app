@@ -138,7 +138,7 @@ public final class CPYStoreKit2Adapter: CPYSubscriptionProvider, @unchecked Send
 
 	private func resolveCurrentEntitlement() async -> CPYEntitlementState {
 		let records = await client.currentEntitlementRecords(for: catalog)
-		return CPYEntitlementResolver.shared.resolve(records: records, nowEpochMs: now().cpyEpochMs)
+		return CPYEntitlementResolver.shared.resolve(records: records, nowEpochMs: now().cpy.epochMs)
 	}
 
 	private func broadcast(_ state: CPYEntitlementState, force: Bool) {

@@ -97,8 +97,8 @@ public final class CPYLiveHealthStoreClient: CPYHealthStoreClient, @unchecked Se
 				let workouts = (samples as? [HKWorkout] ?? []).map { workout in
 					CPYHealthWorkoutSample(
 						externalUuid: workout.uuid.uuidString,
-						startedAtEpochMs: workout.startDate.cpyEpochMs,
-						endedAtEpochMs: workout.endDate.cpyEpochMs,
+						startedAtEpochMs: workout.startDate.cpy.epochMs,
+						endedAtEpochMs: workout.endDate.cpy.epochMs,
 						durationSeconds: Int32(max(0, Int(workout.duration.rounded()))),
 						modality: CPYHealthWorkoutMapper.modality(for: workout.workoutActivityType),
 						sourceName: workout.sourceRevision.source.name

@@ -102,8 +102,8 @@ public final class CPYNotificationScheduler: Sendable {
 		let result = policy.evaluateTrialEndingReminder(
 			optedIn: optedIn,
 			permissionStatus: status,
-			trialEndsAtEpochMs: trialEndsAt.cpyEpochMs,
-			nowEpochMs: now.cpyEpochMs
+			trialEndsAtEpochMs: trialEndsAt.cpy.epochMs,
+			nowEpochMs: now.cpy.epochMs
 		)
 		if case let .scheduled(scheduled) = onEnum(of: result) {
 			try await client.add(makeUNRequest(from: scheduled.request, locale: locale))
@@ -138,8 +138,8 @@ public final class CPYNotificationScheduler: Sendable {
 		let requests = policy.planDailyReminders(
 			permissionStatus: status,
 			consecutiveInactiveDays: Int32(inactiveDays),
-			nextReminderEpochMs: nextReminderDate.cpyEpochMs,
-			nowEpochMs: now.cpyEpochMs
+			nextReminderEpochMs: nextReminderDate.cpy.epochMs,
+			nowEpochMs: now.cpy.epochMs
 		)
 		guard !requests.isEmpty else {
 			return [CPYNotificationScheduleResultSkippedInvalidScheduleTime.shared]
@@ -172,7 +172,7 @@ public final class CPYNotificationScheduler: Sendable {
 		content.sound = .default
 		content.userInfo = ["kind": request.kind.name]
 
-		let fireDate = Date(cpyEpochMs: request.fireAtEpochMs)
+		let fireDate = Date.cpy.from(epochMs: request.fireAtEpochMs)
 		let components = calendar.dateComponents(
 			[.year, .month, .day, .hour, .minute, .second],
 			from: fireDate

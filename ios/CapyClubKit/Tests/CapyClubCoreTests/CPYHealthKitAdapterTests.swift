@@ -164,8 +164,8 @@ struct CPYHealthKitAdapterTests {
 	) -> CPYHealthWorkoutSample {
 		CPYHealthWorkoutSample(
 			externalUuid: uuid,
-			startedAtEpochMs: startedAt.cpyEpochMs,
-			endedAtEpochMs: endedAt.cpyEpochMs,
+			startedAtEpochMs: startedAt.cpy.epochMs,
+			endedAtEpochMs: endedAt.cpy.epochMs,
 			durationSeconds: durationSeconds,
 			modality: modality,
 			sourceName: sourceName

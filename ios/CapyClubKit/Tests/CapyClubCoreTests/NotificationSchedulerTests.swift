@@ -137,7 +137,7 @@ struct NotificationSchedulerTests {
 		let request = scheduled.request
 		#expect(request.id == CPYNotificationSchedulingPolicy.companion.TRIAL_REMINDER_ID)
 		#expect(request.kind == .trialEndingReminder)
-		#expect(request.fireAtEpochMs == expectedFire.cpyEpochMs)
+		#expect(request.fireAtEpochMs == expectedFire.cpy.epochMs)
 		#expect(client.addedRequests.count == 1)
 		#expect(client.addedRequests.first?.content.title == "Seu teste grátis termina em 2 dias")
 		#expect(client.addedRequests.first?.content.userInfo["kind"] as? String == "TRIAL_ENDING_REMINDER")

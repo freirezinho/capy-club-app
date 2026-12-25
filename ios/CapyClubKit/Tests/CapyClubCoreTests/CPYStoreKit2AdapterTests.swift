@@ -117,8 +117,8 @@ struct CPYStoreKit2AdapterTests {
 		CPYEntitlementRecord(
 			productId: productId,
 			planType: planType,
-			expirationEpochMs: expirationDate.cpyEpochMsKotlinLong,
-			revocationEpochMs: revocationDate.cpyEpochMsKotlinLong,
+			expirationEpochMs: expirationDate.cpy.epochMsKotlinLong,
+			revocationEpochMs: revocationDate.cpy.epochMsKotlinLong,
 			isInGracePeriod: isInGracePeriod
 		)
 	}
@@ -148,13 +148,13 @@ struct CPYStoreKit2AdapterTests {
 			return
 		}
 		#expect(pro.plan == expectedPlan)
-		#expect(pro.expirationEpochMs.cpySwiftInt64 == expectedExpiry?.cpyEpochMs)
+		#expect(pro.expirationEpochMs.cpy.swiftInt64 == expectedExpiry?.cpy.epochMs)
 	}
 
 	@Test func resolverEmptyRecordsResolveToFree() {
 		let records: [CPYEntitlementRecord] = []
 
-		let state = CPYEntitlementResolver.shared.resolve(records: records, nowEpochMs: now.cpyEpochMs)
+		let state = CPYEntitlementResolver.shared.resolve(records: records, nowEpochMs: now.cpy.epochMs)
 
 		expectFree(state)
 	}
@@ -163,7 +163,7 @@ struct CPYStoreKit2AdapterTests {
 		let future = now.addingTimeInterval(3_600)
 		let monthly = makeRecord(productId: monthlyId, planType: .monthly, expirationDate: future)
 
-		let state = CPYEntitlementResolver.shared.resolve(records: [monthly], nowEpochMs: now.cpyEpochMs)
+		let state = CPYEntitlementResolver.shared.resolve(records: [monthly], nowEpochMs: now.cpy.epochMs)
 
 		expectPro(state, plan: .monthly, expirationDate: future)
 	}
@@ -173,7 +173,7 @@ struct CPYStoreKit2AdapterTests {
 		let monthly = makeRecord(productId: monthlyId, planType: .monthly, expirationDate: future)
 		let annual = makeRecord(productId: annualId, planType: .annual, expirationDate: future)
 
-		let state = CPYEntitlementResolver.shared.resolve(records: [monthly, annual], nowEpochMs: now.cpyEpochMs)
+		let state = CPYEntitlementResolver.shared.resolve(records: [monthly, annual], nowEpochMs: now.cpy.epochMs)
 
 		expectPro(state, plan: .annual, expirationDate: future)
 	}
@@ -186,7 +186,7 @@ struct CPYStoreKit2AdapterTests {
 
 		let state = CPYEntitlementResolver.shared.resolve(
 			records: [monthly, annual, lifetime],
-			nowEpochMs: now.cpyEpochMs
+			nowEpochMs: now.cpy.epochMs
 		)
 
 		expectPro(state, plan: .lifetime, expirationDate: nil)
@@ -196,7 +196,7 @@ struct CPYStoreKit2AdapterTests {
 		let past = now.addingTimeInterval(-3_600)
 		let grace = makeRecord(productId: annualId, planType: .annual, expirationDate: past, isInGracePeriod: true)
 
-		let graceState = CPYEntitlementResolver.shared.resolve(records: [grace], nowEpochMs: now.cpyEpochMs)
+		let graceState = CPYEntitlementResolver.shared.resolve(records: [grace], nowEpochMs: now.cpy.epochMs)
 
 		expectPro(graceState, plan: .annual, expirationDate: past)
 		#expect(graceState.tier == .pro)
@@ -207,7 +207,7 @@ struct CPYStoreKit2AdapterTests {
 		let past = now.addingTimeInterval(-3_600)
 		let revokedLifetime = makeRecord(productId: lifetimeId, planType: .lifetime, revocationDate: past)
 
-		let state = CPYEntitlementResolver.shared.resolve(records: [revokedLifetime], nowEpochMs: now.cpyEpochMs)
+		let state = CPYEntitlementResolver.shared.resolve(records: [revokedLifetime], nowEpochMs: now.cpy.epochMs)
 
 		expectFree(state)
 	}
@@ -220,7 +220,7 @@ struct CPYStoreKit2AdapterTests {
 
 		let state = CPYEntitlementResolver.shared.resolve(
 			records: [revokedLifetime, activeAnnual],
-			nowEpochMs: now.cpyEpochMs
+			nowEpochMs: now.cpy.epochMs
 		)
 
 		expectPro(state, plan: .annual, expirationDate: future)

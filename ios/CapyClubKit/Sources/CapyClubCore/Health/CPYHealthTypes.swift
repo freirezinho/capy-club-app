@@ -14,6 +14,11 @@ public struct CPYHealthWorkoutBatch: Equatable, Sendable {
 	}
 }
 
+public extension CPYHealthSyncWindow {
+	/// Default rolling lookback window in whole days.
+	static let defaultLookbackDays: Int = Int(shared.DEFAULT_LOOKBACK_DAYS)
+}
+
 #if canImport(HealthKit)
 import HealthKit
 
