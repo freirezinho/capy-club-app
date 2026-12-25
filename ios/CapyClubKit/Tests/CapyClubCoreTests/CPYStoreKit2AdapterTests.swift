@@ -1,4 +1,5 @@
-@testable import CapyClubUI
+@testable import CapyClubCore
+import CapyClubShared
 import Foundation
 import Testing
 
@@ -106,90 +107,123 @@ struct CPYStoreKit2AdapterTests {
 		)
 	}
 
+	private func makeRecord(
+		productId: String,
+		planType: CPYPlanType,
+		expirationDate: Date? = nil,
+		revocationDate: Date? = nil,
+		isInGracePeriod: Bool = false
+	) -> CPYEntitlementRecord {
+		CPYEntitlementRecord(
+			productId: productId,
+			planType: planType,
+			expirationEpochMs: expirationDate.cpyEpochMsKotlinLong,
+			revocationEpochMs: revocationDate.cpyEpochMsKotlinLong,
+			isInGracePeriod: isInGracePeriod
+		)
+	}
+
+	private func expectFree(_ state: CPYEntitlementState?) {
+		guard let state else {
+			Issue.record("Expected .free, got nil")
+			return
+		}
+		if case .free = onEnum(of: state) {
+			return
+		}
+		Issue.record("Expected .free, got \(state)")
+	}
+
+	private func expectPro(
+		_ state: CPYEntitlementState?,
+		plan expectedPlan: CPYPlanType,
+		expirationDate expectedExpiry: Date?
+	) {
+		guard let state else {
+			Issue.record("Expected .pro, got nil")
+			return
+		}
+		guard case let .pro(pro) = onEnum(of: state) else {
+			Issue.record("Expected .pro, got \(state)")
+			return
+		}
+		#expect(pro.plan == expectedPlan)
+		#expect(pro.expirationEpochMs.cpySwiftInt64 == expectedExpiry?.cpyEpochMs)
+	}
+
 	@Test func resolverEmptyRecordsResolveToFree() {
 		let records: [CPYEntitlementRecord] = []
 
-		let state = CPYEntitlementResolver.resolve(records: records, now: now)
+		let state = CPYEntitlementResolver.shared.resolve(records: records, nowEpochMs: now.cpyEpochMs)
 
-		#expect(state == .free)
+		expectFree(state)
 	}
 
 	@Test func resolverMonthlyRecordResolvesToMonthlyPro() {
-		let future = now.addingTimeInterval(3600)
-		let monthly = CPYEntitlementRecord(productId: monthlyId, planType: .monthly, expirationDate: future)
+		let future = now.addingTimeInterval(3_600)
+		let monthly = makeRecord(productId: monthlyId, planType: .monthly, expirationDate: future)
 
-		let state = CPYEntitlementResolver.resolve(records: [monthly], now: now)
+		let state = CPYEntitlementResolver.shared.resolve(records: [monthly], nowEpochMs: now.cpyEpochMs)
 
-		#expect(state == .pro(plan: .monthly, expirationDate: future))
+		expectPro(state, plan: .monthly, expirationDate: future)
 	}
 
 	@Test func resolverAnnualPrecedesMonthly() {
-		let future = now.addingTimeInterval(3600)
-		let monthly = CPYEntitlementRecord(productId: monthlyId, planType: .monthly, expirationDate: future)
-		let annual = CPYEntitlementRecord(productId: annualId, planType: .annual, expirationDate: future)
+		let future = now.addingTimeInterval(3_600)
+		let monthly = makeRecord(productId: monthlyId, planType: .monthly, expirationDate: future)
+		let annual = makeRecord(productId: annualId, planType: .annual, expirationDate: future)
 
-		let state = CPYEntitlementResolver.resolve(records: [monthly, annual], now: now)
+		let state = CPYEntitlementResolver.shared.resolve(records: [monthly, annual], nowEpochMs: now.cpyEpochMs)
 
-		#expect(state == .pro(plan: .annual, expirationDate: future))
+		expectPro(state, plan: .annual, expirationDate: future)
 	}
 
 	@Test func resolverLifetimePrecedesAnnualAndMonthly() {
-		let future = now.addingTimeInterval(3600)
-		let monthly = CPYEntitlementRecord(productId: monthlyId, planType: .monthly, expirationDate: future)
-		let annual = CPYEntitlementRecord(productId: annualId, planType: .annual, expirationDate: future)
-		let lifetime = CPYEntitlementRecord(productId: lifetimeId, planType: .lifetime)
+		let future = now.addingTimeInterval(3_600)
+		let monthly = makeRecord(productId: monthlyId, planType: .monthly, expirationDate: future)
+		let annual = makeRecord(productId: annualId, planType: .annual, expirationDate: future)
+		let lifetime = makeRecord(productId: lifetimeId, planType: .lifetime)
 
-		let state = CPYEntitlementResolver.resolve(records: [monthly, annual, lifetime], now: now)
+		let state = CPYEntitlementResolver.shared.resolve(
+			records: [monthly, annual, lifetime],
+			nowEpochMs: now.cpyEpochMs
+		)
 
-		#expect(state == .pro(plan: .lifetime, expirationDate: nil))
+		expectPro(state, plan: .lifetime, expirationDate: nil)
 	}
 
 	@Test func resolverGracePeriodRetainsProAccess() {
-		let past = now.addingTimeInterval(-3600)
-		let grace = CPYEntitlementRecord(
-			productId: annualId,
-			planType: .annual,
-			expirationDate: past,
-			isInGracePeriod: true
-		)
+		let past = now.addingTimeInterval(-3_600)
+		let grace = makeRecord(productId: annualId, planType: .annual, expirationDate: past, isInGracePeriod: true)
 
-		let graceState = CPYEntitlementResolver.resolve(records: [grace], now: now)
+		let graceState = CPYEntitlementResolver.shared.resolve(records: [grace], nowEpochMs: now.cpyEpochMs)
 
-		#expect(graceState == .pro(plan: .annual, expirationDate: past))
+		expectPro(graceState, plan: .annual, expirationDate: past)
 		#expect(graceState.tier == .pro)
 		#expect(graceState.hasProAccess)
 	}
 
 	@Test func resolverRevokedLifetimeAloneResolvesToFree() {
-		let past = now.addingTimeInterval(-3600)
-		let revokedLifetime = CPYEntitlementRecord(
-			productId: lifetimeId,
-			planType: .lifetime,
-			revocationDate: past
-		)
+		let past = now.addingTimeInterval(-3_600)
+		let revokedLifetime = makeRecord(productId: lifetimeId, planType: .lifetime, revocationDate: past)
 
-		let state = CPYEntitlementResolver.resolve(records: [revokedLifetime], now: now)
+		let state = CPYEntitlementResolver.shared.resolve(records: [revokedLifetime], nowEpochMs: now.cpyEpochMs)
 
-		#expect(state == .free)
+		expectFree(state)
 	}
 
 	@Test func resolverRevokedLifetimeFallsBackToActiveAnnual() {
-		let past = now.addingTimeInterval(-3600)
-		let future = now.addingTimeInterval(3600)
-		let revokedLifetime = CPYEntitlementRecord(
-			productId: lifetimeId,
-			planType: .lifetime,
-			revocationDate: past
-		)
-		let activeAnnual = CPYEntitlementRecord(
-			productId: annualId,
-			planType: .annual,
-			expirationDate: future
+		let past = now.addingTimeInterval(-3_600)
+		let future = now.addingTimeInterval(3_600)
+		let revokedLifetime = makeRecord(productId: lifetimeId, planType: .lifetime, revocationDate: past)
+		let activeAnnual = makeRecord(productId: annualId, planType: .annual, expirationDate: future)
+
+		let state = CPYEntitlementResolver.shared.resolve(
+			records: [revokedLifetime, activeAnnual],
+			nowEpochMs: now.cpyEpochMs
 		)
 
-		let state = CPYEntitlementResolver.resolve(records: [revokedLifetime, activeAnnual], now: now)
-
-		#expect(state == .pro(plan: .annual, expirationDate: future))
+		expectPro(state, plan: .annual, expirationDate: future)
 	}
 
 	@Test func purchaseUserCancelledReturnsCancelled() async {
@@ -199,7 +233,10 @@ struct CPYStoreKit2AdapterTests {
 
 		let cancelled = await adapter.purchase(productId: annualId)
 
-		#expect(cancelled == .cancelled)
+		guard case .cancelled = onEnum(of: cancelled) else {
+			Issue.record("Expected .cancelled, got \(cancelled)")
+			return
+		}
 	}
 
 	@Test func purchasePendingReturnsPendingApproval() async {
@@ -209,7 +246,10 @@ struct CPYStoreKit2AdapterTests {
 
 		let pending = await adapter.purchase(productId: annualId)
 
-		#expect(pending == .pendingApproval)
+		guard case .pendingApproval = onEnum(of: pending) else {
+			Issue.record("Expected .pendingApproval, got \(pending)")
+			return
+		}
 	}
 
 	@Test func purchaseUnverifiedReturnsFailure() async {
@@ -219,7 +259,11 @@ struct CPYStoreKit2AdapterTests {
 
 		let failed = await adapter.purchase(productId: annualId)
 
-		#expect(failed == .failure("bad signature"))
+		guard case let .failure(failure) = onEnum(of: failed) else {
+			Issue.record("Expected .failure, got \(failed)")
+			return
+		}
+		#expect(failure.reason == "bad signature")
 	}
 
 	@Test func purchaseVerifiedReturnsSuccessWithoutSync() async {
@@ -228,12 +272,16 @@ struct CPYStoreKit2AdapterTests {
 		let future = now.addingTimeInterval(86_400)
 		await client.setPurchaseResult(.verified)
 		await client.setEntitlementRecords([
-			CPYEntitlementRecord(productId: annualId, planType: .annual, expirationDate: future)
+			makeRecord(productId: annualId, planType: .annual, expirationDate: future)
 		])
 
-		let success = await adapter.purchase(productId: annualId)
+		let outcome = await adapter.purchase(productId: annualId)
 
-		#expect(success == .success(.pro(plan: .annual, expirationDate: future)))
+		guard case let .success(success) = onEnum(of: outcome) else {
+			Issue.record("Expected .success, got \(outcome)")
+			return
+		}
+		expectPro(success.entitlement, plan: .annual, expirationDate: future)
 		let syncCount = await client.syncCallCount
 		#expect(syncCount == 0)
 	}
@@ -242,12 +290,16 @@ struct CPYStoreKit2AdapterTests {
 		let client = MockStoreKitClient()
 		let adapter = CPYStoreKit2Adapter(catalog: catalog, client: client, now: { [now] in now })
 		await client.setEntitlementRecords([
-			CPYEntitlementRecord(productId: lifetimeId, planType: .lifetime)
+			makeRecord(productId: lifetimeId, planType: .lifetime)
 		])
 
 		let result = await adapter.restorePurchases()
 
-		#expect(result == .success(.pro(plan: .lifetime, expirationDate: nil)))
+		guard case let .success(success) = onEnum(of: result) else {
+			Issue.record("Expected .success, got \(result)")
+			return
+		}
+		expectPro(success.entitlement, plan: .lifetime, expirationDate: nil)
 		let syncCount = await client.syncCallCount
 		#expect(syncCount == 1)
 	}
@@ -259,7 +311,11 @@ struct CPYStoreKit2AdapterTests {
 
 		let errorResult = await adapter.restorePurchases()
 
-		#expect(errorResult == .failure("sync failed"))
+		guard case let .failure(failure) = onEnum(of: errorResult) else {
+			Issue.record("Expected .failure, got \(errorResult)")
+			return
+		}
+		#expect(failure.reason == "sync failed")
 	}
 
 	@Test func fetchOfferingsSortsByPlanType() async {
@@ -271,24 +327,26 @@ struct CPYStoreKit2AdapterTests {
 				planType: .lifetime,
 				formattedPrice: "$79.99",
 				priceDecimal: 79.99,
-				currencyCode: "USD"
+				currencyCode: "USD",
+				introOfferDays: nil
 			),
 			CPYSubscriptionOffering(
 				productId: monthlyId,
 				planType: .monthly,
 				formattedPrice: "$4.99",
 				priceDecimal: 4.99,
-				currencyCode: "USD"
+				currencyCode: "USD",
+				introOfferDays: nil
 			)
 		])
 
 		let offerings = await adapter.fetchOfferings()
 
-		if case let .success(items) = offerings {
-			#expect(items.map(\.planType) == [.monthly, .lifetime])
-		} else {
-			Issue.record("Expected offerings success")
+		guard case let .success(success) = onEnum(of: offerings) else {
+			Issue.record("Expected offerings success, got \(offerings)")
+			return
 		}
+		#expect(success.offerings.map(\.planType) == [.monthly, .lifetime])
 	}
 
 	@Test func introEligibilityReturnsClientResult() async {
@@ -319,7 +377,7 @@ struct CPYStoreKit2AdapterTests {
 
 		let initial = await iterator.next()
 
-		#expect(initial == .free)
+		expectFree(initial)
 	}
 
 	@Test func observeEntitlementsEmitsUpdatedEntitlementOnTransactionUpdate() async {
@@ -330,12 +388,12 @@ struct CPYStoreKit2AdapterTests {
 		_ = await iterator.next()
 
 		await client.setEntitlementRecords([
-			CPYEntitlementRecord(productId: lifetimeId, planType: .lifetime)
+			makeRecord(productId: lifetimeId, planType: .lifetime)
 		])
 		await client.emitTransactionUpdate()
 		let updated = await iterator.next()
 
-		#expect(updated == .pro(plan: .lifetime, expirationDate: nil))
+		expectPro(updated, plan: .lifetime, expirationDate: nil)
 	}
 
 	@Test func observeEntitlementsEmitsFreeAfterRevocationUpdate() async {
@@ -345,17 +403,17 @@ struct CPYStoreKit2AdapterTests {
 		var iterator = stream.makeAsyncIterator()
 		_ = await iterator.next()
 		await client.setEntitlementRecords([
-			CPYEntitlementRecord(productId: lifetimeId, planType: .lifetime)
+			makeRecord(productId: lifetimeId, planType: .lifetime)
 		])
 		await client.emitTransactionUpdate()
 		_ = await iterator.next()
 
 		await client.setEntitlementRecords([
-			CPYEntitlementRecord(productId: lifetimeId, planType: .lifetime, revocationDate: now)
+			makeRecord(productId: lifetimeId, planType: .lifetime, revocationDate: now)
 		])
 		await client.emitTransactionUpdate()
 		let revoked = await iterator.next()
 
-		#expect(revoked == .free)
+		expectFree(revoked)
 	}
 }

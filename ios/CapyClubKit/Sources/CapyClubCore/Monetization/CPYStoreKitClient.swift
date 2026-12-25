@@ -1,7 +1,8 @@
+import CapyClubShared
 import Foundation
 import StoreKit
 
-/// Mapping between StoreKit product identifiers and domain plan types.
+/// Mapping between StoreKit product identifiers and KMP plan types.
 public struct CPYProductCatalog: Equatable, Sendable {
 	/// Dictionary mapping each store product identifier to its corresponding ``CPYPlanType``.
 	public let plansByProductId: [String: CPYPlanType]
@@ -62,7 +63,7 @@ public final class CPYStoreKit2Client: CPYStoreKitClient {
 				formattedPrice: product.displayPrice,
 				priceDecimal: NSDecimalNumber(decimal: product.price).doubleValue,
 				currencyCode: product.priceFormatStyle.currencyCode,
-				introOfferDays: introDays
+				introOfferDays: introDays.cpyKotlinInt
 			)
 		}
 	}
@@ -112,8 +113,8 @@ public final class CPYStoreKit2Client: CPYStoreKitClient {
 				CPYEntitlementRecord(
 					productId: transaction.productID,
 					planType: planType,
-					expirationDate: transaction.expirationDate,
-					revocationDate: transaction.revocationDate,
+					expirationEpochMs: transaction.expirationDate.cpyEpochMsKotlinLong,
+					revocationEpochMs: transaction.revocationDate.cpyEpochMsKotlinLong,
 					isInGracePeriod: gracePeriodProductIds.contains(transaction.productID)
 				)
 			)

@@ -70,6 +70,39 @@ class NotificationSchedulerTest {
 	}
 
 	@Test
+	fun clampedConfigClampsOutOfRangeWindowAndBounds() {
+		val low = NotificationPolicyConfig.clamped(dailyReminderWindowDays = 2)
+		val high = NotificationPolicyConfig.clamped(dailyReminderWindowDays = 14)
+		val inverted =
+			NotificationPolicyConfig.clamped(
+				respectfulSilenceMinDays = 7,
+				respectfulSilenceMaxDays = 5,
+				dailyReminderWindowDays = 6,
+			)
+
+		assertEquals(5, low.dailyReminderWindowDays)
+		assertEquals(7, high.dailyReminderWindowDays)
+		assertEquals(7, inverted.respectfulSilenceMinDays)
+		assertEquals(7, inverted.respectfulSilenceMaxDays)
+		assertEquals(7, inverted.dailyReminderWindowDays)
+	}
+
+	@Test
+	fun clampedConfigFallsBackToDefaultForNonPositiveLeadTime() {
+		val zeroLead = NotificationPolicyConfig.clamped(trialReminderLeadTimeMs = 0L)
+		val negativeLead = NotificationPolicyConfig.clamped(trialReminderLeadTimeMs = -1_000L)
+
+		assertEquals(
+			NotificationPolicyConfig.DEFAULT_TRIAL_REMINDER_LEAD_TIME_MS,
+			zeroLead.trialReminderLeadTimeMs,
+		)
+		assertEquals(
+			NotificationPolicyConfig.DEFAULT_TRIAL_REMINDER_LEAD_TIME_MS,
+			negativeLead.trialReminderLeadTimeMs,
+		)
+	}
+
+	@Test
 	fun trialReminderSkipsWhenNotOptedIn() {
 		val trialEnd = baseNowMs + 7L * MS_PER_DAY
 

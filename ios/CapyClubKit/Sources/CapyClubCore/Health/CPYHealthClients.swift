@@ -1,3 +1,4 @@
+import CapyClubShared
 import Foundation
 
 /// Abstraction over HealthKit operations for authorization, anchored workout queries, and step totals.
@@ -31,7 +32,7 @@ public protocol CPYPedometerClient: Sendable {
 import HealthKit
 
 // swiftlint:disable no_unchecked_sendable
-/// Live `HKHealthStore`-backed implementation of `CPYHealthStoreClient`.
+/// Live `HKHealthStore`-backed implementation of ``CPYHealthStoreClient``.
 public final class CPYLiveHealthStoreClient: CPYHealthStoreClient, @unchecked Sendable {
 // swiftlint:enable no_unchecked_sendable
 	private let store: HKHealthStore
@@ -95,11 +96,11 @@ public final class CPYLiveHealthStoreClient: CPYHealthStoreClient, @unchecked Se
 				}
 				let workouts = (samples as? [HKWorkout] ?? []).map { workout in
 					CPYHealthWorkoutSample(
-						externalUUID: workout.uuid.uuidString,
-						startedAt: workout.startDate,
-						endedAt: workout.endDate,
-						durationSeconds: max(0, Int(workout.duration.rounded())),
-						rawActivityType: CPYHealthWorkoutMapper.modalityName(for: workout.workoutActivityType),
+						externalUuid: workout.uuid.uuidString,
+						startedAtEpochMs: workout.startDate.cpyEpochMs,
+						endedAtEpochMs: workout.endDate.cpyEpochMs,
+						durationSeconds: Int32(max(0, Int(workout.duration.rounded()))),
+						modality: CPYHealthWorkoutMapper.modality(for: workout.workoutActivityType),
 						sourceName: workout.sourceRevision.source.name
 					)
 				}
@@ -152,7 +153,7 @@ public final class CPYLiveHealthStoreClient: CPYHealthStoreClient, @unchecked Se
 import CoreMotion
 
 // swiftlint:disable no_unchecked_sendable
-/// Live `CMPedometer`-backed implementation of `CPYPedometerClient`.
+/// Live `CMPedometer`-backed implementation of ``CPYPedometerClient``.
 public final class CPYLivePedometerClient: CPYPedometerClient, @unchecked Sendable {
 // swiftlint:enable no_unchecked_sendable
 	private let pedometer: CMPedometer
