@@ -1,6 +1,9 @@
 package com.capyclub.app.health
 
+import kotlin.native.ObjCName
+
 /** Origin of a daily step count reading. */
+@ObjCName(name = "CPYStepSource", swiftName = "CPYStepSource", exact = true)
 enum class StepSource {
 	/** Sourced from Apple HealthKit on iOS. */
 	HEALTH_KIT,
@@ -22,4 +25,5 @@ enum class StepSource {
  * @property stepCount Non-negative total steps recorded for the day.
  * @property source Provenance of [stepCount].
  */
+@ObjCName(name = "CPYHealthStepSummary", swiftName = "CPYHealthStepSummary", exact = true)
 data class HealthStepSummary(val dateIso: String, val stepCount: Int, val source: StepSource)

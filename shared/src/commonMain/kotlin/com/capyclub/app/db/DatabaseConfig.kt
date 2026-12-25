@@ -2,12 +2,14 @@ package com.capyclub.app.db
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
+import kotlin.native.ObjCName
 
 /**
  * SQLite journaling mode applied during database initialization.
  *
  * @property pragmaValue Value passed to `PRAGMA journal_mode`.
  */
+@ObjCName(name = "CPYSqliteJournalMode", swiftName = "CPYSqliteJournalMode", exact = true)
 enum class SqliteJournalMode(val pragmaValue: String) {
 	/** Write-Ahead Logging mode for concurrent reads alongside a serial writer. */
 	WAL("WAL"),
@@ -16,6 +18,7 @@ enum class SqliteJournalMode(val pragmaValue: String) {
 /**
  * Shared SQLite configuration and startup pragma statements.
  */
+@ObjCName(name = "CPYDatabaseConfig", swiftName = "CPYDatabaseConfig", exact = true)
 object DatabaseConfig {
 	/** Default SQLite database file name. */
 	const val DATABASE_NAME = "capyclub.db"

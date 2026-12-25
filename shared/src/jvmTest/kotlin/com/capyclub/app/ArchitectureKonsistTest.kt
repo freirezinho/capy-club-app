@@ -106,4 +106,28 @@ class ArchitectureKonsistTest {
 		assertTrue(classes.isNotEmpty())
 		classes.assertTrue { it.resideInPackage("com.capyclub.app..") }
 	}
+
+	@Test
+	fun publicTopLevelCommonMainTypesCarryCpyObjCNameAnnotation() {
+		val scope = commonMainScope
+		val topLevelTypes =
+			scope.classes(includeNested = false).withPublicOrDefaultModifier() +
+				scope.interfaces(includeNested = false).withPublicOrDefaultModifier() +
+				scope.objects(includeNested = false).withPublicOrDefaultModifier()
+
+		assertTrue(topLevelTypes.isNotEmpty())
+		topLevelTypes.assertTrue { declaration ->
+			val annotation =
+				declaration.annotations.firstOrNull { it.name == "ObjCName" }
+					?: return@assertTrue false
+			val nameArg = annotation.arguments.firstOrNull { it.name == "name" }?.value?.trim('"')
+			val swiftNameArg = annotation.arguments.firstOrNull { it.name == "swiftName" }?.value?.trim('"')
+			val exactArg = annotation.arguments.firstOrNull { it.name == "exact" }?.value
+			nameArg != null &&
+				nameArg.startsWith("CPY") &&
+				swiftNameArg != null &&
+				swiftNameArg.startsWith("CPY") &&
+				exactArg == "true"
+		}
+	}
 }

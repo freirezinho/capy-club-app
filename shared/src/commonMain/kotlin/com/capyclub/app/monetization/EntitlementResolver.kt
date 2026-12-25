@@ -1,6 +1,9 @@
 package com.capyclub.app.monetization
 
+import kotlin.native.ObjCName
+
 /** Deterministic resolver that selects the winning active entitlement from raw records. */
+@ObjCName(name = "CPYEntitlementResolver", swiftName = "CPYEntitlementResolver", exact = true)
 object EntitlementResolver {
 	/**
 	 * Resolves the highest-priority active entitlement at [nowEpochMs] (Unix epoch milliseconds).

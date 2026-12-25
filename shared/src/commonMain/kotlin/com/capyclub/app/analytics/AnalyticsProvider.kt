@@ -1,8 +1,11 @@
 package com.capyclub.app.analytics
 
+import kotlin.native.ObjCName
+
 /**
  * Abstraction for recording privacy-safe analytics events and user properties.
  */
+@ObjCName(name = "CPYAnalyticsProvider", swiftName = "CPYAnalyticsProvider", exact = true)
 interface AnalyticsProvider {
 	/**
 	 * Records a single [event].

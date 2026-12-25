@@ -1,6 +1,9 @@
 package com.capyclub.app.health
 
+import kotlin.native.ObjCName
+
 /** Synchronous port; intentionally excludes `suspend`/`Flow` so the Swift/XCFramework boundary stays pure. */
+@ObjCName(name = "CPYHealthDataSource", swiftName = "CPYHealthDataSource", exact = true)
 interface HealthDataSource {
 	/** Returns the current honest authorization state without assuming read access was granted. */
 	fun authorizationState(): HealthAuthState

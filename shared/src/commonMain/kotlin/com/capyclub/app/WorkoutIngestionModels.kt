@@ -2,7 +2,9 @@ package com.capyclub.app
 
 import com.capyclub.app.model.TimeConstants
 import com.capyclub.app.model.WorkoutModality
+import kotlin.native.ObjCName
 
+@ObjCName(name = "CPYSessionSource", swiftName = "CPYSessionSource", exact = true)
 enum class SessionSource {
 	LIVE_WORKOUT,
 	RETROACTIVE_LOG,
@@ -10,12 +12,14 @@ enum class SessionSource {
 	STEPS_MIN_DAY,
 }
 
+@ObjCName(name = "CPYRejectionReason", swiftName = "CPYRejectionReason", exact = true)
 enum class RejectionReason {
 	DURATION_UNDER_TWO_MINUTES,
 	DUPLICATE_WITHIN_WINDOW,
 	RETROACTIVE_OUTSIDE_TODAY,
 }
 
+@ObjCName(name = "CPYExternalSkipReason", swiftName = "CPYExternalSkipReason", exact = true)
 enum class ExternalSkipReason {
 	DISMISSED,
 	ALREADY_IMPORTED,
@@ -38,6 +42,7 @@ enum class ExternalSkipReason {
  * @property walkingMinimumDayMaxSeconds Maximum duration in seconds for a walking session to be classified as a minimum day.
  * @property dedupWindowMillis Tolerance window in milliseconds around timed session boundaries used for overlap deduplication.
  */
+@ObjCName(name = "CPYIngestionConfig", swiftName = "CPYIngestionConfig", exact = true)
 data class IngestionConfig(
 	val minLiveWorkoutDurationSeconds: Long = 120L,
 	val adaptiveCapMinSeconds: Long = 60L * 60L,
@@ -63,6 +68,7 @@ data class IngestionConfig(
  * @property externalHealthUuid External health-provider workout UUID, or `null` for non-imported sessions.
  * @property wasCappedOutlier Whether this session's duration was clamped by the adaptive outlier cap; capped sessions are excluded from future median calculations.
  */
+@ObjCName(name = "CPYExistingSessionRecord", swiftName = "CPYExistingSessionRecord", exact = true)
 data class ExistingSessionRecord(
 	val id: String,
 	val source: SessionSource,
@@ -85,6 +91,7 @@ data class ExistingSessionRecord(
  * @property restSeconds Rest duration in seconds.
  * @property calendarDateIso Local calendar date in ISO-8601 format (`YYYY-MM-DD`).
  */
+@ObjCName(name = "CPYSyncTrainingSessionInput", swiftName = "CPYSyncTrainingSessionInput", exact = true)
 data class SyncTrainingSessionInput(
 	val modality: WorkoutModality,
 	val startedAtEpochMs: Long,
@@ -106,6 +113,7 @@ data class SyncTrainingSessionInput(
  * @property calendarDateIso Local calendar date in ISO-8601 format (`YYYY-MM-DD`).
  * @property isAutoDetected Whether the sample was automatically detected by the platform rather than explicitly started by the user.
  */
+@ObjCName(name = "CPYExternalWorkout", swiftName = "CPYExternalWorkout", exact = true)
 data class ExternalWorkout(
 	val externalUuid: String,
 	val modality: WorkoutModality,
@@ -122,11 +130,13 @@ data class ExternalWorkout(
  * @property sample External health-provider workout candidate to evaluate and claim.
  * @property modalityOverride Replacement modality to persist instead of [sample]'s modality, or `null` to keep the original.
  */
+@ObjCName(name = "CPYExternalClaimItem", swiftName = "CPYExternalClaimItem", exact = true)
 data class ExternalClaimItem(val sample: ExternalWorkout, val modalityOverride: WorkoutModality? = null)
 
 /**
  * Indicates whether a validated session's duration was clamped by the adaptive outlier cap.
  */
+@ObjCName(name = "CPYOutlierCap", swiftName = "CPYOutlierCap", exact = true)
 sealed interface OutlierCap {
 	/** The session duration fell within the adaptive cap and was kept unmodified. */
 	data object Uncapped : OutlierCap
@@ -154,6 +164,7 @@ sealed interface OutlierCap {
  * @property externalHealthUuid External health-provider workout UUID for imported sessions, or `null` otherwise.
  * @property outlierCap Outlier capping status applied to this session.
  */
+@ObjCName(name = "CPYValidatedSession", swiftName = "CPYValidatedSession", exact = true)
 data class ValidatedSession(
 	val source: SessionSource,
 	val modality: WorkoutModality?,
@@ -171,6 +182,7 @@ data class ValidatedSession(
 /**
  * Outcome of validating a single synchronous or retroactive workout submission.
  */
+@ObjCName(name = "CPYIngestionResult", swiftName = "CPYIngestionResult", exact = true)
 sealed interface IngestionResult {
 	/**
 	 * Validation succeeded and produced a normalized session ready for persistence.
@@ -190,6 +202,7 @@ sealed interface IngestionResult {
 /**
  * Eligibility decision produced when evaluating today's daily step count for a minimum-day prompt.
  */
+@ObjCName(name = "CPYStepsIngestionOutcome", swiftName = "CPYStepsIngestionOutcome", exact = true)
 sealed interface StepsIngestionOutcome {
 	/**
 	 * Step count meets the threshold and no suppression rule applies.
@@ -227,6 +240,7 @@ sealed interface StepsIngestionOutcome {
  * @property externalUuid Provider-assigned UUID of the skipped workout.
  * @property reason Reason the workout was not claimed.
  */
+@ObjCName(name = "CPYSkippedExternalItem", swiftName = "CPYSkippedExternalItem", exact = true)
 data class SkippedExternalItem(val externalUuid: String, val reason: ExternalSkipReason)
 
 /**
@@ -236,6 +250,7 @@ data class SkippedExternalItem(val externalUuid: String, val reason: ExternalSki
  * @property skipped Samples excluded along with their skip reasons.
  * @property mostRecentClaimedSession Claimed session with the greatest `endedAtEpochMs`, or `null` if none were claimed.
  */
+@ObjCName(name = "CPYBatchClaimResult", swiftName = "CPYBatchClaimResult", exact = true)
 data class BatchClaimResult(
 	val claimed: List<ValidatedSession>,
 	val skipped: List<SkippedExternalItem>,

@@ -1,5 +1,7 @@
 package com.capyclub.app.model
 
+import kotlin.native.ObjCName
+
 /**
  * Normalized placement transform for rendering a cosmetic asset on a specific evolution stage.
  *
@@ -10,6 +12,7 @@ package com.capyclub.app.model
  * @property rotationDeg Clockwise rotation angle in degrees.
  * @property zIndex Draw order relative to the character and other cosmetics (higher renders on top).
  */
+@ObjCName(name = "CPYStageAnchor", swiftName = "CPYStageAnchor", exact = true)
 data class StageAnchor(
 	val stageId: String,
 	val offsetX: Double,

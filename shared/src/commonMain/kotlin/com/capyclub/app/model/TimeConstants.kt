@@ -1,6 +1,9 @@
 package com.capyclub.app.model
 
+import kotlin.native.ObjCName
+
 /** Shared duration constants expressed in milliseconds. */
+@ObjCName(name = "CPYTimeConstants", swiftName = "CPYTimeConstants", exact = true)
 object TimeConstants {
 	/** Number of milliseconds in one second. */
 	const val MILLIS_PER_SECOND: Long = 1_000L

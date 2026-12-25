@@ -2,11 +2,13 @@ package com.capyclub.app
 
 import com.capyclub.app.model.TimeConstants
 import com.capyclub.app.model.WorkoutModality
+import kotlin.native.ObjCName
 
 /**
  * Domain engine responsible for validating, capping, classifying, and deduplicating workout sessions
  * across in-app live workout, retroactive log, daily steps, and external health-sync sources.
  */
+@ObjCName(name = "CPYWorkoutIngestionEngine", swiftName = "CPYWorkoutIngestionEngine", exact = true)
 interface WorkoutIngestionEngine {
 	/**
 	 * Validates a synchronous in-app live workout session and applies the adaptive outlier duration cap.
@@ -76,6 +78,7 @@ interface WorkoutIngestionEngine {
 	}
 }
 
+@ObjCName(name = "CPYDefaultWorkoutIngestionEngine", swiftName = "CPYDefaultWorkoutIngestionEngine", exact = true)
 class DefaultWorkoutIngestionEngine(private val config: IngestionConfig = IngestionConfig()) : WorkoutIngestionEngine {
 
 	override fun ingestSyncTrainingSession(

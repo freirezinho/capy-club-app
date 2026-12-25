@@ -2,8 +2,10 @@ package com.capyclub.app.evolution
 
 import com.capyclub.app.model.PathAffinity
 import com.capyclub.app.model.SubscriptionTier
+import kotlin.native.ObjCName
 
 /** Pure domain engine for evolution progression, branch inference, and path-switch eligibility. */
+@ObjCName(name = "CPYEvolutionEngine", swiftName = "CPYEvolutionEngine", exact = true)
 interface EvolutionEngine {
 	/** Evaluates whether [currentState] advances through [config] or triggers an art guard milestone. */
 	fun evaluateAfterLog(
@@ -28,6 +30,7 @@ interface EvolutionEngine {
 }
 
 /** Default stateless implementation of [EvolutionEngine]. */
+@ObjCName(name = "CPYDefaultEvolutionEngine", swiftName = "CPYDefaultEvolutionEngine", exact = true)
 class DefaultEvolutionEngine : EvolutionEngine {
 	override fun evaluateAfterLog(
 		currentState: UserProfileState,

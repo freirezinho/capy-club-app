@@ -1,10 +1,13 @@
 package com.capyclub.app.health
 
+import kotlin.native.ObjCName
+
 /**
  * Honest health authorization state.
  * On iOS, HealthKit hides whether read access was granted or denied; [PROMPT_COMPLETED] must never
  * be presented as "Sync Active!" until real samples are observed.
  */
+@ObjCName(name = "CPYHealthAuthState", swiftName = "CPYHealthAuthState", exact = true)
 enum class HealthAuthState {
 	/** Authorization prompt has not been presented yet, or status could not be determined. */
 	NOT_DETERMINED,

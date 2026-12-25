@@ -1,8 +1,11 @@
 package com.capyclub.app.model
 
+import kotlin.native.ObjCName
+
 /**
  * Condition required for a user to unlock a cosmetic item.
  */
+@ObjCName(name = "CPYCosmeticUnlockRequirement", swiftName = "CPYCosmeticUnlockRequirement", exact = true)
 sealed interface CosmeticUnlockRequirement {
 	/** Available to all users without spending stamps or holding a subscription. */
 	data object Default : CosmeticUnlockRequirement
@@ -39,6 +42,7 @@ sealed interface CosmeticUnlockRequirement {
  * @property assetRef Visual asset source and per-stage anchor configuration.
  * @property isDefault Whether the item is equipped or available by default for new profiles.
  */
+@ObjCName(name = "CPYCosmeticItem", swiftName = "CPYCosmeticItem", exact = true)
 data class CosmeticItem(
 	val id: String,
 	val category: CosmeticCategory,

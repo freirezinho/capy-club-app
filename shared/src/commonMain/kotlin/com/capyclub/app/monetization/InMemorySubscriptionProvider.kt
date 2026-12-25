@@ -1,5 +1,7 @@
 package com.capyclub.app.monetization
 
+import kotlin.native.ObjCName
+
 /**
  * In-memory [SubscriptionProvider] test double supporting deterministic overrides and observer notifications.
  *
@@ -7,6 +9,7 @@ package com.capyclub.app.monetization
  * @param initialEntitlement Initial entitlement state emitted to subscribers.
  * @param introOfferEligibility Per-product intro offer eligibility flags; unlisted products default to `false`.
  */
+@ObjCName(name = "CPYInMemorySubscriptionProvider", swiftName = "CPYInMemorySubscriptionProvider", exact = true)
 class InMemorySubscriptionProvider(
 	initialOfferings: List<SubscriptionOffering> = emptyList(),
 	initialEntitlement: EntitlementState = EntitlementState.Free,

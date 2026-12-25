@@ -2,12 +2,14 @@ package com.capyclub.app.analytics
 
 import com.capyclub.app.model.SubscriptionTier
 import com.capyclub.app.model.WorkoutModality
+import kotlin.native.ObjCName
 
 /**
  * Widget rendering mode reported by the host OS.
  *
  * @property wireName Stable wire identifier emitted under the `rendering_mode` analytics parameter.
  */
+@ObjCName(name = "CPYWidgetRenderingMode", swiftName = "CPYWidgetRenderingMode", exact = true)
 enum class WidgetRenderingMode(val wireName: String) {
 	/** Standard full-color widget rendering. */
 	FULL_COLOR("full_color"),
@@ -26,6 +28,7 @@ enum class WidgetRenderingMode(val wireName: String) {
  * Origin of a logged workout event, encoded as a closed sum type so passive claims cannot carry
  * modality or minimum-day metadata.
  */
+@ObjCName(name = "CPYWorkoutLoggedSource", swiftName = "CPYWorkoutLoggedSource", exact = true)
 sealed interface WorkoutLoggedSource {
 	/** Stable wire identifier emitted under the `source` analytics parameter. */
 	val wireName: String
@@ -61,6 +64,7 @@ sealed interface WorkoutLoggedSource {
 /**
  * Closed set of privacy-safe analytics events emitted by the shared module.
  */
+@ObjCName(name = "CPYAnalyticsEvent", swiftName = "CPYAnalyticsEvent", exact = true)
 sealed interface AnalyticsEvent {
 	/**
 	 * Fired when the app enters the foreground.

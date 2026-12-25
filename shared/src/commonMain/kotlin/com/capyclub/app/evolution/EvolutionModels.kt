@@ -3,6 +3,7 @@ package com.capyclub.app.evolution
 import com.capyclub.app.model.PathAffinity
 import com.capyclub.app.model.TimeConstants
 import com.capyclub.app.model.WorkoutModality
+import kotlin.native.ObjCName
 
 /**
  * A single node in the evolution tree.
@@ -14,6 +15,7 @@ import com.capyclub.app.model.WorkoutModality
  * @property requiredWorkouts Cumulative workout count required to unlock this node.
  * @property childNodeIds Ordered identifiers of direct child nodes; empty for leaf nodes.
  */
+@ObjCName(name = "CPYEvolutionNode", swiftName = "CPYEvolutionNode", exact = true)
 data class EvolutionNode(
 	val nodeId: String,
 	val parentNodeId: String?,
@@ -24,6 +26,7 @@ data class EvolutionNode(
 )
 
 /** Controls whether the post-branch art guard milestone can trigger at leaf nodes. */
+@ObjCName(name = "CPYArtGuardPolicy", swiftName = "CPYArtGuardPolicy", exact = true)
 sealed interface ArtGuardPolicy {
 	/** Disables the art guard milestone check. */
 	data object Disabled : ArtGuardPolicy
@@ -46,6 +49,7 @@ sealed interface ArtGuardPolicy {
  * @property recentWeightMultiplier Score multiplier applied to sessions within the recent window.
  * @property artGuardPolicy Policy governing the post-branch art guard milestone check.
  */
+@ObjCName(name = "CPYEvolutionConfig", swiftName = "CPYEvolutionConfig", exact = true)
 data class EvolutionConfig(
 	val rootNodeId: String = "1",
 	val nodes: Map<String, EvolutionNode>,
@@ -65,6 +69,7 @@ data class EvolutionConfig(
 }
 
 /** Built-in evolution tree configurations. */
+@ObjCName(name = "CPYEvolutionPresets", swiftName = "CPYEvolutionPresets", exact = true)
 object EvolutionPresets {
 	/** Returns the default v0.9 3-stage evolution tree with Strength and Agility branches. */
 	fun v09DefaultConfig(): EvolutionConfig = EvolutionConfig(
@@ -123,6 +128,7 @@ object EvolutionPresets {
  * @property isMinimumDay Whether the session counts as a minimum-day check-in (treated as neutral).
  * @property endedAtEpochMs Completion timestamp in Unix epoch milliseconds.
  */
+@ObjCName(name = "CPYSessionSummary", swiftName = "CPYSessionSummary", exact = true)
 data class SessionSummary(
 	val modality: WorkoutModality?,
 	val isMinimumDay: Boolean = false,
@@ -141,6 +147,7 @@ data class SessionSummary(
  * @property lastPathSwitchEpochMs Timestamp of the last completed path switch in Unix epoch milliseconds, or `null` if never switched.
  * @property courtesySwitchExpiresEpochMs Expiration timestamp for the one-time courtesy switch in Unix epoch milliseconds, or `null` if unavailable.
  */
+@ObjCName(name = "CPYUserProfileState", swiftName = "CPYUserProfileState", exact = true)
 data class UserProfileState(
 	val unlockedStageNumber: Int,
 	val unlockedNodeId: String,
@@ -159,6 +166,7 @@ data class UserProfileState(
  * @property scoresByNodeId Weighted inference scores keyed by candidate [EvolutionNode.nodeId].
  * @property isTieOrNeutralFallback Whether the selection fell back to candidate ordering due to a tie or all-neutral history.
  */
+@ObjCName(name = "CPYStyleInferenceResult", swiftName = "CPYStyleInferenceResult", exact = true)
 data class StyleInferenceResult(
 	val selectedNodeId: String,
 	val scoresByNodeId: Map<String, Double>,
@@ -166,6 +174,7 @@ data class StyleInferenceResult(
 )
 
 /** Outcome produced when evaluating a user's evolution state after logging a workout. */
+@ObjCName(name = "CPYEvolutionOutcome", swiftName = "CPYEvolutionOutcome", exact = true)
 sealed interface EvolutionOutcome {
 	/** No evolution threshold or milestone was newly reached. */
 	data object NoChange : EvolutionOutcome
@@ -209,6 +218,7 @@ sealed interface EvolutionOutcome {
 }
 
 /** Eligibility decision for switching the user's active evolution path. */
+@ObjCName(name = "CPYSwitchEligibility", swiftName = "CPYSwitchEligibility", exact = true)
 sealed interface SwitchEligibility {
 	/** Pro subscribers may switch immediately without cooldown. */
 	data object AllowedInstantPro : SwitchEligibility

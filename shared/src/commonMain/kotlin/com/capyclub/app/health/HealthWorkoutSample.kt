@@ -1,6 +1,7 @@
 package com.capyclub.app.health
 
 import com.capyclub.app.model.WorkoutModality
+import kotlin.native.ObjCName
 
 /**
  * Normalized workout sample imported from a platform health store.
@@ -12,6 +13,7 @@ import com.capyclub.app.model.WorkoutModality
  * @property modality Normalized workout modality mapped from the platform activity type.
  * @property sourceName Optional display name of the app or device that recorded the workout.
  */
+@ObjCName(name = "CPYHealthWorkoutSample", swiftName = "CPYHealthWorkoutSample", exact = true)
 data class HealthWorkoutSample(
 	val externalUuid: String,
 	val startedAtEpochMs: Long,

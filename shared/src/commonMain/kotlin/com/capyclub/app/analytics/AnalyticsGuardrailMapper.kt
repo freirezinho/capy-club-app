@@ -1,17 +1,21 @@
 package com.capyclub.app.analytics
 
+import kotlin.native.ObjCName
+
 /**
  * Sanitized analytics event payload ready for transport delivery.
  *
  * @property name Stable wire-format event name.
  * @property parameters Key-value string parameters after privacy stripping.
  */
+@ObjCName(name = "CPYAnalyticsPayload", swiftName = "CPYAnalyticsPayload", exact = true)
 data class AnalyticsPayload(val name: String, val parameters: Map<String, String>)
 
 /**
  * Enforces App Store Guideline 5.1.3 privacy stripping before events or user properties reach any
  * [AnalyticsProvider], stripping `modality`/`is_minimum_day` for HealthKit-backed steps and restricting iOS `health_status`.
  */
+@ObjCName(name = "CPYAnalyticsGuardrailMapper", swiftName = "CPYAnalyticsGuardrailMapper", exact = true)
 object AnalyticsGuardrailMapper {
 	const val HEALTH_STATUS_PROMPT_COMPLETED = "prompt_completed"
 	const val HEALTH_STATUS_SKIPPED = "skipped"

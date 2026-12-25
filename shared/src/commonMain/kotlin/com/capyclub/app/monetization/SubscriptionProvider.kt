@@ -1,6 +1,9 @@
 package com.capyclub.app.monetization
 
+import kotlin.native.ObjCName
+
 /** Cancellation handle returned by [SubscriptionProvider.observeEntitlements]. */
+@ObjCName(name = "CPYSubscriptionUnsubscribe", swiftName = "CPYSubscriptionUnsubscribe", exact = true)
 fun interface SubscriptionUnsubscribe {
 	/** Unsubscribes the associated listener from further entitlement updates. */
 	fun cancel()
@@ -9,6 +12,7 @@ fun interface SubscriptionUnsubscribe {
 /**
  * Synchronous callback port; avoids `suspend`/`Flow` to keep KMP-to-Swift interop lightweight.
  */
+@ObjCName(name = "CPYSubscriptionProvider", swiftName = "CPYSubscriptionProvider", exact = true)
 interface SubscriptionProvider {
 	/** Returns the latest known entitlement state without performing I/O. */
 	fun currentEntitlement(): EntitlementState
