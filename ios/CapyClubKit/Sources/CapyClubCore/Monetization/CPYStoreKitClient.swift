@@ -63,7 +63,7 @@ public final class CPYStoreKit2Client: CPYStoreKitClient {
 				formattedPrice: product.displayPrice,
 				priceDecimal: NSDecimalNumber(decimal: product.price).doubleValue,
 				currencyCode: product.priceFormatStyle.currencyCode,
-				introOfferDays: introDays.cpyKotlinInt
+				introOfferDays: introDays.cpy.kotlinInt
 			)
 		}
 	}
@@ -113,8 +113,8 @@ public final class CPYStoreKit2Client: CPYStoreKitClient {
 				CPYEntitlementRecord(
 					productId: transaction.productID,
 					planType: planType,
-					expirationEpochMs: transaction.expirationDate.cpyEpochMsKotlinLong,
-					revocationEpochMs: transaction.revocationDate.cpyEpochMsKotlinLong,
+					expirationEpochMs: transaction.expirationDate.cpy.epochMsKotlinLong,
+					revocationEpochMs: transaction.revocationDate.cpy.epochMsKotlinLong,
 					isInGracePeriod: gracePeriodProductIds.contains(transaction.productID)
 				)
 			)

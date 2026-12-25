@@ -58,18 +58,18 @@ public final class CPYHealthKitAdapter: Sendable {
 		onboardedAt: Date,
 		anchorData: Data? = nil,
 		anchorSince: Date? = nil,
-		lookbackDays: Int = Int(CPYHealthSyncWindow.shared.DEFAULT_LOOKBACK_DAYS)
+		lookbackDays: Int = CPYHealthSyncWindow.defaultLookbackDays
 	) async throws -> CPYHealthWorkoutBatch {
 		guard healthStore.isHealthDataAvailable else {
 			return CPYHealthWorkoutBatch(samples: [], anchorData: anchorData)
 		}
 		let sinceMs = CPYHealthSyncWindow.shared.effectiveSinceEpochMs(
-			nowEpochMs: now().cpyEpochMs,
-			onboardedAtEpochMs: onboardedAt.cpyEpochMs,
-			anchorSinceEpochMs: anchorSince.cpyEpochMsKotlinLong,
+			nowEpochMs: now().cpy.epochMs,
+			onboardedAtEpochMs: onboardedAt.cpy.epochMs,
+			anchorSinceEpochMs: anchorSince.cpy.epochMsKotlinLong,
 			lookbackDays: Int64(lookbackDays)
 		)
-		let since = Date(cpyEpochMs: sinceMs)
+		let since = Date.cpy.from(epochMs: sinceMs)
 		let batch = try await healthStore.executeAnchoredWorkoutQuery(since: since, anchorData: anchorData)
 		let clampedSamples = batch.samples.filter { $0.endedAtEpochMs >= sinceMs }
 		return CPYHealthWorkoutBatch(samples: clampedSamples, anchorData: batch.anchorData)
