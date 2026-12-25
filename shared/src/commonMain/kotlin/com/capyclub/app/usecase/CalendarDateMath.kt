@@ -56,10 +56,10 @@ object CalendarDateMath {
 	/** Formats a Unix epoch day into an ISO-8601 calendar date (`YYYY-MM-DD`). */
 	fun formatEpochDayToIsoDate(epochDay: Long): String {
 		val (year, month, day) = civilFromDays(epochDay)
-		val y = year.toString().padStart(4, '0')
-		val m = month.toString().padStart(2, '0')
-		val d = day.toString().padStart(2, '0')
-		return "$y-$m-$d"
+		val yearText = year.toString().padStart(4, '0')
+		val monthText = month.toString().padStart(2, '0')
+		val dayText = day.toString().padStart(2, '0')
+		return "$yearText-$monthText-$dayText"
 	}
 
 	/** Returns the ISO-8601 day of week (`1` = Monday .. `7` = Sunday) for [epochDay]. */
@@ -70,8 +70,8 @@ object CalendarDateMath {
 	 */
 	fun weekWindow(epochDay: Long, weekStartDay: Int = ISO_MONDAY): CalendarWeekWindow {
 		val normalizedStart = weekStartDay.coerceIn(ISO_MONDAY, ISO_SUNDAY)
-		val dow = dayOfWeekIso(epochDay)
-		val offset = (dow - normalizedStart + 7) % 7
+		val dayOfWeekIsoResolved = dayOfWeekIso(epochDay)
+		val offset = (dayOfWeekIsoResolved - normalizedStart + 7) % 7
 		val startEpochDay = epochDay - offset.toLong()
 		val endEpochDay = startEpochDay + (ISO_DAYS_IN_WEEK - 1L)
 		return CalendarWeekWindow(
@@ -142,32 +142,32 @@ object CalendarDateMath {
 	private fun daysFromCivil(year: Int, month: Int, day: Int): Long {
 		val adjustedYear = if (month <= 2) year - 1 else year
 		val era = (if (adjustedYear >= 0) adjustedYear else adjustedYear - 399) / 400
-		val yoe = (adjustedYear - era * 400).toLong()
-		val doy = (153L * (month + if (month > 2) -3 else 9) + 2L) / 5L + day - 1L
-		val doe = yoe * 365L + yoe / 4L - yoe / 100L + doy
-		return era * 146_097L + doe - 719_468L
+		val yearOfEra = (adjustedYear - era * 400).toLong()
+		val dayOfYear = (153L * (month + if (month > 2) -3 else 9) + 2L) / 5L + day - 1L
+		val dayOfEra = yearOfEra * 365L + yearOfEra / 4L - yearOfEra / 100L + dayOfYear
+		return era * 146_097L + dayOfEra - 719_468L
 	}
 
 	private fun civilFromDays(epochDay: Long): Triple<Int, Int, Int> {
 		val shifted = epochDay + 719_468L
 		val era = (if (shifted >= 0L) shifted else shifted - 146_096L) / 146_097L
-		val doe = shifted - era * 146_097L
-		val yoe = (doe - doe / 1_460L + doe / 36_524L - doe / 146_096L) / 365L
-		val y = yoe + era * 400L
-		val doy = doe - (365L * yoe + yoe / 4L - yoe / 100L)
-		val mp = (5L * doy + 2L) / 153L
-		val day = (doy - (153L * mp + 2L) / 5L + 1L).toInt()
-		val month = (mp + if (mp < 10L) 3L else -9L).toInt()
-		val year = (y + if (month <= 2) 1L else 0L).toInt()
+		val dayOfEra = shifted - era * 146_097L
+		val yearOfEra = (dayOfEra - dayOfEra / 1_460L + dayOfEra / 36_524L - dayOfEra / 146_096L) / 365L
+		val yearFromEra = yearOfEra + era * 400L
+		val dayOfYear = dayOfEra - (365L * yearOfEra + yearOfEra / 4L - yearOfEra / 100L)
+		val shiftedMonth = (5L * dayOfYear + 2L) / 153L
+		val day = (dayOfYear - (153L * shiftedMonth + 2L) / 5L + 1L).toInt()
+		val month = (shiftedMonth + if (shiftedMonth < 10L) 3L else -9L).toInt()
+		val year = (yearFromEra + if (month <= 2) 1L else 0L).toInt()
 		return Triple(year, month, day)
 	}
 
 	private fun floorDiv(dividend: Long, divisor: Long): Long {
-		var q = dividend / divisor
-		if ((dividend xor divisor) < 0L && q * divisor != dividend) {
-			q--
+		var quotient = dividend / divisor
+		if ((dividend xor divisor) < 0L && quotient * divisor != dividend) {
+			quotient--
 		}
-		return q
+		return quotient
 	}
 
 	private fun floorMod(dividend: Long, divisor: Long): Long = dividend - floorDiv(dividend, divisor) * divisor
