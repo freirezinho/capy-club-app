@@ -1,9 +1,11 @@
+import CapyClubShared
 import Foundation
 
 // swiftlint:disable no_unchecked_sendable
 /// StoreKit 2 implementation of ``CPYSubscriptionProvider``.
 ///
-/// Invokes `AppStore.sync()` strictly on explicit `restorePurchases()` calls.
+/// Invokes `AppStore.sync()` strictly on explicit `restorePurchases()` calls and delegates
+/// entitlement resolution directly to KMP's ``CPYEntitlementResolver``.
 public final class CPYStoreKit2Adapter: CPYSubscriptionProvider, @unchecked Sendable {
 // swiftlint:enable no_unchecked_sendable
 	private let catalog: CPYProductCatalog
@@ -39,10 +41,10 @@ public final class CPYStoreKit2Adapter: CPYSubscriptionProvider, @unchecked Send
 	public func fetchOfferings() async -> CPYOfferingsResult {
 		do {
 			let offerings = try await client.fetchOfferings(for: catalog)
-			let sorted = offerings.sorted { $0.planType < $1.planType }
-			return .success(sorted)
+			let sorted = offerings.sorted { $0.planType.precedence < $1.planType.precedence }
+			return CPYOfferingsResultSuccess(offerings: sorted)
 		} catch {
-			return .failure(error.localizedDescription)
+			return CPYOfferingsResultFailure(reason: error.localizedDescription)
 		}
 	}
 
@@ -60,16 +62,16 @@ public final class CPYStoreKit2Adapter: CPYSubscriptionProvider, @unchecked Send
 			switch result {
 			case .verified:
 				let entitlement = await refreshEntitlements(forceBroadcast: false)
-				return .success(entitlement)
+				return CPYPurchaseOutcomeSuccess(entitlement: entitlement)
 			case .userCancelled:
-				return .cancelled
+				return CPYPurchaseOutcomeCancelled.shared
 			case .pending:
-				return .pendingApproval
+				return CPYPurchaseOutcomePendingApproval.shared
 			case let .unverified(reason):
-				return .failure(reason)
+				return CPYPurchaseOutcomeFailure(reason: reason)
 			}
 		} catch {
-			return .failure(error.localizedDescription)
+			return CPYPurchaseOutcomeFailure(reason: error.localizedDescription)
 		}
 	}
 
@@ -77,9 +79,9 @@ public final class CPYStoreKit2Adapter: CPYSubscriptionProvider, @unchecked Send
 		do {
 			try await client.syncAppStore()
 			let entitlement = await refreshEntitlements(forceBroadcast: true)
-			return .success(entitlement)
+			return CPYRestoreResultSuccess(entitlement: entitlement)
 		} catch {
-			return .failure(error.localizedDescription)
+			return CPYRestoreResultFailure(reason: error.localizedDescription)
 		}
 	}
 
@@ -136,12 +138,12 @@ public final class CPYStoreKit2Adapter: CPYSubscriptionProvider, @unchecked Send
 
 	private func resolveCurrentEntitlement() async -> CPYEntitlementState {
 		let records = await client.currentEntitlementRecords(for: catalog)
-		return CPYEntitlementResolver.resolve(records: records, now: now())
+		return CPYEntitlementResolver.shared.resolve(records: records, nowEpochMs: now().cpyEpochMs)
 	}
 
 	private func broadcast(_ state: CPYEntitlementState, force: Bool) {
 		lock.lock()
-		let changed = force || lastBroadcast != state
+		let changed = force || !Self.isEqual(lastBroadcast, state)
 		if changed {
 			lastBroadcast = state
 		}
@@ -149,5 +151,17 @@ public final class CPYStoreKit2Adapter: CPYSubscriptionProvider, @unchecked Send
 		lock.unlock()
 
 		targets.forEach { $0.yield(state) }
+	}
+
+	private static func isEqual(_ lhs: CPYEntitlementState?, _ rhs: CPYEntitlementState) -> Bool {
+		guard let lhs else { return false }
+		switch (onEnum(of: lhs), onEnum(of: rhs)) {
+		case (.free, .free):
+			return true
+		case let (.pro(left), .pro(right)):
+			return left.plan == right.plan && left.expirationEpochMs == right.expirationEpochMs
+		default:
+			return false
+		}
 	}
 }

@@ -3,7 +3,6 @@ package com.capyclub.app.health
 import com.capyclub.app.model.WorkoutModality
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class HealthSyncWindowTest {
@@ -73,19 +72,17 @@ class HealthSyncWindowTest {
 	}
 
 	@Test
-	fun rejectsNegativeLookbackDays() {
+	fun clampsNegativeLookbackDaysToZero() {
 		val onboarded = now - dayMs
 
-		val result =
-			runCatching {
-				HealthSyncWindow.effectiveSinceEpochMs(
-					nowEpochMs = now,
-					onboardedAtEpochMs = onboarded,
-					lookbackDays = -1L,
-				)
-			}
+		val since =
+			HealthSyncWindow.effectiveSinceEpochMs(
+				nowEpochMs = now,
+				onboardedAtEpochMs = onboarded,
+				lookbackDays = -3L,
+			)
 
-		assertFailsWith<IllegalArgumentException> { result.getOrThrow() }
+		assertEquals(now, since)
 	}
 
 	@Test
