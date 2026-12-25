@@ -19,6 +19,14 @@ final class CPYMascotSilhouetteView: UIView {
 	}
 
 	override func draw(_ rect: CGRect) {
+		if let bundled = UIImage(named: "mascot_stage_\(stageId)", in: .module, with: nil) {
+			let imageSize = bundled.size
+			let scale = min(rect.width / imageSize.width, rect.height / imageSize.height)
+			let drawSize = CGSize(width: imageSize.width * scale, height: imageSize.height * scale)
+			let drawOrigin = CGPoint(x: rect.midX - drawSize.width / 2, y: rect.midY - drawSize.height / 2)
+			bundled.draw(in: CGRect(origin: drawOrigin, size: drawSize))
+			return
+		}
 		guard let ctx = UIGraphicsGetCurrentContext() else { return }
 		ctx.saveGState()
 		switch stageId {
@@ -269,11 +277,11 @@ final class CPYCosmeticArtworkView: UIView {
 
 	private func drawOnsenScene(in ctx: CGContext, rect: CGRect) {
 		let poolRect = CGRect(x: rect.minX + 18, y: rect.midY + 26, width: rect.width - 36, height: 64)
-		UIColor(hex: 0x5B9AA9, alpha: 0.42).setFill()
+		UIColor.cpy.color(hex: 0x5B9AA9, alpha: 0.42).setFill()
 		UIBezierPath(roundedRect: poolRect, cornerRadius: 32).fill()
 
 		let rimRect = poolRect.insetBy(dx: -6, dy: -6)
-		UIColor(hex: 0x8B6447, alpha: 0.45).setStroke()
+		UIColor.cpy.color(hex: 0x8B6447, alpha: 0.45).setStroke()
 		let rim = UIBezierPath(roundedRect: rimRect, cornerRadius: 36)
 		rim.lineWidth = 5
 		rim.stroke()
@@ -303,11 +311,11 @@ final class CPYCosmeticArtworkView: UIView {
 		UIBezierPath(ovalIn: sunRect).fill()
 
 		let hillBack = CGRect(x: rect.minX - 10, y: rect.midY + 22, width: rect.width + 20, height: 96)
-		UIColor(hex: 0x6B9A68, alpha: 0.34).setFill()
+		UIColor.cpy.color(hex: 0x6B9A68, alpha: 0.34).setFill()
 		UIBezierPath(ovalIn: hillBack).fill()
 
 		let hillFront = CGRect(x: rect.minX + 20, y: rect.midY + 42, width: rect.width - 10, height: 84)
-		UIColor(hex: 0x4F7D52, alpha: 0.36).setFill()
+		UIColor.cpy.color(hex: 0x4F7D52, alpha: 0.36).setFill()
 		UIBezierPath(ovalIn: hillFront).fill()
 		ctx.restoreGState()
 	}
@@ -333,11 +341,11 @@ final class CPYCosmeticArtworkView: UIView {
 
 	private func drawYuzuCitrus(in ctx: CGContext, rect: CGRect) {
 		let fruitRect = CGRect(x: rect.midX - 16, y: rect.midY - 14, width: 32, height: 28)
-		UIColor(hex: 0xF5B335).setFill()
+		UIColor.cpy.color(hex: 0xF5B335).setFill()
 		UIBezierPath(ovalIn: fruitRect).fill()
 
 		let highlight = CGRect(x: fruitRect.minX + 6, y: fruitRect.minY + 5, width: 8, height: 5)
-		UIColor(hex: 0xFFE38F).setFill()
+		UIColor.cpy.color(hex: 0xFFE38F).setFill()
 		UIBezierPath(ovalIn: highlight).fill()
 
 		let leaf = UIBezierPath()
@@ -350,7 +358,7 @@ final class CPYCosmeticArtworkView: UIView {
 			to: CGPoint(x: fruitRect.midX, y: fruitRect.minY + 1),
 			controlPoint: CGPoint(x: fruitRect.midX + 12, y: fruitRect.minY)
 		)
-		UIColor(hex: 0x4E8E4B).setFill()
+		UIColor.cpy.color(hex: 0x4E8E4B).setFill()
 		leaf.fill()
 	}
 
@@ -374,7 +382,7 @@ final class CPYCosmeticArtworkView: UIView {
 		path.addLine(to: CGPoint(x: rect.midX + 20, y: rect.midY - 10))
 		path.addLine(to: CGPoint(x: rect.midX + 18, y: rect.midY + 10))
 		path.close()
-		UIColor(hex: 0xF2BA3B).setFill()
+		UIColor.cpy.color(hex: 0xF2BA3B).setFill()
 		path.fill()
 	}
 }
