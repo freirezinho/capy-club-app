@@ -55,6 +55,192 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep Pro Pass if you're enjoying it, or manage your subscription anytime in Settings." } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Continue com o Passe Pro se estiver curtindo ou gerencie sua assinatura quando quiser nos Ajustes." } }
       }
+    },
+    "paywall.badge.proPass" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "✦ Pro Pass" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "✦ Passe Pro" } }
+      }
+    },
+    "paywall.header.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlock the full club" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Desbloqueie o clube completo" } }
+      }
+    },
+    "paywall.header.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Every capybara look, scene, widget frame, and card theme—unlocked instantly while you keep earning stamps." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Todos os visuais, cenários, molduras de widget e temas de card da sua capivara—liberados na hora enquanto você segue ganhando selos." } }
+      }
+    },
+    "paywall.close.accessibility" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Fechar" } }
+      }
+    },
+    "paywall.plan.annual.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Annual" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Anual" } }
+      }
+    },
+    "paywall.plan.annual.period" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "per year" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "por ano" } }
+      }
+    },
+    "paywall.plan.monthly.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Monthly" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mensal" } }
+      }
+    },
+    "paywall.plan.monthly.period" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "per month" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "por mês" } }
+      }
+    },
+    "paywall.plan.lifetime.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Lifetime" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Vitalício" } }
+      }
+    },
+    "paywall.plan.lifetime.period" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "one-time" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "pagamento único" } }
+      }
+    },
+    "paywall.badge.savingsFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d%% off" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%d%% de desconto" } }
+      }
+    },
+    "paywall.badge.freeTrialFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d-day free trial" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%d dias grátis" } }
+      }
+    },
+    "paywall.trialReminder.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remind me 2 days before trial ends" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Me avise 2 dias antes do teste terminar" } }
+      }
+    },
+    "paywall.trialReminder.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "We'll send a gentle local reminder so there are no surprises." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Enviaremos um lembrete local leve para não haver surpresas." } }
+      }
+    },
+    "paywall.cta.startTrialFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start %d-day free trial" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Começar %d dias grátis" } }
+      }
+    },
+    "paywall.cta.continue" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Continuar" } }
+      }
+    },
+    "paywall.cta.unlockLifetime" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlock Lifetime" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Desbloquear Vitalício" } }
+      }
+    },
+    "paywall.cta.processing" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Processing…" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Processando…" } }
+      }
+    },
+    "paywall.cta.retry" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Try again" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Tentar novamente" } }
+      }
+    },
+    "paywall.action.restore" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore Purchases" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Restaurar compras" } }
+      }
+    },
+    "paywall.action.terms" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Terms of Use" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Termos de Uso" } }
+      }
+    },
+    "paywall.action.privacy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy Policy" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Política de Privacidade" } }
+      }
+    },
+    "paywall.banner.pendingApproval" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Purchase pending approval. Once approved via Ask to Buy, Pro Pass will unlock automatically." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Compra aguardando aprovação. Assim que for aprovada pelo Pedir para Comprar, o Passe Pro será liberado automaticamente." } }
+      }
+    },
+    "paywall.banner.restoreSuccess" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pro Pass restored! Your club perks are active." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Passe Pro restaurado! Seus benefícios do clube estão ativos." } }
+      }
+    },
+    "paywall.banner.restoreEmpty" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No active Pro Pass was found for this Apple Account." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhum Passe Pro ativo foi encontrado para esta Conta Apple." } }
+      }
+    },
+    "paywall.banner.restoreError" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Could not restore purchases right now. Please try again." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Não foi possível restaurar as compras agora. Tente novamente." } }
+      }
+    },
+    "paywall.banner.purchaseError" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Purchase could not be completed. Please try again." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Não foi possível concluir a compra. Tente novamente." } }
+      }
+    },
+    "paywall.error.offeringsUnavailable" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Plans are temporarily unavailable. Check your connection and try again." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Os planos estão temporariamente indisponíveis. Verifique sua conexão e tente novamente." } }
+      }
+    },
+    "paywall.legal.subscriptionTerms" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in Apple Account Settings." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "As assinaturas são renovadas automaticamente, salvo se canceladas pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele quando quiser nos Ajustes da Conta Apple." } }
+      }
+    },
+    "paywall.legal.trialDisclosureFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Free for %d days, then %@ per year unless canceled at least 24 hours before the trial ends." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Grátis por %d dias e depois %@ por ano, salvo se cancelado pelo menos 24 horas antes do fim do teste." } }
+      }
+    },
+    "paywall.legal.lifetimeAndStorage" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Lifetime unlocks Pro Pass on your Apple Account. Your workouts and photos stay private on this device until CloudKit backup arrives in a future update." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O plano Vitalício libera o Passe Pro na sua Conta Apple. Seus treinos e fotos permanecem privados neste dispositivo até a chegada do backup via CloudKit em uma atualização futura." } }
+      }
     }
   }
 }
