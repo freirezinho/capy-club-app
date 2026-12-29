@@ -142,6 +142,40 @@ public enum CPYL10n {
 		public static let onboardingCtaContinue = "onboarding.cta.continue"
 		/// Primary loading label displayed while finishing onboarding.
 		public static let onboardingCtaFinishing = "onboarding.cta.finishing"
+		/// Navigation title for the Vitrine storefront scene.
+		public static let storefrontTitle = "storefront.title"
+		/// Segmented tab label for head accessories.
+		public static let storefrontTabHead = "storefront.tab.head"
+		/// Segmented tab label for background scenes.
+		public static let storefrontTabScene = "storefront.tab.scene"
+		/// Segmented tab label for widget frames.
+		public static let storefrontTabWidget = "storefront.tab.widget"
+		/// Segmented tab label for share card themes.
+		public static let storefrontTabCard = "storefront.tab.card"
+		/// Format string for the Club Stamps balance pill (expects integer stamp count).
+		public static let storefrontStampBalanceFormat = "storefront.stampBalance.format"
+		/// Accessibility label format for the Club Stamps balance pill (expects integer stamp count).
+		public static let storefrontStampBalanceA11yFormat = "storefront.stampBalance.accessibilityFormat"
+		/// Badge label for a cosmetic item currently equipped on the mascot.
+		public static let storefrontBadgeEquipped = "storefront.badge.equipped"
+		/// Badge label for a cosmetic item owned by the user.
+		public static let storefrontBadgeOwned = "storefront.badge.owned"
+		/// Badge label for a cosmetic item gated behind Pro Pass.
+		public static let storefrontBadgePro = "storefront.badge.pro"
+		/// Format string for a stamp-priced cosmetic item badge (expects integer stamp cost).
+		public static let storefrontBadgeStampsFormat = "storefront.badge.stampsFormat"
+		/// Action button title to equip the currently previewed owned item.
+		public static let storefrontActionEquip = "storefront.action.equip"
+		/// Action button title shown when the previewed item is already equipped.
+		public static let storefrontActionEquipped = "storefront.action.equipped"
+		/// Caption format shown beneath the live preview stage (expects item title).
+		public static let storefrontPreviewCaptionFormat = "storefront.preview.captionFormat"
+		/// Default caption shown beneath the live preview stage when no override is selected.
+		public static let storefrontPreviewDefaultCaption = "storefront.preview.defaultCaption"
+		/// Placeholder message for the Pro-expiry banner hook.
+		public static let storefrontBannerProExpired = "storefront.banner.proExpired"
+		/// Empty state message shown when a storefront category has no items.
+		public static let storefrontEmptyCategory = "storefront.empty.category"
 	}
 
 	/// Looks up a localized string for `key` in `bundle`, optionally pinned to a specific `locale`.
