@@ -228,9 +228,14 @@ final class CPYStorefrontStagePreviewView: UIView {
 		}
 
 		let mascotView = CPYMascotSilhouetteView(stageId: stageId, palette: palette)
-		mascotView.frame = CGRect(x: 0, y: 0, width: 210, height: 210)
-		mascotView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		mascotView.translatesAutoresizingMaskIntoConstraints = false
 		layerHost.addSubview(mascotView)
+		NSLayoutConstraint.activate([
+			mascotView.centerXAnchor.constraint(equalTo: layerHost.centerXAnchor),
+			mascotView.centerYAnchor.constraint(equalTo: layerHost.centerYAnchor),
+			mascotView.widthAnchor.constraint(equalTo: layerHost.widthAnchor),
+			mascotView.heightAnchor.constraint(equalTo: layerHost.heightAnchor)
+		])
 
 		for layer in orderedFront {
 			addCosmeticLayer(layer, palette: palette, scaleFactor: scaleFactor)
@@ -243,13 +248,18 @@ final class CPYStorefrontStagePreviewView: UIView {
 		scaleFactor: CGFloat
 	) {
 		let artwork = CPYCosmeticArtworkView(slot: layer.slot, assetName: layer.assetName, palette: palette)
-		artwork.frame = CGRect(x: 0, y: 0, width: 210, height: 210)
-		artwork.center = CGPoint(x: 105, y: 105)
+		artwork.translatesAutoresizingMaskIntoConstraints = false
 		var scaledTransform = layer.transform
 		scaledTransform.tx *= scaleFactor
 		scaledTransform.ty *= scaleFactor
 		artwork.transform = scaledTransform
 		layerHost.addSubview(artwork)
+		NSLayoutConstraint.activate([
+			artwork.centerXAnchor.constraint(equalTo: layerHost.centerXAnchor),
+			artwork.centerYAnchor.constraint(equalTo: layerHost.centerYAnchor),
+			artwork.widthAnchor.constraint(equalTo: layerHost.widthAnchor),
+			artwork.heightAnchor.constraint(equalTo: layerHost.heightAnchor)
+		])
 	}
 }
 

@@ -170,7 +170,7 @@ struct CPYStorefrontTests {
 		controller.loadViewIfNeeded()
 		controller.interactor?.loadStorefront()
 
-		#expect(controller.currentViewModel?.banner == .none)
+		#expect(controller.currentViewModel?.banner == CPYStorefrontBanner.none)
 		#expect(controller.currentViewModel?.bannerMessage == nil)
 
 		controller.interactor?.setBanner(.proExpired, message: nil)
@@ -181,7 +181,7 @@ struct CPYStorefrontTests {
 		))
 
 		controller.interactor?.setBanner(.none, message: nil)
-		#expect(controller.currentViewModel?.banner == .none)
+		#expect(controller.currentViewModel?.banner == CPYStorefrontBanner.none)
 		#expect(controller.currentViewModel?.bannerMessage == nil)
 	}
 }

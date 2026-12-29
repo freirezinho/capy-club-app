@@ -18,6 +18,7 @@ public final class CPYStorefrontViewController:
 	let previewStageView = CPYStorefrontStagePreviewView()
 	let collectionView: UICollectionView
 
+	private let topStack = UIStackView()
 	private let headerRow = UIView()
 	private let titleLabel = UILabel()
 	private let previewCaptionLabel = UILabel()
@@ -40,6 +41,10 @@ public final class CPYStorefrontViewController:
 	/// Configures layout hierarchy and triggers initial load when ``autoLoadOnViewDidLoad`` is enabled.
 	public override func viewDidLoad() {
 		super.viewDidLoad()
+		topStack.axis = .vertical
+		topStack.spacing = 10
+		topStack.translatesAutoresizingMaskIntoConstraints = false
+		view.addSubview(topStack)
 		configureHeader()
 		configurePreview()
 		configureSegmentedControl()
@@ -119,7 +124,7 @@ public final class CPYStorefrontViewController:
 
 	private func configureHeader() {
 		headerRow.translatesAutoresizingMaskIntoConstraints = false
-		view.addSubview(headerRow)
+		headerRow.setContentHuggingPriority(.required, for: .vertical)
 
 		titleLabel.font = CPYFont.scaled(.title2, weight: .bold)
 		titleLabel.textColor = CPYColor.textPrimary
@@ -131,11 +136,12 @@ public final class CPYStorefrontViewController:
 		headerRow.addSubview(stampPillView)
 
 		bannerView.isHidden = true
-		view.addSubview(bannerView)
+		topStack.addArrangedSubview(headerRow)
+		topStack.addArrangedSubview(bannerView)
 	}
 
 	private func configurePreview() {
-		view.addSubview(previewStageView)
+		topStack.addArrangedSubview(previewStageView)
 
 		previewCaptionLabel.font = CPYFont.scaled(.footnote, weight: .medium)
 		previewCaptionLabel.textColor = CPYColor.textSecondary
@@ -147,7 +153,7 @@ public final class CPYStorefrontViewController:
 		equipConfig.baseBackgroundColor = CPYColor.activeFill
 		equipConfig.baseForegroundColor = CPYColor.onActiveFill
 		equipConfig.cornerStyle = .capsule
-		equipConfig.contentInsets = NSDirectionalEdgeInsets(top: 6, left: 16, bottom: 6, right: 16)
+		equipConfig.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16)
 		equipConfig.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
 			var outgoing = incoming
 			outgoing.font = CPYFont.scaled(.footnote, weight: .semibold)
@@ -169,7 +175,7 @@ public final class CPYStorefrontViewController:
 		previewFooterStack.translatesAutoresizingMaskIntoConstraints = false
 		previewFooterStack.addArrangedSubview(previewCaptionLabel)
 		previewFooterStack.addArrangedSubview(equipButton)
-		view.addSubview(previewFooterStack)
+		topStack.addArrangedSubview(previewFooterStack)
 	}
 
 	private func configureSegmentedControl() {
@@ -198,7 +204,7 @@ public final class CPYStorefrontViewController:
 			},
 			for: .valueChanged
 		)
-		view.addSubview(segmentedControl)
+		topStack.addArrangedSubview(segmentedControl)
 	}
 
 	private func configureCollectionView() {
@@ -225,35 +231,19 @@ public final class CPYStorefrontViewController:
 
 	private func configureConstraints() {
 		NSLayoutConstraint.activate([
-			headerRow.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: CPYSpacing.sm),
-			headerRow.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-			headerRow.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-			headerRow.heightAnchor.constraint(greaterThanOrEqualToConstant: CPYSpacing.minTouchTarget),
+			topStack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: CPYSpacing.sm),
+			topStack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+			topStack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
 
+			headerRow.heightAnchor.constraint(equalToConstant: CPYSpacing.minTouchTarget),
 			titleLabel.leadingAnchor.constraint(equalTo: headerRow.leadingAnchor),
 			titleLabel.centerYAnchor.constraint(equalTo: headerRow.centerYAnchor),
-
 			stampPillView.trailingAnchor.constraint(equalTo: headerRow.trailingAnchor),
 			stampPillView.centerYAnchor.constraint(equalTo: headerRow.centerYAnchor),
 
-			bannerView.topAnchor.constraint(equalTo: headerRow.bottomAnchor, constant: CPYSpacing.sm),
-			bannerView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-			bannerView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-
-			previewStageView.topAnchor.constraint(equalTo: bannerView.bottomAnchor, constant: CPYSpacing.sm),
-			previewStageView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-			previewStageView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-
-			previewFooterStack.topAnchor.constraint(equalTo: previewStageView.bottomAnchor, constant: CPYSpacing.sm),
-			previewFooterStack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-			previewFooterStack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
 			previewFooterStack.heightAnchor.constraint(greaterThanOrEqualToConstant: 34),
 
-			segmentedControl.topAnchor.constraint(equalTo: previewFooterStack.bottomAnchor, constant: CPYSpacing.sm),
-			segmentedControl.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-			segmentedControl.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-
-			collectionView.topAnchor.constraint(equalTo: segmentedControl.bottomAnchor, constant: CPYSpacing.xs),
+			collectionView.topAnchor.constraint(equalTo: topStack.bottomAnchor, constant: CPYSpacing.xs),
 			collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
 			collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 			collectionView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),

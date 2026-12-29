@@ -111,7 +111,7 @@ public enum CPYL10n {
 		/// Format string for the Club Stamps balance pill (expects integer stamp count).
 		public static let storefrontStampBalanceFormat = "storefront.stampBalance.format"
 		/// Accessibility label format for the Club Stamps balance pill (expects integer stamp count).
-		public static let storefrontStampBalanceAccessibilityFormat = "storefront.stampBalance.accessibilityFormat"
+		public static let storefrontStampBalanceA11yFormat = "storefront.stampBalance.accessibilityFormat"
 		/// Badge label for a cosmetic item currently equipped on the mascot.
 		public static let storefrontBadgeEquipped = "storefront.badge.equipped"
 		/// Badge label for a cosmetic item owned by the user.

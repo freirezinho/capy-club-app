@@ -56,7 +56,7 @@ public final class CPYStorefrontPresenter:
 		return CPYStorefrontViewModel(
 			title: tr(CPYL10n.Key.storefrontTitle),
 			stampBalanceText: tr(CPYL10n.Key.storefrontStampBalanceFormat, state.stampBalance),
-			stampBalanceAccessibilityLabel: tr(CPYL10n.Key.storefrontStampBalanceAccessibilityFormat, state.stampBalance),
+			stampBalanceAccessibilityLabel: tr(CPYL10n.Key.storefrontStampBalanceA11yFormat, state.stampBalance),
 			tabs: tabs,
 			selectedTab: state.selectedTab,
 			stageId: state.stageId,
@@ -95,20 +95,46 @@ public final class CPYStorefrontPresenter:
 		)
 	}
 
-	private func resolveBadge(
-		for status: CPYStorefrontItemStatus
-	) -> (text: String, kind: CPYStorefrontBadgeKind, isProLocked: Bool, stampCost: Int?) {
+	private struct BadgeResolution {
+		let text: String
+		let kind: CPYStorefrontBadgeKind
+		let isProLocked: Bool
+		let stampCost: Int?
+	}
+
+	private struct EquipButtonState {
+		let title: String
+		let isVisible: Bool
+		let isEnabled: Bool
+	}
+
+	private func resolveBadge(for status: CPYStorefrontItemStatus) -> BadgeResolution {
 		switch status {
 		case .equipped:
-			return (tr(CPYL10n.Key.storefrontBadgeEquipped), .equipped, false, nil)
+			return BadgeResolution(
+				text: tr(CPYL10n.Key.storefrontBadgeEquipped),
+				kind: .equipped,
+				isProLocked: false,
+				stampCost: nil
+			)
 		case .owned:
-			return (tr(CPYL10n.Key.storefrontBadgeOwned), .owned, false, nil)
+			return BadgeResolution(text: tr(CPYL10n.Key.storefrontBadgeOwned), kind: .owned, isProLocked: false, stampCost: nil)
 		case let .stampPriced(cost):
-			return (tr(CPYL10n.Key.storefrontBadgeStampsFormat, cost), .stamps, false, cost)
+			return BadgeResolution(
+				text: tr(CPYL10n.Key.storefrontBadgeStampsFormat, cost),
+				kind: .stamps,
+				isProLocked: false,
+				stampCost: cost
+			)
 		case .proLocked:
-			return (tr(CPYL10n.Key.storefrontBadgePro), .proLocked, true, nil)
+			return BadgeResolution(text: tr(CPYL10n.Key.storefrontBadgePro), kind: .proLocked, isProLocked: true, stampCost: nil)
 		case let .proAndStamps(cost):
-			return (tr(CPYL10n.Key.storefrontBadgePro), .proLocked, true, cost)
+			return BadgeResolution(
+				text: tr(CPYL10n.Key.storefrontBadgePro),
+				kind: .proLocked,
+				isProLocked: true,
+				stampCost: cost
+			)
 		}
 	}
 
@@ -149,19 +175,17 @@ public final class CPYStorefrontPresenter:
 		return .warmCream
 	}
 
-	private func resolveEquipButtonState(
-		for selectedItem: CPYStorefrontItemInput?
-	) -> (title: String, isVisible: Bool, isEnabled: Bool) {
+	private func resolveEquipButtonState(for selectedItem: CPYStorefrontItemInput?) -> EquipButtonState {
 		guard let selectedItem else {
-			return (tr(CPYL10n.Key.storefrontActionEquip), false, false)
+			return EquipButtonState(title: tr(CPYL10n.Key.storefrontActionEquip), isVisible: false, isEnabled: false)
 		}
 		switch selectedItem.status {
 		case .owned:
-			return (tr(CPYL10n.Key.storefrontActionEquip), true, true)
+			return EquipButtonState(title: tr(CPYL10n.Key.storefrontActionEquip), isVisible: true, isEnabled: true)
 		case .equipped:
-			return (tr(CPYL10n.Key.storefrontActionEquipped), true, false)
+			return EquipButtonState(title: tr(CPYL10n.Key.storefrontActionEquipped), isVisible: true, isEnabled: false)
 		case .stampPriced, .proLocked, .proAndStamps:
-			return (tr(CPYL10n.Key.storefrontActionEquip), false, false)
+			return EquipButtonState(title: tr(CPYL10n.Key.storefrontActionEquip), isVisible: false, isEnabled: false)
 		}
 	}
 
