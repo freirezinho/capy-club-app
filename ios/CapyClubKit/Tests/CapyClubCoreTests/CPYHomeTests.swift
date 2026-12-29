@@ -8,9 +8,11 @@ import Testing
 @Suite("Home VIP Scene & 2-Tap Logging", .serialized)
 struct CPYHomeTests {
 	private static let baseDate = Date(timeIntervalSince1970: 1_798_502_400)
+	private static let runWeekSeed = Int(Date().timeIntervalSince1970) % 10_000
 
 	private static func testDate(weekOffset: Int) -> Date {
-		baseDate.addingTimeInterval(Double(weekOffset) * 7 * 86_400)
+		let totalWeeks = runWeekSeed + weekOffset
+		return baseDate.addingTimeInterval(Double(totalWeeks) * 7 * 86_400)
 	}
 
 	@Test func logTodayWorkout_persistsTodaySessionAndActivatesUndoBanner() {
