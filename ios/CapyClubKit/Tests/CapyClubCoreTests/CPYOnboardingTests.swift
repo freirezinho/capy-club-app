@@ -11,6 +11,10 @@ private final class SpyOnboardingAnalytics: CPYAnalyticsProvider {
 		events.append(event)
 	}
 
+	func setUserProperties(properties: [String: CPYAnalyticsValue]) {}
+
+	func resetAnonymousId() {}
+
 	func stepViewedNumbers() -> [Int] {
 		events.compactMap { event in
 			(event as? CPYAnalyticsEventOnboardingStepViewed).map { Int($0.stepNumber) }
@@ -59,7 +63,7 @@ private final class SpyOnboardingDisplay: CPYOnboardingDisplayLogic {
 }
 
 @MainActor
-@Suite("Onboarding VIP Flow")
+@Suite("Onboarding VIP Flow", .serialized)
 struct CPYOnboardingTests {
 	private let fixedDate = Date(timeIntervalSince1970: 1_735_689_600)
 	private var fixedCalendar: Calendar {
@@ -177,21 +181,25 @@ struct CPYOnboardingTests {
 		#expect(display.displayedViewModels.last?.healthNoticeText?.contains("Sync Active") == false)
 		#expect(display.completions.first?.mascotName == "Capy")
 
-		let persistedProfile = executor.read { db in
-			db.userProfileQueries.selectProfile().executeAsOneOrNull()
-		}
-		#expect(persistedProfile?.id == "DEFAULT_PROFILE")
-		#expect(persistedProfile?.onboarded_at_epoch_ms == fixedDate.cpy.epochMs)
-		#expect(persistedProfile?.onboarded_date_iso == "2025-01-01")
-
-		let persistedName = executor.read { db in
-			db.userPreferenceKvQueries.selectPreference(key: CPYUserPreferenceKeys.shared.MASCOT_NAME)
+		var persistedProfileId: String?
+		var persistedOnboardedMs: Int64?
+		var persistedOnboardedIso: String?
+		var persistedName: String?
+		var persistedGoal: String?
+		_ = executor.read { db in
+			let profile = db.userProfileQueries.selectProfile().executeAsOneOrNull()
+			persistedProfileId = profile?.id
+			persistedOnboardedMs = profile?.onboarded_at_epoch_ms
+			persistedOnboardedIso = profile?.onboarded_date_iso
+			persistedName = db.userPreferenceKvQueries.selectPreference(key: CPYUserPreferenceKeys.shared.MASCOT_NAME)
 				.executeAsOneOrNull()?.value_
-		}
-		let persistedGoal = executor.read { db in
-			db.userPreferenceKvQueries.selectPreference(key: CPYUserPreferenceKeys.shared.WEEKLY_GOAL)
+			persistedGoal = db.userPreferenceKvQueries.selectPreference(key: CPYUserPreferenceKeys.shared.WEEKLY_GOAL)
 				.executeAsOneOrNull()?.value_
+			return nil
 		}
+		#expect(persistedProfileId == "DEFAULT_PROFILE")
+		#expect(persistedOnboardedMs == fixedDate.cpy.epochMs)
+		#expect(persistedOnboardedIso == "2025-01-01")
 		#expect(persistedName == "Capy")
 		#expect(persistedGoal == "4")
 
@@ -233,9 +241,11 @@ struct CPYOnboardingTests {
 		#expect(completed?.weeklyGoal == 6)
 		#expect(completed?.healthStatus == "skipped")
 
-		let persistedName = executor.read { db in
-			db.userPreferenceKvQueries.selectPreference(key: CPYUserPreferenceKeys.shared.MASCOT_NAME)
+		var persistedName: String?
+		_ = executor.read { db in
+			persistedName = db.userPreferenceKvQueries.selectPreference(key: CPYUserPreferenceKeys.shared.MASCOT_NAME)
 				.executeAsOneOrNull()?.value_
+			return nil
 		}
 		#expect(persistedName == "Biscoito")
 		#expect(widgetHook.snapshots.first?.mascotName == "Biscoito")
