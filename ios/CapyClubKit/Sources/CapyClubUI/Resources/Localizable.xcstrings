@@ -283,6 +283,108 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Lifetime unlocks Pro Pass on your Apple Account. Your workouts and photos stay private on this device until CloudKit backup arrives in a future update." } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O plano Vitalício libera o Passe Pro na sua Conta Apple. Seus treinos e fotos permanecem privados neste dispositivo até a chegada do backup via CloudKit em uma atualização futura." } }
       }
+    },
+    "storefront.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Vitrine" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Vitrine" } }
+      }
+    },
+    "storefront.tab.head" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Head" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cabeça" } }
+      }
+    },
+    "storefront.tab.scene" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Scene" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cenário" } }
+      }
+    },
+    "storefront.tab.widget" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Widget" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Widget" } }
+      }
+    },
+    "storefront.tab.card" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Card" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cartão" } }
+      }
+    },
+    "storefront.stampBalance.format" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%d" } }
+      }
+    },
+    "storefront.stampBalance.accessibilityFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d Club Stamps" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%d Selos do Clube" } }
+      }
+    },
+    "storefront.badge.equipped" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Equipped" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Equipado" } }
+      }
+    },
+    "storefront.badge.owned" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Owned" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Seu" } }
+      }
+    },
+    "storefront.badge.pro" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pro" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Pro" } }
+      }
+    },
+    "storefront.badge.stampsFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d stamps" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%d selos" } }
+      }
+    },
+    "storefront.action.equip" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Equip" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Equipar" } }
+      }
+    },
+    "storefront.action.equipped" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Equipped" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Equipado" } }
+      }
+    },
+    "storefront.preview.captionFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Previewing %@" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Visualizando %@" } }
+      }
+    },
+    "storefront.preview.defaultCaption" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tap any item to preview" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Toque em um item para visualizar" } }
+      }
+    },
+    "storefront.banner.proExpired" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your Pro Pass expired. Renew to unlock Pro cosmetics again." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Seu Passe Pro expirou. Renove para liberar os itens Pro novamente." } }
+      }
+    },
+    "storefront.empty.category" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No items in this category yet." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhum item nesta categoria ainda." } }
+      }
     }
   }
 }
