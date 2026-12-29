@@ -103,34 +103,19 @@ public enum CPYWidgetTimelineBuilder {
 		at timestampEpochMs: Int64,
 		crossedWeekBoundary: Bool
 	) -> Bool {
-		if crossedWeekBoundary {
-			return false
-		}
-		if snapshot.restedBonusReady {
-			return true
-		}
-		if let readyAt = snapshot.restedBonusReadyAtEpochMs, timestampEpochMs >= readyAt {
-			return true
-		}
-		return false
+		guard !crossedWeekBoundary else { return false }
+		return snapshot.restedBonusReady
+			|| snapshot.restedBonusReadyAtEpochMs.map { timestampEpochMs >= $0 } == true
 	}
 
 	private static func evaluateMoodState(
 		_ snapshot: CPYWidgetSnapshotPayload,
 		at timestampEpochMs: Int64
 	) -> CPYWidgetMoodState {
-		if snapshot.day14TransitionEpochMs > 0, timestampEpochMs >= snapshot.day14TransitionEpochMs {
-			return .cozy
-		}
-		if snapshot.day4TransitionEpochMs > 0, timestampEpochMs >= snapshot.day4TransitionEpochMs {
-			return .chilling
-		}
-		if let glowExpiresAt = snapshot.glowExpiresAtEpochMs {
-			if timestampEpochMs < glowExpiresAt {
-				return .activeGlow
-			}
-			return snapshot.moodState == .activeGlow ? .normal : snapshot.moodState
-		}
-		return snapshot.moodState
+		if snapshot.day14TransitionEpochMs > 0, timestampEpochMs >= snapshot.day14TransitionEpochMs { return .cozy }
+		if snapshot.day4TransitionEpochMs > 0, timestampEpochMs >= snapshot.day4TransitionEpochMs { return .chilling }
+		guard let glowExpiresAt = snapshot.glowExpiresAtEpochMs else { return snapshot.moodState }
+		if timestampEpochMs < glowExpiresAt { return .activeGlow }
+		return snapshot.moodState == .activeGlow ? .normal : snapshot.moodState
 	}
 }
