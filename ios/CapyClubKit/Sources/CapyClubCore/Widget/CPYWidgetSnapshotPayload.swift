@@ -50,12 +50,24 @@ public enum CPYWidgetSubscriptionTier: String, Codable, Sendable, Equatable {
 
 	/// Creates a wire tier from a KMP `CPYSubscriptionTier` value.
 	public init(kmp: CPYSubscriptionTier) {
-		self = kmp == .pro ? .pro : .free
+		switch kmp {
+		case .free:
+			self = .free
+		case .pro:
+			self = .pro
+		@unknown default:
+			fatalError("Unhandled CPYSubscriptionTier value: \(kmp)")
+		}
 	}
 
 	/// Converts this wire tier back into KMP's `CPYSubscriptionTier`.
 	public var kmp: CPYSubscriptionTier {
-		self == .pro ? .pro : .free
+		switch self {
+		case .free:
+			return .free
+		case .pro:
+			return .pro
+		}
 	}
 }
 
