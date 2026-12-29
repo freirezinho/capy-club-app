@@ -142,6 +142,88 @@ public enum CPYL10n {
 		public static let onboardingCtaContinue = "onboarding.cta.continue"
 		/// Primary loading label displayed while finishing onboarding.
 		public static let onboardingCtaFinishing = "onboarding.cta.finishing"
+		/// Default mascot name shown on Home before customization.
+		public static let homeDefaultMascotName = "home.defaultMascotName"
+		/// Format string for the weekly workout progress pill on Home.
+		public static let homeWeeklyProgressFormat = "home.weeklyProgressFormat"
+		/// Format string for the Club Stamp balance pill on Home.
+		public static let homeStampBalanceFormat = "home.stampBalanceFormat"
+		/// Accessibility format string for the Club Stamp balance pill.
+		public static let homeStampBalanceAccessibilityFormat = "home.stampBalanceAccessibilityFormat"
+		/// Mascot mood label for the vibrant active state.
+		public static let homeMoodVibrant = "home.mood.vibrant"
+		/// Mascot mood label for the calm chilling state.
+		public static let homeMoodChilling = "home.mood.chilling"
+		/// Mascot mood label for the cozy resting state.
+		public static let homeMoodCozy = "home.mood.cozy"
+		/// Badge label displayed while the 2-hour post-workout glow is active.
+		public static let homeBadgeGlowActive = "home.badge.glowActive"
+		/// Badge label displayed when the Rested Rhythm Bonus is earned or ready.
+		public static let homeBadgeRestedBonus = "home.badge.restedBonus"
+		/// Primary CTA label to open the 2-tap today-only workout logger.
+		public static let homeCtaLogToday = "home.cta.logToday"
+		/// Secondary CTA label to start a live workout session.
+		public static let homeCtaTrainTogether = "home.cta.trainTogether"
+		/// Dock label for Train Together live timer.
+		public static let homeDockTrain = "home.dock.train"
+		/// Dock label for Calendar history.
+		public static let homeDockCalendar = "home.dock.calendar"
+		/// Dock label for Club Album gallery.
+		public static let homeDockAlbum = "home.dock.album"
+		/// Dock label for Storefront cosmetics.
+		public static let homeDockStore = "home.dock.store"
+		/// Dock label for Settings.
+		public static let homeDockSettings = "home.dock.settings"
+		/// Dock label for Pro Pass paywall entry.
+		public static let homeDockPro = "home.dock.pro"
+		/// Priority card title for Steps Tier 2b Minimum Day progress.
+		public static let homePriorityStepsTitle = "home.priority.steps.title"
+		/// Priority card format string for step count progress toward the daily goal.
+		public static let homePriorityStepsProgressFormat = "home.priority.steps.progressFormat"
+		/// Priority card CTA label to claim a Minimum Day from steps.
+		public static let homePriorityStepsCtaClaim = "home.priority.steps.ctaClaim"
+		/// Priority card status label when the Minimum Day was already claimed today.
+		public static let homePriorityStepsClaimed = "home.priority.steps.claimed"
+		/// Priority card title when a prior Pro Pass subscription expired.
+		public static let homePriorityProExpiredTitle = "home.priority.proExpired.title"
+		/// Priority card body copy when a prior Pro Pass subscription expired.
+		public static let homePriorityProExpiredSubtitle = "home.priority.proExpired.subtitle"
+		/// Priority card CTA label to reopen the Pro Pass paywall.
+		public static let homePriorityProExpiredCta = "home.priority.proExpired.cta"
+		/// Headline title for the 2-tap today-only modality picker sheet.
+		public static let homePickerTitle = "home.picker.title"
+		/// Supporting subtitle reminding the user that quick logs apply to today only.
+		public static let homePickerSubtitle = "home.picker.subtitle"
+		/// Cancel button label on the modality picker sheet.
+		public static let homePickerCancel = "home.picker.cancel"
+		/// Modality label for weightlifting.
+		public static let homeModalityWeightlifting = "home.modality.weightlifting"
+		/// Modality label for running.
+		public static let homeModalityRunning = "home.modality.running"
+		/// Modality label for walking.
+		public static let homeModalityWalking = "home.modality.walking"
+		/// Modality label for cycling.
+		public static let homeModalityCycling = "home.modality.cycling"
+		/// Modality label for yoga.
+		public static let homeModalityYoga = "home.modality.yoga"
+		/// Modality label for calisthenics.
+		public static let homeModalityCalisthenics = "home.modality.calisthenics"
+		/// Modality label for swimming.
+		public static let homeModalitySwimming = "home.modality.swimming"
+		/// Modality label for pilates.
+		public static let homeModalityPilates = "home.modality.pilates"
+		/// Modality label for mobility.
+		public static let homeModalityMobility = "home.modality.mobility"
+		/// Modality label for cross training.
+		public static let homeModalityCrossTraining = "home.modality.crossTraining"
+		/// Modality label for other workouts.
+		public static let homeModalityOther = "home.modality.other"
+		/// Format string for the 5-second undo toast message after a quick log.
+		public static let homeUndoMessageFormat = "home.undo.messageFormat"
+		/// Undo action button label in the 5-second toast banner.
+		public static let homeUndoAction = "home.undo.action"
+		/// Generic error message shown when logging a workout fails.
+		public static let homeErrorLogFailed = "home.error.logFailed"
 	}
 
 	/// Looks up a localized string for `key` in `bundle`, optionally pinned to a specific `locale`.
