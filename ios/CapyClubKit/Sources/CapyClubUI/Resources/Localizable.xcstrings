@@ -283,6 +283,252 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Lifetime unlocks Pro Pass on your Apple Account. Your workouts and photos stay private on this device until CloudKit backup arrives in a future update." } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O plano Vitalício libera o Passe Pro na sua Conta Apple. Seus treinos e fotos permanecem privados neste dispositivo até a chegada do backup via CloudKit em uma atualização futura." } }
       }
+    },
+    "home.defaultMascotName" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Capy" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Capy" } }
+      }
+    },
+    "home.weeklyProgressFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d/%d this week" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%d/%d na semana" } }
+      }
+    },
+    "home.stampBalanceFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%d" } }
+      }
+    },
+    "home.stampBalanceAccessibilityFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d Club Stamps" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%d Selos do Clube" } }
+      }
+    },
+    "home.mood.vibrant" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Vibrant" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Radiante" } }
+      }
+    },
+    "home.mood.chilling" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Chilling" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Tranquilo" } }
+      }
+    },
+    "home.mood.cozy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cozy" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Aconchegante" } }
+      }
+    },
+    "home.badge.glowActive" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Post-workout glow" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Brilho pós-treino" } }
+      }
+    },
+    "home.badge.restedBonus" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Rested Rhythm" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Ritmo Descansado" } }
+      }
+    },
+    "home.cta.logToday" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Log today" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Registrar hoje" } }
+      }
+    },
+    "home.cta.trainTogether" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Train together" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Treinar juntos" } }
+      }
+    },
+    "home.dock.train" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Train" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Treinar" } }
+      }
+    },
+    "home.dock.calendar" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Calendar" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Calendário" } }
+      }
+    },
+    "home.dock.album" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Album" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Álbum" } }
+      }
+    },
+    "home.dock.store" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Store" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Loja" } }
+      }
+    },
+    "home.dock.settings" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Ajustes" } }
+      }
+    },
+    "home.dock.pro" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pro" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Pro" } }
+      }
+    },
+    "home.priority.steps.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Minimum Day" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Dia Mínimo" } }
+      }
+    },
+    "home.priority.steps.progressFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d / %d steps" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%d / %d passos" } }
+      }
+    },
+    "home.priority.steps.ctaClaim" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Claim check-in" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Validar dia" } }
+      }
+    },
+    "home.priority.steps.claimed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Claimed for today" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Validado hoje" } }
+      }
+    },
+    "home.priority.proExpired.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pro Pass ended" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Passe Pro encerrado" } }
+      }
+    },
+    "home.priority.proExpired.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your saved workouts and club memories are always safe." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Seus treinos e memórias do clube continuam sempre seguros." } }
+      }
+    },
+    "home.priority.proExpired.cta" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "View Pro" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Ver Pro" } }
+      }
+    },
+    "home.picker.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick log today" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Registro rápido de hoje" } }
+      }
+    },
+    "home.picker.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pick your movement to save a check-in for today." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Escolha sua atividade para registrar o dia de hoje." } }
+      }
+    },
+    "home.picker.cancel" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cancelar" } }
+      }
+    },
+    "home.modality.weightlifting" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Strength" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Força" } }
+      }
+    },
+    "home.modality.running" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Run" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Corrida" } }
+      }
+    },
+    "home.modality.walking" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Walk" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Caminhada" } }
+      }
+    },
+    "home.modality.cycling" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cycle" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Ciclismo" } }
+      }
+    },
+    "home.modality.yoga" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Yoga" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Yoga" } }
+      }
+    },
+    "home.modality.calisthenics" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Bodyweight" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Calistenia" } }
+      }
+    },
+    "home.modality.swimming" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Swim" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Natação" } }
+      }
+    },
+    "home.modality.pilates" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pilates" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Pilates" } }
+      }
+    },
+    "home.modality.mobility" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mobility" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mobilidade" } }
+      }
+    },
+    "home.modality.crossTraining" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cross" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Funcional" } }
+      }
+    },
+    "home.modality.other" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Other" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Outro" } }
+      }
+    },
+    "home.undo.messageFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Logged %@ · +%d stamps" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%@ registrado · +%d selos" } }
+      }
+    },
+    "home.undo.action" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Undo" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Desfazer" } }
+      }
+    },
+    "home.error.logFailed" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Could not save today's workout. Please try again." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Não foi possível salvar o treino de hoje. Tente novamente." } }
+      }
     }
   }
 }
