@@ -24,7 +24,7 @@ public final class CPYHomeViewController: CPYViewController<CPYHomeBusinessLogic
 	/// Creates a Home view controller. Set `autoLoadOnViewDidLoad` to `false` in snapshot tests.
 	public init(autoLoadOnViewDidLoad: Bool = true) {
 		self.autoLoadOnViewDidLoad = autoLoadOnViewDidLoad
-		super.init(nibName: nil, bundle: nil)
+		super.init()
 	}
 
 	@available(*, unavailable)

@@ -369,7 +369,7 @@ private enum CPYHomeMapping {
 
 	static func mapMood(_ mood: CPYMoodState) -> CPYHomeMoodKind {
 		switch mood {
-		case .vibrant: return .vibrant
+		case .activeGlow, .normal: return .vibrant
 		case .chilling: return .chilling
 		case .cozy: return .cozy
 		}
