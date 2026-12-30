@@ -179,37 +179,12 @@ public final class CPYOnboardingInteractor: CPYInteractor<CPYOnboardingPresentat
 		let dateIso = formatDateIso(currentDate)
 		let tzOffsetMinutes = Int32(calendar.timeZone.secondsFromGMT(for: currentDate) / 60)
 
-		databaseExecutor.transaction { db in
-			db.userProfileQueries.upsertProfile(
-				id: Self.defaultProfileId,
-				onboarded_at_epoch_ms: nowEpochMs,
-				onboarded_date_iso: dateIso,
-				week_start_day: Self.defaultWeekStartDay,
-				pending_week_start_day: nil,
-				unlocked_stage_number: Self.initialStageNumber,
-				unlocked_node_id: Self.initialNodeId,
-				active_path: nil,
-				stage3_banner_deferred: 0,
-				guard_36_plus_shown: 0,
-				return_bonus_remaining: 0,
-				pro_card_dismissed_at_epoch_ms: nil,
-				pro_expired_banner_pending: 0,
-				last_path_switch_epoch_ms: nil,
-				courtesy_switch_expires_epoch_ms: nil,
-				updated_at: nowEpochMs
-			)
-			db.userPreferenceKvQueries.upsertPreference(
-				key: CPYUserPreferenceKeys.shared.MASCOT_NAME,
-				value: resolvedName.name,
-				updated_at: nowEpochMs
-			)
-			db.userPreferenceKvQueries.upsertPreference(
-				key: CPYUserPreferenceKeys.shared.WEEKLY_GOAL,
-				value: String(weeklyGoal),
-				updated_at: nowEpochMs
-			)
-			return nil
-		}
+		persistProfileAndPreferences(
+			mascotName: resolvedName.name,
+			weeklyGoal: weeklyGoal,
+			nowEpochMs: nowEpochMs,
+			dateIso: dateIso
+		)
 
 		let snapshot = widgetSnapshotBuilder.execute(
 			request: CPYBuildWidgetSnapshotRequest(
@@ -239,6 +214,45 @@ public final class CPYOnboardingInteractor: CPYInteractor<CPYOnboardingPresentat
 		presenter?.present(state: state)
 		onDidComplete?(completion)
 		presenter?.presentCompleted(completion)
+	}
+
+	private func persistProfileAndPreferences(
+		mascotName: String,
+		weeklyGoal: Int,
+		nowEpochMs: Int64,
+		dateIso: String
+	) {
+		databaseExecutor.transaction { db in
+			db.userProfileQueries.upsertProfile(
+				id: Self.defaultProfileId,
+				onboarded_at_epoch_ms: nowEpochMs,
+				onboarded_date_iso: dateIso,
+				week_start_day: Self.defaultWeekStartDay,
+				pending_week_start_day: nil,
+				unlocked_stage_number: Self.initialStageNumber,
+				unlocked_node_id: Self.initialNodeId,
+				active_path: nil,
+				stage3_banner_deferred: 0,
+				guard_36_plus_shown: 0,
+				return_bonus_remaining: 0,
+				pro_card_dismissed_at_epoch_ms: nil,
+				pro_expired_banner_pending: 0,
+				last_path_switch_epoch_ms: nil,
+				courtesy_switch_expires_epoch_ms: nil,
+				updated_at: nowEpochMs
+			)
+			db.userPreferenceKvQueries.upsertPreference(
+				key: CPYUserPreferenceKeys.shared.MASCOT_NAME,
+				value_: mascotName,
+				updated_at: nowEpochMs
+			)
+			db.userPreferenceKvQueries.upsertPreference(
+				key: CPYUserPreferenceKeys.shared.WEEKLY_GOAL,
+				value_: String(weeklyGoal),
+				updated_at: nowEpochMs
+			)
+			return nil
+		}
 	}
 
 	private func formatDateIso(_ date: Date) -> String {
