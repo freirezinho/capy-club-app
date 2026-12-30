@@ -73,7 +73,7 @@ struct CPYOnboardingTests {
 	}
 
 	private func makeExecutor() -> CPYSerialDatabaseExecutor {
-		let database = CPYDatabaseFactory().create(path: ":memory:")
+		let database = CPYDatabaseFactory().create(path: "capy-onboarding-test-\(UUID().uuidString).sqlite")
 		return CPYSerialDatabaseExecutor(database: database)
 	}
 
