@@ -186,17 +186,29 @@ public final class CPYOnboardingViewController:
 	}
 
 	private func configureConstraints() {
+		topBarView.setContentHuggingPriority(.required, for: .vertical)
+		progressView.setContentHuggingPriority(.required, for: .vertical)
+		progressView.setContentCompressionResistancePriority(.required, for: .vertical)
+
+		let topBarPreferredHeight = topBarView.heightAnchor.constraint(equalToConstant: CPYSpacing.minTouchTarget)
+		topBarPreferredHeight.priority = .defaultHigh
+
 		NSLayoutConstraint.activate([
 			topBarView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: CPYSpacing.sm),
 			topBarView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
 			topBarView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
 			topBarView.heightAnchor.constraint(greaterThanOrEqualToConstant: CPYSpacing.minTouchTarget),
+			topBarPreferredHeight,
 
 			backButton.leadingAnchor.constraint(equalTo: topBarView.leadingAnchor),
 			backButton.centerYAnchor.constraint(equalTo: topBarView.centerYAnchor),
+			backButton.topAnchor.constraint(greaterThanOrEqualTo: topBarView.topAnchor),
+			backButton.bottomAnchor.constraint(lessThanOrEqualTo: topBarView.bottomAnchor),
 			backButton.widthAnchor.constraint(equalToConstant: CPYSpacing.minTouchTarget),
 			backButton.heightAnchor.constraint(equalToConstant: CPYSpacing.minTouchTarget),
 
+			progressView.topAnchor.constraint(greaterThanOrEqualTo: topBarView.topAnchor),
+			progressView.bottomAnchor.constraint(lessThanOrEqualTo: topBarView.bottomAnchor),
 			progressView.centerYAnchor.constraint(equalTo: topBarView.centerYAnchor),
 			progressView.leadingAnchor.constraint(equalTo: backButton.trailingAnchor, constant: CPYSpacing.md),
 			progressView.trailingAnchor.constraint(
