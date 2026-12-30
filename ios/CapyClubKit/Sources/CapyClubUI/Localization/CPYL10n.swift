@@ -98,6 +98,50 @@ public enum CPYL10n {
 		public static let paywallLegalTrialDisclosureFormat = "paywall.legal.trialDisclosureFormat"
 		/// Legal disclosure covering Lifetime Apple Account ownership and local-first storage.
 		public static let paywallLegalLifetimeAndStorage = "paywall.legal.lifetimeAndStorage"
+		/// Accessibility label for the onboarding back button.
+		public static let onboardingBackAccessibility = "onboarding.back.accessibility"
+		/// Format string describing onboarding step progress (expects current step and total steps).
+		public static let onboardingStepIndicatorFormat = "onboarding.stepIndicator.format"
+		/// Friendly default mascot name suggested during onboarding.
+		public static let onboardingDefaultMascotName = "onboarding.name.default"
+		/// Step 1 headline inviting the user to name their companion.
+		public static let onboardingNameTitle = "onboarding.name.title"
+		/// Step 1 supporting copy reassuring the user they can rename anytime.
+		public static let onboardingNameSubtitle = "onboarding.name.subtitle"
+		/// Step 1 text field placeholder.
+		public static let onboardingNamePlaceholder = "onboarding.name.placeholder"
+		/// Step 1 helper hint displayed below the text field.
+		public static let onboardingNameHelper = "onboarding.name.helper"
+		/// Step 1 accessibility label for the mascot name input field.
+		public static let onboardingNameInputAccessibility = "onboarding.name.input.accessibility"
+		/// Step 2 headline asking for a gentle weekly movement goal.
+		public static let onboardingGoalTitle = "onboarding.goal.title"
+		/// Step 2 anti-guilt subtitle copy.
+		public static let onboardingGoalSubtitle = "onboarding.goal.subtitle"
+		/// Step 2 format string for weekly goal pill labels (expects integer count).
+		public static let onboardingGoalOptionFormat = "onboarding.goal.optionFormat"
+		/// Step 2 format string summarizing the selected weekly goal (expects integer count).
+		public static let onboardingGoalSelectedSummaryFormat = "onboarding.goal.selectedSummaryFormat"
+		/// Step 2 anti-guilt reassurance note below the selector.
+		public static let onboardingGoalReassurance = "onboarding.goal.reassurance"
+		/// Step 3 headline introducing optional Apple Health integration.
+		public static let onboardingHealthTitle = "onboarding.health.title"
+		/// Step 3 supporting copy explaining read-only workout and step import.
+		public static let onboardingHealthSubtitle = "onboarding.health.subtitle"
+		/// Step 3 privacy note clarifying data stays local and users control permissions in Settings.
+		public static let onboardingHealthPrivacyNote = "onboarding.health.privacyNote"
+		/// Step 3 primary button label requesting Apple Health access.
+		public static let onboardingHealthConnectCta = "onboarding.health.cta.connect"
+		/// Step 3 secondary button label skipping Apple Health setup.
+		public static let onboardingHealthSkipCta = "onboarding.health.cta.skip"
+		/// Step 3 neutral status notice shown after the system permission prompt finishes.
+		public static let onboardingHealthStatusPromptCompleted = "onboarding.health.status.promptCompleted"
+		/// Step 3 status notice shown when Apple Health is unavailable on the device.
+		public static let onboardingHealthStatusUnavailable = "onboarding.health.status.unavailable"
+		/// Primary continue button label for Steps 1 and 2.
+		public static let onboardingCtaContinue = "onboarding.cta.continue"
+		/// Primary loading label displayed while finishing onboarding.
+		public static let onboardingCtaFinishing = "onboarding.cta.finishing"
 	}
 
 	/// Looks up a localized string for `key` in `bundle`, optionally pinned to a specific `locale`.

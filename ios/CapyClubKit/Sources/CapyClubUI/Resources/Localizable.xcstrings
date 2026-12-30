@@ -283,6 +283,138 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Lifetime unlocks Pro Pass on your Apple Account. Your workouts and photos stay private on this device until CloudKit backup arrives in a future update." } },
         "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O plano Vitalício libera o Passe Pro na sua Conta Apple. Seus treinos e fotos permanecem privados neste dispositivo até a chegada do backup via CloudKit em uma atualização futura." } }
       }
+    },
+    "onboarding.back.accessibility" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Back" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Voltar" } }
+      }
+    },
+    "onboarding.stepIndicator.format" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Step %d of %d" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Etapa %d de %d" } }
+      }
+    },
+    "onboarding.name.default" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Capy" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Capi" } }
+      }
+    },
+    "onboarding.name.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Meet your movement buddy" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Conheça sua companhia de treino" } }
+      }
+    },
+    "onboarding.name.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Give your capybara a name, or keep our friendly default. You can change it anytime." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Dê um nome para sua capivara ou mantenha o nome padrão. Você pode mudar quando quiser." } }
+      }
+    },
+    "onboarding.name.placeholder" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "e.g. Capy" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "ex.: Capi" } }
+      }
+    },
+    "onboarding.name.helper" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Leaving it blank keeps the default name." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Se deixar em branco, usaremos o nome padrão." } }
+      }
+    },
+    "onboarding.name.input.accessibility" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mascot name" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nome da mascote" } }
+      }
+    },
+    "onboarding.goal.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pick a gentle weekly goal" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Escolha uma meta semanal leve" } }
+      }
+    },
+    "onboarding.goal.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start comfortably and adjust whenever life changes. Rest days are part of the club." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Comece no seu ritmo e ajuste quando precisar. Dias de descanso fazem parte do clube." } }
+      }
+    },
+    "onboarding.goal.optionFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%dx" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%dx" } }
+      }
+    },
+    "onboarding.goal.selectedSummaryFormat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d workouts per week" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%d treinos por semana" } }
+      }
+    },
+    "onboarding.goal.reassurance" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Missing a week never resets your progress or hurts your buddy." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Perder uma semana nunca apaga seu progresso nem prejudica sua capivara." } }
+      }
+    },
+    "onboarding.health.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sync workouts with Apple Health?" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Sincronizar treinos com o Apple Saúde?" } }
+      }
+    },
+    "onboarding.health.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Optionally import workouts and daily steps (read-only) so your sessions show up automatically." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Opcionalmente importe treinos e passos diários (somente leitura) para registrar suas sessões automaticamente." } }
+      }
+    },
+    "onboarding.health.privacyNote" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "CapyClub never writes to Apple Health and never sends health data to analytics. You can manage access anytime in iOS Settings." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O CapyClub nunca grava no Apple Saúde e nunca envia dados de saúde para métricas. Você pode gerenciar o acesso quando quiser nos Ajustes do iOS." } }
+      }
+    },
+    "onboarding.health.cta.connect" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Connect Apple Health" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Conectar Apple Saúde" } }
+      }
+    },
+    "onboarding.health.cta.skip" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Skip for now" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Pular por enquanto" } }
+      }
+    },
+    "onboarding.health.status.promptCompleted" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Apple Health prompt completed. You can update sharing permissions anytime in iOS Settings." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Solicitação do Apple Saúde concluída. Você pode ajustar as permissões quando quiser nos Ajustes do iOS." } }
+      }
+    },
+    "onboarding.health.status.unavailable" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Apple Health is unavailable on this device. You can still log workouts manually." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O Apple Saúde não está disponível neste dispositivo. Você ainda pode registrar treinos manualmente." } }
+      }
+    },
+    "onboarding.cta.continue" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Continuar" } }
+      }
+    },
+    "onboarding.cta.finishing" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Setting up..." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Preparando..." } }
+      }
     }
   }
 }
